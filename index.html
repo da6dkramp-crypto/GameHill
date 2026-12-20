@@ -1,0 +1,16 @@
+<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GameHill</title>
+<style>body{font-family:system-ui,sans-serif;background:#7ec850;color:#123;text-align:center;padding:15vh 20px}h1{font-size:42px}p{font-size:20px}</style></head>
+<body><h1>🏰 GameHill</h1><p id="msg">Načítám hry… poprvé to může chvíli trvat.</p>
+<script>
+(async()=>{
+ if(!('serviceWorker' in navigator)){location.replace('app.html');return;}
+ try{
+  const reg=await navigator.serviceWorker.register('sw.js');
+  await navigator.serviceWorker.ready;
+  if(!navigator.serviceWorker.controller){
+   await new Promise(res=>{navigator.serviceWorker.addEventListener('controllerchange',res,{once:true});setTimeout(res,3000);});
+  }
+  location.replace('app.html');
+ }catch(e){document.getElementById('msg').textContent='Načítání se nezdařilo, zkuste prosím obnovit stránku.';}
+})();
+</script></body></html>
