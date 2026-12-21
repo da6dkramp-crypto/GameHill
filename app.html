@@ -10988,7 +10988,7 @@ var store={get:function(){try{return JSON.parse(localStorage.getItem("cestina-hr
 var S=store.get();S.done=S.done||{};S.pts=S.pts||0;S.voice=S.voice!==false;S.sfx=S.sfx!==false;
 function save(){store.set(S)}
 var audio=null,actx=null;
-function say(n){if(!S.voice)return;try{if(audio)audio.pause();audio=new Audio("assets/cestina/hlas/"+n+".mp3");audio.play().catch(function(){})}catch(e){}}
+function say(n){if(!S.voice)return;try{if(audio)audio.pause();audio=new Audio("assets/cestina/hlas2/"+n+".mp3");audio.play().catch(function(){})}catch(e){}}
 function beep(ok){if(!S.sfx)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();
  var o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);
  o.frequency.value=ok?880:220;g.gain.setValueAtTime(.12,actx.currentTime);
