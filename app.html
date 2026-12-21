@@ -154,6 +154,7 @@
   .c-log{ background:linear-gradient(160deg,#00b4d8,#0077b6); }
   .c-zem{ background:linear-gradient(160deg,#2ec4b6,#0a8a7d); }
   .c-fyz{ background:linear-gradient(160deg,#4361ee,#2b2d9e); }
+  .c-zdr{ background:linear-gradient(160deg,#ff7a6b,#d93a2b); }
   .c-odp{ background:linear-gradient(160deg,#f15bb5,#9b2c8f); }
 
   .genre-view{ display:none; }
@@ -2468,6 +2469,9 @@
   #play-abeceda{ background:#dff1ff; }
   #play-hodiny{ background:#a8dcff; }
   #play-mrzne{ background:#0a2a4e; }
+  #play-penize{ background:#bfe8ff; }
+  #play-zachran{ background:#dceef5; }
+  #play-zdravotni-kviz{ background:#e6f5ef; }
   .gh-host{ height:100%; }
   #play-predskolaky{ background:#b8ecff; }
   #play-povolani{ background:#fdf3d8; }
@@ -4619,6 +4623,24 @@
   <button class="play-back" type="button" aria-label="Zpět do GameHillu">← Zpět</button>
 </div>
 
+<div class="play-overlay" id="play-penize" role="dialog" aria-modal="true" aria-label="Hra Hodnota peněz">
+  <div class="gh-host"></div>
+  <!-- skryté: ven vede vlastní tlačítko Ven v menu hry -->
+  <button class="play-back" type="button" style="display:none" aria-hidden="true" tabindex="-1">← Zpět</button>
+</div>
+
+<div class="play-overlay" id="play-zachran" role="dialog" aria-modal="true" aria-label="Hra Zachraň svět">
+  <div class="gh-host"></div>
+  <!-- skryté: ven vede vlastní tlačítko Ven na úvodu hry -->
+  <button class="play-back" type="button" style="display:none" aria-hidden="true" tabindex="-1">← Zpět</button>
+</div>
+
+<div class="play-overlay" id="play-zdravotni-kviz" role="dialog" aria-modal="true" aria-label="Hra Zdravotní kvíz">
+  <div class="gh-host"></div>
+  <!-- skryté: ven vede vlastní tlačítko Ven v menu hry -->
+  <button class="play-back" type="button" style="display:none" aria-hidden="true" tabindex="-1">← Zpět</button>
+</div>
+
 <div class="overlay" id="parentOverlay" role="dialog" aria-modal="true" aria-labelledby="parentTitle">
   <div class="dialog parent-dialog">
     <h2 id="parentTitle">Nastavení pro rodiče</h2>
@@ -4724,6 +4746,7 @@
     zem:'<svg viewBox="0 0 64 64" fill="none" stroke="#0a8a7d" stroke-width="4" stroke-linecap="round"><circle cx="32" cy="32" r="24" fill="#d2f7f0"/><ellipse cx="32" cy="32" rx="11" ry="24"/><path d="M8 32h48M13 19h38M13 45h38"/></svg>',
     fyz:'<svg viewBox="0 0 64 64" fill="none" stroke="#2b2d9e" stroke-width="3.5"><circle cx="32" cy="32" r="5" fill="#ffd94d" stroke="#e56b00"/><ellipse cx="32" cy="32" rx="26" ry="11"/><ellipse cx="32" cy="32" rx="26" ry="11" transform="rotate(60 32 32)"/><ellipse cx="32" cy="32" rx="26" ry="11" transform="rotate(120 32 32)"/></svg>',
     pre:'<svg viewBox="0 0 64 64" fill="none" stroke="#e56b00" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="24" r="15" fill="#ffd93b"/><path d="M32 3v6M12 10l4 4M52 10l-4 4M7 24h6M51 24h6"/><path d="M20 58c4-8 8-12 12-12s8 4 12 12" fill="#b9e986"/><circle cx="27" cy="22" r="1.6" fill="#17304f" stroke="none"/><circle cx="37" cy="22" r="1.6" fill="#17304f" stroke="none"/><path d="M26 28c2 2 10 2 12 0"/></svg>',
+    zdr:'<svg viewBox="0 0 64 64" fill="none" stroke="#d93a2b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M32 54C14 42 8 32 8 22c0-7 5-12 11-12 5 0 10 3 13 8 3-5 8-8 13-8 6 0 11 5 11 12 0 10-6 20-24 32z" fill="#ffe0dc"/><path d="M32 22v16M24 30h16" stroke="#d93a2b" stroke-width="5"/></svg>',
     odp:'<svg viewBox="0 0 64 64" fill="none" stroke="#9b2c8f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M42 8a24 24 0 1 0 14 34A27 27 0 0 1 42 8z" fill="#ffe3f6"/><path d="M50 12l1.8 4.2L56 18l-4.2 1.8L50 24l-1.8-4.2L44 18l4.2-1.8z" fill="#ffd94d" stroke="#e56b00"/></svg>'
   };
   var GENRES = [
@@ -4741,12 +4764,14 @@
         { title:"Mrzne až praští", desc:"Zimní cesta se sněhulákem Mrazíkem – pranostiky, pokusy s mrazem, třídění do zimy a mrazivé květy. Vlasta vše čte nahlas a zvýrazňuje čtená slova.", badge:"Hotová hra", img:"assets/nahled-mrzne.webp",
           play:"mrzne" }
       ] },
-    { id:"mat", name:"Matematika", cls:"c-mat", color:"#6d28c9", sub:"Počítání, souboje a dveře plné příkladů.",
+    { id:"mat", name:"Matematika", cls:"c-mat", color:"#6d28c9", sub:"Počítání, peníze, souboje a dveře plné příkladů.",
       games:[
         { title:"Duel", desc:"Naše matematická hra pro děti – příklady a souboj o správné odpovědi.", badge:"Hotová hra", img:"assets/nahled-souboj.webp",
           play:"duel" },
         { title:"Dveře", desc:"Procházej dveřmi v chodbě a počítej – za špatnými dveřmi číhá drak!", badge:"Hotová hra", img:"assets/nahled-doom.webp",
           play:"dvere" },
+        { title:"Hodnota peněz", desc:"Poznej mince a bankovky, vrať drobné v obchodě, sečítej peníze a objev procenta, úrok i podíl. Šest her, čtení nahlas a hvězdičky za každou správnou odpověď.", badge:"Hotová hra", img:"assets/nahled-penize.webp",
+          play:"penize" },
         { title:"Učení hodin", desc:"Se sovou Hodinkou poznávej čas na ručičkách, táhni je prstem a uč se „čtvrt na osm“ i „půl osmé“. Čtyři obtížnosti, šest stanovišť a dabing milé dámy Vlasty.", badge:"Hotová hra", img:"assets/nahled-hodiny.webp",
           play:"hodiny" }
       ] },
@@ -4795,6 +4820,13 @@
           play:"fyzika" },
         { title:"Fyzikální kvíz", desc:"Jednoduchý kvíz na čas s robotem Šroubkem – máš 60 sekund a 320 otázek: gravitace, tření, magnety, elektřina, páka a kladka, voda a vzduch, světlo i zvuk. Tři možnosti, 100 bodů za správnou, bonus za sérii a chybné otázky se vracejí k zopakování!", badge:"Hotová hra", img:"assets/nahled-fyzikalni-kviz.webp",
           play:"fyzikalnikviz" }
+      ] },
+    { id:"zdr", name:"Zdraví", cls:"c-zdr", color:"#d93a2b", sub:"Tělo, hygiena a záchrana světa před virem.",
+      games:[
+        { title:"Zachraň svět", desc:"Virus Smrkulus globálus se šíří po mapě světa. Kupuj opatření, posílej zdravotní týmy, odpovídej na kvízy a dokonči lék dřív, než nemoc zasáhne 75 % světa. Klidná hra s tutoriálem.", badge:"Hotová hra", img:"assets/nahled-zachran-svet.webp",
+          play:"zachran" },
+        { title:"Zdravotní kvíz", desc:"135 otázek v 9 tématech – hygiena, zuby, spánek, pohyb, jídlo, první pomoc, tělo, očkování a bezpečnost. Bez času, s předčítáním nahlas a hvězdičkami.", badge:"Hotová hra", img:"assets/nahled-zdravotni-kviz.webp",
+          play:"zdravotnikviz" }
       ] },
     { id:"odp", name:"Odpočinek", cls:"c-odp", color:"#9b2c8f", sub:"Klidné hry na chvilku oddechu.",
       games:[
@@ -4952,7 +4984,13 @@
     hodiny: { overlay:"play-hodiny", inst:null,
       init:function(root){ return initHodiny(root); } },
     mrzne: { overlay:"play-mrzne", inst:null,
-      init:function(root){ return initMrzne(root); } }
+      init:function(root){ return initMrzne(root); } },
+    penize: { overlay:"play-penize", inst:null,
+      init:function(root){ return initPenize(root); } },
+    zachran: { overlay:"play-zachran", inst:null,
+      init:function(root){ return initZachran(root); } },
+    zdravotnikviz: { overlay:"play-zdravotni-kviz", inst:null,
+      init:function(root){ return initZdravotniKviz(root); } }
   };
   /* Drzounova škola je velká hra napříč předměty, proto má vlastní
      kartu na domovské obrazovce místo kazety jednoho předmětu. */
@@ -5356,7 +5394,7 @@
       }
     }
 
-    /* --- Matematika: Dveře + Učení hodin (Duel si výsledky neukládá) --- */
+    /* --- Matematika: Dveře + Učení hodin + Hodnota peněz (Duel si výsledky neukládá) --- */
     var mat = subj("mat");
     var dvRaw = stRead("doom_unlocked_v1");
     var dvDone = [];
@@ -5390,6 +5428,28 @@
         mat.weak.push({ topic:"další stanoviště v Učení hodin" });
         rec(mat, 45, "hodiny", "Se sovou Hodinkou tě čekají další " +
           "stanoviště. Hvězdiček máš " + hodStars + " z 60.");
+      }
+    }
+
+    var hpProg = stObj(stRead("hodnota-penez-v1"));
+    var hpModes = [["poznej","Poznej peníze"],["obchod","V obchodě"],
+      ["dohromady","Dohromady"],["procenta","Procenta"],
+      ["urok","Úrok a spoření"],["podil","Podíl a investice"]];
+    var hpStars = 0, hpDone = 0, hpNext = null;
+    hpModes.forEach(function(m){
+      var n = Math.min(8, Math.max(0, stNum(stObj(hpProg.earned)[m[0]])));
+      hpStars += n;
+      if (n > 0) hpDone++; else if (!hpNext) hpNext = m[1];
+    });
+    if (hpDone > 0 || stNum(hpProg.stars) > 0){
+      mat.played = true; mat.stars += hpStars;
+      line(mat, "Hodnota peněz", "režimy " + hpDone + " z 6 • ★ " + hpStars +
+        " z 48" + (stNum(hpProg.stars) > hpStars
+          ? " • celkem " + stFmt(stNum(hpProg.stars)) + " hvězdiček" : ""));
+      if (hpNext){
+        mat.weak.push({ topic:"režim „" + hpNext + "“ v Hodnotě peněz" });
+        rec(mat, 49, "penize", "V Hodnotě peněz tě čeká režim „" + hpNext +
+          "“. Hvězdiček máš " + hpStars + " z 48.");
       }
     }
 
@@ -5655,6 +5715,61 @@
       fyz.weak = fkWeak.concat(fyz.weak).slice(0, 2);
       line(fyz, "Fyzikální kvíz", stNum(fk.best) > 0 ? "rekord " + stFmt(stNum(fk.best)) + " bodů" : "zatím bez rekordu");
       quizRec(fyz, "fyzikalnikviz", "Fyzikální", fyz.practice, fkWeak);
+    }
+
+    /* --- Zdraví: Zachraň svět + Zdravotní kvíz --- */
+    var zdr = subj("zdr");
+    var zsProg = stObj(stRead("zachran-svet-v1"));
+    if (stNum(zsProg.games) > 0){
+      var zsBest = Math.min(3, Math.max(0, stNum(zsProg.bestStars)));
+      zdr.played = true; zdr.stars += zsBest;
+      line(zdr, "Zachraň svět", "výhry " + stNum(zsProg.wins) + " z " +
+        stNum(zsProg.games) + " her • nejlepší ★ " + zsBest + " ze 3" +
+        (stNum(zsProg.bestDay) ? " • nejrychlejší záchrana za " +
+          stNum(zsProg.bestDay) + " dní" : "") +
+        (stNum(zsProg.quizAsked) ? " • kvízy " + stNum(zsProg.quizRight) +
+          " / " + stNum(zsProg.quizAsked) : ""));
+      if (zsBest < 3){
+        zdr.weak.push({ topic: stNum(zsProg.wins)
+          ? "záchrana světa s menším zasažením (★ " + zsBest + " ze 3)"
+          : "první výhra v Zachraň svět" });
+        rec(zdr, 51, "zachran", stNum(zsProg.wins)
+          ? "V Zachraň svět máš nejlepší ★ " + zsBest +
+            " ze 3. Zkus zachránit svět dřív a s menším zasažením!"
+          : "V Zachraň svět se ti zatím nepodařilo vyhrát. " +
+            "Zkus Lehkou obtížnost a tutoriál.");
+      }
+    }
+    var zkProg = stObj(stRead("zdravotni-kviz-v1"));
+    if (stNum(zkProg.answered) > 0){
+      var zkCats = ["Hygiena","Zuby","Spánek","Pohyb","Jídlo a pití",
+        "První pomoc","Lidské tělo","Očkování","Bezpečnost"];
+      var zkPractice = 0, zkBadByCat = {};
+      Object.keys(stObj(zkProg.q)).forEach(function(k){
+        var idx = parseInt(k, 10);
+        if (!(idx >= 0 && idx < 135)) return;
+        var qst = stObj(zkProg.q[k]);
+        if (stNum(qst.bad) > 0 && stNum(qst.streak) < 2){
+          zkPractice++;
+          var cat = zkCats[Math.floor(idx / 15)];
+          zkBadByCat[cat] = (zkBadByCat[cat] || 0) + stNum(qst.bad);
+        }
+      });
+      var zkWeak = Object.keys(zkBadByCat).sort(function(a, b){
+        return zkBadByCat[b] - zkBadByCat[a]; })[0];
+      zdr.played = true; zdr.stars += stNum(zkProg.stars);
+      zdr.practice += zkPractice;
+      line(zdr, "Zdravotní kvíz", "zodpovězeno " + stFmt(stNum(zkProg.answered)) +
+        " otázek • správně " + stFmt(stNum(zkProg.correct)) +
+        " • ★ " + stFmt(stNum(zkProg.stars)) +
+        (zkPractice ? " • k procvičení " + zkPractice : ""));
+      if (zkPractice > 0){
+        if (zkWeak) zdr.weak.push({ topic:"téma „" + zkWeak + "“ ve Zdravotním kvízu" });
+        rec(zdr, 90 + zkPractice, "zdravotnikviz",
+          "Ve Zdravotním kvízu na tebe čeká " + zkPractice + " " +
+          stPlural(zkPractice, "otázka", "otázky", "otázek") + " k procvičení." +
+          (zkWeak ? " Nejvíc ti dělá potíže téma „" + zkWeak + "“." : ""));
+      }
     }
 
     /* --- Odpočinek: qido + Zmrzlinové dobrodružství --- */
@@ -25562,6 +25677,1976 @@ show("scr-intro");
   };
 }
 
+</script>
+<script>
+/* ===== hra: Hodnota peněz (přímo v dokumentu, vlastní shadow DOM,
+   aby se její styly nebily s ostatními hrami; hvězdy a postup
+   v localStorage pod klíčem hodnota-penez-v1) ===== */
+function initPenize(GH_ROOT){
+  var GH_HOST = GH_ROOT.querySelector(".gh-host");
+  var GH_SHADOW = GH_HOST.attachShadow({ mode:"open" });
+  GH_SHADOW.innerHTML = "<style>\n.gh-root{\n  color-scheme:light dark;\n  --bg1:#bfe8ff; --bg2:#e6f7df; --ink:#17324a; --muted:#4c6a80;\n  --card:#ffffff; --card2:#f4fbff; --line:#cfe6f2;\n  --blue:#1d7fd1; --green:#25a35a; --orange:#f28c28; --pink:#e75480;\n  --violet:#7a4fc3; --gold:#f2b705; --red:#e04b4b; --teal:#0d9b9b;\n  --shadow:0 6px 0 rgba(23,50,74,.14);\n}\n@media (prefers-color-scheme:dark){\n  .gh-root{\n    --bg1:#10283d; --bg2:#12352c; --ink:#eef7ff; --muted:#b8d2e4;\n    --card:#1b3a52; --card2:#21465f; --line:#35617f;\n    --shadow:0 6px 0 rgba(0,0,0,.35);\n  }\n}\n*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}\n.gh-root{height:100%}\n.gh-root{\n  height:100%;position:relative;\n  margin:0; font-family:\"Nunito\",system-ui,sans-serif; color:var(--ink);\n  background:\n    radial-gradient(circle at 8% 12%, rgba(242,183,5,.35) 0 34px, transparent 35px),\n    radial-gradient(circle at 93% 20%, rgba(231,84,128,.25) 0 26px, transparent 27px),\n    radial-gradient(circle at 88% 88%, rgba(37,163,90,.28) 0 40px, transparent 41px),\n    linear-gradient(160deg,var(--bg1),var(--bg2));\n  overflow:hidden;\n}\nbutton{font:inherit;color:inherit;cursor:pointer;border:none;background:none}\nbutton:focus-visible{outline:4px solid var(--gold);outline-offset:2px}\n#app{\n  height:100%; max-width:1020px; margin:0 auto;\n  padding:10px 14px max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px),10px);\n  display:flex; flex-direction:column; gap:8px;\n}\n/* ---------- header ---------- */\nheader{display:flex;align-items:center;gap:10px;min-height:52px}\n#ven{\n  min-width:92px;min-height:48px;padding:8px 16px;border-radius:999px;\n  background:var(--card);box-shadow:var(--shadow);\n  font-family:\"Fredoka\",sans-serif;font-size:1.15rem;font-weight:600;\n}\n#ven.hidden{opacity:.45}\n#modeTitle{\n  flex:1;text-align:center;font-family:\"Fredoka\",sans-serif;font-weight:700;\n  font-size:clamp(1.15rem,4.5vw,1.7rem);line-height:1.05;min-width:0;\n}\n#stars{font-family:\"Fredoka\",sans-serif;font-weight:700;font-size:1.1rem;white-space:nowrap}\n#stars .st{color:var(--gold);text-shadow:0 1px 0 rgba(0,0,0,.25)}\n#soundBtn{\n  width:52px;height:52px;border-radius:50%;background:var(--card);box-shadow:var(--shadow);\n  display:grid;place-items:center;flex:none;\n}\n#soundBtn svg{width:28px;height:28px}\n#soundBtn.off{opacity:.55}\nmain{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}\n/* ---------- menu ---------- */\n.menuHead{text-align:center;padding:2px 0 0}\n.menuHead h1{\n  margin:0;font-family:\"Fredoka\",sans-serif;font-weight:700;\n  font-size:clamp(1.9rem,7vw,3.1rem);line-height:1.02;letter-spacing:.01em;\n}\n.menuHead p{margin:4px 0 0;font-size:clamp(1rem,3.6vw,1.25rem);font-weight:800;color:var(--muted)}\n.menuGrid{\n  flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;\n  grid-template-rows:repeat(3,1fr);gap:12px;padding:12px 2px 4px;\n}\n.modeCard{\n  position:relative;border-radius:26px;background:var(--card);box-shadow:var(--shadow);\n  border:4px solid var(--accent);padding:10px 10px 12px;min-height:0;\n  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;\n  text-align:center;transition:transform .12s;\n}\n.modeCard:active{transform:scale(.97)}\n.modeCard .icon{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;width:100%}\n.modeCard .icon svg{max-height:100%;height:min(96px,15dvh);width:auto;max-width:92%}\n.modeCard .name{font-family:\"Fredoka\",sans-serif;font-weight:700;font-size:clamp(1.05rem,4.4vw,1.55rem);line-height:1.05}\n.modeCard .desc{font-size:clamp(.8rem,3.2vw,1rem);font-weight:800;color:var(--muted);line-height:1.15}\n.modeCard .earned{position:absolute;left:12px;top:8px;font-weight:900;color:var(--gold);font-size:1rem}\n.speakMini{\n  position:absolute;right:8px;top:8px;width:44px;height:44px;border-radius:50%;\n  background:var(--card2);border:2px solid var(--line);display:grid;place-items:center;z-index:2;\n}\n.speakMini svg{width:24px;height:24px}\n.menuFoot{text-align:center;font-weight:900;color:var(--muted);font-size:clamp(.9rem,3.4vw,1.1rem);padding-bottom:2px}\n@media(min-width:700px){\n  .menuGrid{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:16px}\n  .modeCard .icon svg{height:min(150px,20dvh)}\n}\n@media(max-height:540px){\n  .menuHead h1{font-size:1.5rem}.menuHead p{display:none}\n  .menuGrid{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:8px;padding-top:6px}\n  .modeCard .desc{display:none}\n}\n/* ---------- game ---------- */\n.progress{display:flex;align-items:center;gap:10px;min-height:34px}\n.dots{display:flex;gap:6px;flex:1;justify-content:center}\n.dot{width:16px;height:16px;border-radius:50%;background:var(--card);border:3px solid var(--line)}\n.dot.done{background:var(--gold);border-color:var(--gold)}\n.dot.now{border-color:var(--blue);transform:scale(1.2)}\n#readBtn{\n  min-height:44px;padding:6px 16px;border-radius:999px;background:var(--blue);color:#fff;\n  font-family:\"Fredoka\",sans-serif;font-weight:600;font-size:1.05rem;box-shadow:var(--shadow);\n  display:flex;align-items:center;gap:8px;\n}\n#readBtn svg{width:22px;height:22px}\n.prompt{\n  text-align:center;font-family:\"Fredoka\",sans-serif;font-weight:600;\n  font-size:clamp(1.35rem,5.6vw,2.3rem);line-height:1.15;padding:4px 6px 0;\n}\n.prompt b{color:var(--blue)}\n.stage{\n  flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;\n  gap:10px;padding:6px 0;\n}\n.caption{font-weight:900;color:var(--muted);font-size:clamp(.95rem,3.6vw,1.2rem);text-align:center}\n.feedback{\n  min-height:40px;text-align:center;font-family:\"Fredoka\",sans-serif;font-weight:600;\n  font-size:clamp(1.1rem,4.6vw,1.5rem);color:var(--orange);padding:2px 8px;\n}\n.answers{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding-bottom:4px}\n.answers.stack{grid-template-columns:1fr;gap:10px}\n.answer{\n  min-height:76px;border-radius:22px;background:var(--card);border:4px solid var(--line);\n  box-shadow:var(--shadow);font-family:\"Fredoka\",sans-serif;font-weight:700;\n  font-size:clamp(1.35rem,6vw,2.1rem);padding:10px 8px;\n  display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;line-height:1.12;\n  transition:transform .12s;\n}\n.answers.stack .answer{min-height:60px;font-size:clamp(1.1rem,4.8vw,1.5rem)}\n.answer:active{transform:scale(.97)}\n.answer.good{border-color:var(--green);background:#dcf6e5;color:#14532d}\n.answer.bad{border-color:var(--red);opacity:.55;animation:shake .35s}\n.answer.hint{animation:pulse 1s ease-in-out infinite;border-color:var(--gold)}\n@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}\n@keyframes pulse{50%{transform:scale(1.06);box-shadow:0 0 0 8px rgba(242,183,5,.45)}}\n@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}\n/* ---------- money ---------- */\n.coin{\n  --s:84px;width:var(--s);height:var(--s);border-radius:50%;flex:none;position:relative;\n  display:grid;place-items:center;text-align:center;\n  font-family:\"Fredoka\",sans-serif;font-weight:700;color:#3d4652;\n  box-shadow:inset 0 0 0 5px rgba(255,255,255,.45),inset 0 -6px 10px rgba(0,0,0,.22),0 4px 8px rgba(23,50,74,.25);\n}\n.coin .val{font-size:calc(var(--s)*.34);line-height:.95}\n.coin .kc{font-size:calc(var(--s)*.17);line-height:1;font-weight:600}\n.coin.silver{background:radial-gradient(circle at 35% 30%,#f4f7fa,#c3ccd6 55%,#98a5b3)}\n.coin.copper{background:radial-gradient(circle at 35% 30%,#f6c39a,#d9834f 55%,#b35f30);color:#4d2712}\n.coin.brass{background:radial-gradient(circle at 35% 30%,#ffe9a3,#e9bc4a 55%,#c1912a);color:#57400a}\n.coin.bimetal{background:radial-gradient(circle at 50% 50%,#ffe9a3 0 52%,#c1912a 53% 58%,#d9834f 59% 100%);color:#57400a}\n.note{\n  --w:190px;width:var(--w);height:calc(var(--w)*.46);border-radius:14px;flex:none;position:relative;\n  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;\n  font-family:\"Fredoka\",sans-serif;color:#fff;text-align:center;padding:6px;\n  box-shadow:inset 0 0 0 4px rgba(255,255,255,.55),inset 0 0 0 9px rgba(255,255,255,.18),0 5px 10px rgba(23,50,74,.3);\n  background-image:radial-gradient(rgba(255,255,255,.28) 2px,transparent 2.5px);\n  background-size:16px 16px;\n}\n.note .val{font-size:calc(var(--w)*.24);font-weight:700;line-height:.95;text-shadow:0 2px 0 rgba(0,0,0,.25)}\n.note .who{font-size:calc(var(--w)*.085);font-weight:600;line-height:1.05;text-shadow:0 1px 0 rgba(0,0,0,.3)}\n.note .gameTag{\n  position:absolute;top:4px;left:9px;font-size:calc(var(--w)*.055);font-weight:700;\n  letter-spacing:.14em;opacity:.85;\n}\n.note.n100{background-color:#3f9e57}.note.n200{background-color:#e07b24}\n.note.n500{background-color:#d94f70}.note.n1000{background-color:#7a4fc3}\n.note.n2000{background-color:#6d8f3a}.note.n5000{background-color:#3a6ea8}\n.moneyRow{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:center;max-width:100%}\n.plusSign{font-family:\"Fredoka\",sans-serif;font-weight:700;font-size:2rem;color:var(--muted)}\n/* ---------- visuals ---------- */\n.grid100{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;width:min(350px,80vw,46dvh)}\n.grid100 i{aspect-ratio:1;border-radius:4px;background:var(--card);border:2px solid var(--line)}\n.grid100 i.on{background:var(--orange);border-color:var(--orange)}\n.grid100.dots100 i{border-radius:50%}\n.grid100.dots100 i.on{background:var(--violet);border-color:var(--violet)}\n.barWrap{width:min(520px,88vw)}\n.bar{display:flex;height:88px;border-radius:16px;overflow:hidden;border:4px solid var(--ink)}\n.bar i{flex:1;background:var(--card)}\n.bar i.on{background:var(--teal)}\n.barLabels{display:flex;justify-content:space-between;font-weight:900;color:var(--muted);margin-top:6px;font-size:1.05rem}\n.piggyWrap{display:flex;align-items:center;gap:clamp(10px,4vw,34px);flex-wrap:wrap;justify-content:center}\n.piggyWrap svg{height:min(170px,26dvh);width:auto}\n.growBars{display:flex;align-items:flex-end;gap:22px;height:min(180px,28dvh)}\n.growCol{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}\n.growBar{width:74px;border-radius:12px 12px 4px 4px;background:var(--green);min-height:26px}\n.growBar.before{background:var(--blue)}\n.growCol .amt{font-family:\"Fredoka\",sans-serif;font-weight:700;font-size:1.25rem}\n.growCol .lab{font-weight:900;color:var(--muted);font-size:.95rem}\n.pizzaWrap svg{height:min(300px,42dvh);width:auto}\n.chartWrap svg{width:min(540px,92vw);height:auto;max-height:42dvh}\n.bigIcon svg{height:min(220px,32dvh);width:auto}\n/* ---------- shop ---------- */\n.shopTop{display:flex;align-items:center;justify-content:center;gap:clamp(8px,3vw,22px);flex-wrap:nowrap;max-width:100%}\n.goods{text-align:center}\n.goods svg{height:min(96px,15dvh);width:auto}\n.goods .gname{font-family:\"Fredoka\",sans-serif;font-weight:600;font-size:1.15rem}\n.priceTag{\n  background:var(--gold);color:#57400a;font-family:\"Fredoka\",sans-serif;font-weight:700;\n  font-size:clamp(1.15rem,5vw,1.8rem);border-radius:16px;padding:8px 14px;box-shadow:var(--shadow);white-space:nowrap;\n  transform:rotate(-3deg);\n}\n.payBox{text-align:center}\n.payBox .lab{font-weight:900;color:var(--muted);margin-bottom:4px}\n.tray{\n  width:min(640px,94vw);background:var(--card);border:4px dashed var(--line);border-radius:22px;\n  padding:10px 14px;text-align:center;\n}\n.tray .sum{font-family:\"Fredoka\",sans-serif;font-weight:700;font-size:clamp(1.25rem,5.4vw,1.9rem)}\n.tray .sum b{color:var(--blue)} .tray .sum .over{color:var(--red)}\n.trayBar{height:16px;border-radius:99px;background:var(--card2);border:2px solid var(--line);overflow:hidden;margin-top:8px}\n.trayBar i{display:block;height:100%;width:0;background:var(--green);border-radius:99px;transition:width .25s}\n.trayItems{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px;min-height:30px}\n.chip{\n  background:var(--card2);border:2px solid var(--line);border-radius:999px;padding:3px 12px;\n  font-weight:900;font-size:1rem;\n}\n.register{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:680px}\n.regBtn{\n  border-radius:20px;background:var(--card);border:4px solid var(--line);box-shadow:var(--shadow);\n  padding:8px 10px;min-width:76px;min-height:76px;display:grid;place-items:center;transition:transform .1s;\n}\n.regBtn:active{transform:scale(.94)}\n.regBtn.hint{animation:pulse 1s ease-in-out infinite;border-color:var(--gold)}\n.shopBtns{display:flex;gap:12px;justify-content:center;padding-bottom:4px}\n.bigBtn{\n  min-height:64px;padding:10px 30px;border-radius:999px;font-family:\"Fredoka\",sans-serif;\n  font-weight:700;font-size:clamp(1.2rem,5vw,1.6rem);box-shadow:var(--shadow);\n}\n.bigBtn.primary{background:var(--green);color:#fff}\n.bigBtn.ghost{background:var(--card);border:4px solid var(--line)}\n.bigBtn:active{transform:scale(.96)}\n/* ---------- overlay / end ---------- */\n.overlay{\n  position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;\n  background:rgba(16,40,61,.45);border-radius:24px;padding:14px;z-index:5;\n}\n.sheet{\n  background:var(--card);border-radius:28px;padding:20px 22px;text-align:center;\n  width:min(560px,100%);box-shadow:0 14px 34px rgba(0,0,0,.3);\n}\n.sheet .bigStar{font-size:3.4rem;color:var(--gold);line-height:1;text-shadow:0 3px 0 rgba(0,0,0,.18)}\n.sheet h2{margin:6px 0 4px;font-family:\"Fredoka\",sans-serif;font-size:clamp(1.6rem,6.5vw,2.4rem)}\n.sheet p{margin:6px 0 16px;font-size:clamp(1.1rem,4.6vw,1.45rem);font-weight:800;line-height:1.35}\n.sheet .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}\n.endWrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}\n.endWrap .bigStar{font-size:clamp(4rem,16vw,7rem);color:var(--gold);line-height:1;text-shadow:0 4px 0 rgba(0,0,0,.18)}\n.endWrap h2{margin:0;font-family:\"Fredoka\",sans-serif;font-size:clamp(1.9rem,7.5vw,3rem)}\n.endWrap p{margin:0;font-size:clamp(1.15rem,5vw,1.6rem);font-weight:800;color:var(--muted)}\n.endWrap .row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:8px}\n/* short screens (small phones): keep the whole task on one screen */\n@media(max-height:760px){\n  .prompt{font-size:clamp(1.15rem,5vw,1.7rem)}\n  .feedback{min-height:30px}\n  .grid100{width:min(300px,76vw,38dvh)}\n  .bar{height:60px}\n  .pizzaWrap svg{height:min(210px,32dvh)}\n  .chartWrap svg{max-height:30dvh}\n  .bigIcon svg{height:min(150px,24dvh)}\n  .piggyWrap svg{height:min(140px,22dvh)}\n  .growBars{height:min(130px,22dvh)}\n  .goods svg{height:64px}\n  .goods .gname{font-size:1rem}\n  .tray{padding:7px 12px}\n  .trayItems{margin-top:5px;min-height:26px}\n  .register{gap:7px}\n  .regBtn{min-width:62px;min-height:60px;padding:5px 7px;border-radius:16px}\n  .regBtn .coin{width:calc(var(--s)*.78);height:calc(var(--s)*.78)}\n  .regBtn .note{width:calc(var(--w)*.78);height:calc(var(--w)*.36)}\n  .shopBtns .bigBtn{min-height:54px}\n  .answers.stack .answer{min-height:52px}\n}\n</style>\n<div class=\"gh-root\">\n<div id=\"app\">\n  <header>\n    <button id=\"ven\" class=\"hidden\" aria-label=\"Ven do menu\">‹ Ven</button>\n    <div id=\"modeTitle\"></div>\n    <div id=\"stars\" aria-label=\"Hvězdičky\"><span class=\"st\">★</span> <span id=\"starCount\">0</span></div>\n    <button id=\"soundBtn\" aria-label=\"Zapnout nebo vypnout zvuk\"></button>\n  </header>\n  <main id=\"screen\"></main>\n</div>\n\n</div>";
+  var GH_CONTAINER = GH_SHADOW.querySelector(".gh-root");
+  /* tlačítko Ven v menu hry zavře overlay a vrátí seznam Matematiky */
+  var GH_EXIT = function(){ var b = GH_ROOT.querySelector(".play-back"); if (b) b.click(); };
+  var document = {
+    body: GH_CONTAINER,
+    documentElement: GH_CONTAINER,
+    getElementById: function(id){ return GH_SHADOW.getElementById(id); },
+    querySelector: function(s){ return GH_SHADOW.querySelector(s); },
+    querySelectorAll: function(s){ return GH_SHADOW.querySelectorAll(s); },
+    createElement: function(t){ return window.document.createElement(t); },
+    createElementNS: function(ns,t){ return window.document.createElementNS(ns,t); },
+    createTextNode: function(t){ return window.document.createTextNode(t); },
+    addEventListener: function(t,f,o){ window.document.addEventListener(t,f,o); },
+    fonts: window.document.fonts
+  };
+
+"use strict";
+/* ================= PURE LOGIC (testable) ================= */
+var COINS=[1,2,5,10,20,50];
+var NOTES=[100,200,500,1000,2000,5000];
+var ALL=COINS.concat(NOTES);
+var PEOPLE={100:"Karel IV.",200:"Jan Amos Komenský",500:"Božena Němcová",1000:"František Palacký",2000:"Ema Destinnová",5000:"Tomáš Garrigue Masaryk"};
+var NOTE_COLOR={100:"zelená",200:"oranžová",500:"růžová",1000:"fialová",2000:"zelená",5000:"modrá"};
+var COIN_MOTIF={1:"královská koruna",2:"ozdobný gombík",5:"Karlův most",10:"katedrála v Brně",20:"svatý Václav",50:"pražské stavby"};
+var GOODS_CHEAP=[["rohlík","rohlik"],["jablko","jablko"],["tužka","tuzka"],["zmrzlina","zmrzlina"],["hruška","hruska"]];
+var GOODS_MID=[["kniha","kniha"],["míč","mic"],["sýr","syr"],["hrnek","hrnek"],["čepice","cepice"]];
+var GOODS_BIG=[["batoh","batoh"],["hračka auto","auto"],["kytara","kytara"],["plyšový medvěd","medved"]];
+
+function rnd(n){return Math.floor(Math.random()*n);}
+function pick(a){return a[rnd(a.length)];}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=rnd(i+1);var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function fmt(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g," ");}
+function kc(n){return fmt(n)+" Kč";}
+
+/* build 3 unique options; distractors = candidate values (numbers or strings) */
+function makeOptions(correct,distractors,format){
+  var seen={},opts=[correct];seen[String(correct)]=1;
+  var pool=shuffle(distractors);
+  for(var i=0;i<pool.length&&opts.length<3;i++){
+    var d=pool[i];
+    if(d===null||d===undefined)continue;
+    if(typeof d==="number"&&(d<=0||!isFinite(d)||Math.round(d)!==d))continue;
+    if(seen[String(d)])continue;
+    seen[String(d)]=1;opts.push(d);
+  }
+  var guard=0;
+  while(opts.length<3&&guard++<200){
+    var extra=(typeof correct==="number")?correct+pick([1,2,5,10,-1,-2,-5,-10])*(1+rnd(3)):"jiná možnost "+guard;
+    if(typeof extra==="number"&&extra<=0)continue;
+    if(seen[String(extra)])continue;
+    seen[String(extra)]=1;opts.push(extra);
+  }
+  return shuffle(opts).map(function(v){
+    return {value:v,text:format?format(v):String(v),correct:v===correct};
+  });
+}
+function denomDistractors(v){
+  var i=ALL.indexOf(v),out=[];
+  [i-2,i-1,i+1,i+2,i-3,i+3].forEach(function(j){if(ALL[j]!==undefined)out.push(ALL[j]);});
+  return out.concat(shuffle(ALL));
+}
+function greedyBreakdown(amount,denoms){
+  var rest=amount,parts=[],ds=denoms.slice().sort(function(a,b){return b-a;});
+  ds.forEach(function(d){while(rest>=d){parts.push(d);rest-=d;}});
+  return parts;
+}
+
+/* ---- mode 1: Poznej peníze ---- */
+function genPoznej(){
+  var tasks=[];
+  var coins=shuffle(COINS),notes=shuffle(NOTES);
+  function valueTask(v,hide){
+    var clue=hide?(v<100?("Mince s obrázkem: "+COIN_MOTIF[v]+"."):("Bankovka: "+PEOPLE[v]+", barva "+NOTE_COLOR[v]+".")):"";
+    return {kind:"choice",visual:{type:"money",value:v,hide:!!hide},
+      prompt:(hide?clue+"<br>":"")+"Kolik má hodnotu?",
+      speak:(hide?clue+" ":"")+"Kolik má hodnotu?",
+      options:makeOptions(v,denomDistractors(v),kc),
+      explain:"Je to "+kc(v)+"."+(v>=100?" Na bankovce je "+PEOPLE[v]+".":" Na minci je "+COIN_MOTIF[v]+".")};
+  }
+  function findTask(v){
+    var opts=makeOptions(v,denomDistractors(v),kc);
+    opts.forEach(function(o){o.money=o.value;});
+    return {kind:"choice",visual:{type:"none"},
+      prompt:"Najdi <b>"+kc(v)+"</b>.",
+      speak:"Najdi "+v+" korun.",
+      options:opts,
+      explain:"Správně, tohle je "+kc(v)+"."};
+  }
+  function personTask(v){
+    var others=shuffle(NOTES.filter(function(x){return x!==v;})).map(function(x){return PEOPLE[x];});
+    return {kind:"choice",visual:{type:"money",value:v,hideName:true},
+      prompt:"Kdo je na bankovce <b>"+kc(v)+"</b>?",
+      speak:"Kdo je na bankovce "+v+" korun?",
+      options:makeOptions(PEOPLE[v],others),
+      explain:"Na bankovce "+kc(v)+" je "+PEOPLE[v]+"."};
+  }
+  tasks.push(valueTask(coins[0],false));
+  tasks.push(valueTask(notes[0],false));
+  tasks.push(findTask(coins[1]));
+  tasks.push(findTask(notes[1]));
+  tasks.push(valueTask(coins[2],true));
+  tasks.push(valueTask(notes[2],true));
+  tasks.push(personTask(notes[3]));
+  tasks.push(findTask(pick(ALL)));
+  return shuffle(tasks.slice(0,2)).concat(shuffle(tasks.slice(2)));
+}
+
+/* ---- mode 2: V obchodě – vrať drobné ---- */
+function genObchod(){
+  var tasks=[];
+  var stages=[
+    {pay:[20,50,50],goods:GOODS_CHEAP,minChange:3,maxChange:null},
+    {pay:[100,100,200],goods:GOODS_MID,minChange:11,maxChange:89},
+    {pay:[500,500],goods:GOODS_BIG,minChange:37,maxChange:289}
+  ];
+  var usedGoods=shuffle(GOODS_CHEAP.concat(GOODS_MID).concat(GOODS_BIG));
+  stages.forEach(function(st,si){
+    st.pay.forEach(function(pay){
+      var maxC=st.maxChange!==null?Math.min(st.maxChange,pay-12):pay-8;
+      var change=st.minChange+rnd(Math.max(1,maxC-st.minChange+1));
+      var price=pay-change;
+      var goods=pick(st.goods);
+      var denoms=ALL.filter(function(d){return d<pay&&(pay<=200?d<=50:true);});
+      if(pay===500)denoms=[1,2,5,10,20,50,100,200];
+      if(pay===200)denoms=[1,2,5,10,20,50];
+      if(pay===100)denoms=[1,2,5,10,20,50];
+      if(pay===50)denoms=[1,2,5,10,20];
+      if(pay===20)denoms=[1,2,5,10];
+      var parts=greedyBreakdown(change,denoms);
+      tasks.push({kind:"shop",
+        visual:{type:"shop",goods:goods[1],goodsName:goods[0],price:price,pay:pay},
+        prompt:"<b>"+goods[0].charAt(0).toUpperCase()+goods[0].slice(1)+"</b> stojí <b>"+kc(price)+"</b>.<br>Zákazník platí <b>"+kc(pay)+"</b>. Vrať drobné!",
+        speak:goods[0]+" stojí "+price+" korun. Zákazník platí "+pay+" korun. Vrať drobné. Musíš vrátit "+change+" korun.",
+        shop:{price:price,pay:pay,change:change,denoms:denoms},
+        explain:kc(pay)+" − "+kc(price)+" = <b>"+kc(change)+"</b>. Třeba takhle: "+parts.map(function(p){return fmt(p);}).join(" + ")+" = "+fmt(change)+"."});
+    });
+  });
+  return tasks;
+}
+
+/* ---- mode 3: Kolik je to dohromady? ---- */
+function genDohromady(){
+  var plans=[
+    function(){return [pick([5,10,20]),pick([1,2,5,10])];},
+    function(){return [pick([10,20,50]),pick([5,10,20]),pick([1,2,5])];},
+    function(){return [pick([50,20]),pick([20,10]),pick([5,2,1])];},
+    function(){return [pick([100,200]),pick([50,20,10])];},
+    function(){return [pick([200,500]),pick([100,50])];},
+    function(){return [pick([500,1000]),pick([200,100]),pick([50,20])];},
+    function(){return [pick([1000,2000]),pick([500,200])];},
+    function(){return shuffle([pick(NOTES),pick([50,100,200]),pick(COINS),pick(COINS)]);}
+  ];
+  return plans.map(function(plan){
+    var items=plan(),sum=items.reduce(function(a,b){return a+b;},0);
+    var step=sum>=1000?100:(sum>=100?50:(sum>=50?10:5));
+    var distract=[sum+step,sum-step,sum+step*2,sum-step*2,sum+pick(COINS),sum-pick(COINS),sum+10,sum-10];
+    return {kind:"choice",visual:{type:"moneyRow",items:items},
+      prompt:"Sečti peníze.<br>Kolik je to <b>dohromady</b>?",
+      speak:"Sečti peníze. Kolik je to dohromady?",
+      options:makeOptions(sum,distract,kc),
+      explain:items.map(function(i){return fmt(i);}).join(" + ")+" = <b>"+fmt(sum)+"</b> korun."};
+  });
+}
+
+/* ---- mode 4: Procenta ---- */
+function genProcenta(){
+  var tasks=[];
+  /* grid */
+  var p1=pick([10,20,30,40,60,70,80,90,25,50,75]);
+  tasks.push({kind:"choice",visual:{type:"grid",on:p1},
+    prompt:"Mřížka má <b>100 dílků</b>.<br>Kolik <b>procent</b> je oranžových?",
+    speak:"Mřížka má sto dílků. Kolik procent je oranžových?",
+    options:makeOptions(p1,[p1+10,p1-10,100-p1,p1+25,p1-25],function(v){return v+" %";}),
+    explain:"Barevných je "+p1+" dílků ze 100, tedy <b>"+p1+" %</b>. Procento znamená část ze sta."});
+  /* bar fraction */
+  var frac=pick([[2,1,50,"polovina"],[4,1,25,"čtvrtina"],[4,3,75,"tři čtvrtiny"],[10,1,10,"desetina"],[10,5,50,"polovina"]]);
+  tasks.push({kind:"choice",visual:{type:"bar",parts:frac[0],on:frac[1]},
+    prompt:"Zelená část je <b>"+frac[3]+"</b>.<br>Kolik je to procent?",
+    speak:"Zelená část je "+frac[3]+". Kolik je to procent?",
+    options:makeOptions(frac[2],[25,50,75,10,100,20],function(v){return v+" %";}),
+    explain:frac[3].charAt(0).toUpperCase()+frac[3].slice(1)+" je <b>"+frac[2]+" %</b>, protože celek je 100 %."});
+  /* % of 100 */
+  var p3=pick([10,20,25,30,50,75]);
+  tasks.push({kind:"choice",visual:{type:"grid",on:p3},
+    prompt:"Kolik je <b>"+p3+" %</b> ze <b>100 Kč</b>?",
+    speak:"Kolik je "+p3+" procent ze sta korun?",
+    options:makeOptions(p3,[p3+10,p3-5,100-p3,p3*2],kc),
+    explain:p3+" % ze 100 Kč je <b>"+kc(p3)+"</b>. U stovky je to snadné!"});
+  /* % of other amount */
+  var combo=pick([[10,200],[10,500],[10,50],[20,100],[20,200],[25,200],[50,200],[50,500],[25,100],[10,1000],[50,1000]]);
+  var amt=combo[0]*combo[1]/100;
+  tasks.push({kind:"choice",visual:{type:"moneyRow",items:[combo[1]]},
+    prompt:"Kolik je <b>"+combo[0]+" %</b> z <b>"+kc(combo[1])+"</b>?",
+    speak:"Kolik je "+combo[0]+" procent z "+combo[1]+" korun?",
+    options:makeOptions(amt,[amt*2,amt/2,amt+10,amt-5,combo[1]-amt],kc),
+    explain:combo[0]+" % z "+kc(combo[1])+" je <b>"+kc(amt)+"</b>."});
+  /* discount: how much saved */
+  var d1=pick([[20,100],[10,200],[25,200],[50,100],[10,100],[20,200]]);
+  var save=d1[0]*d1[1]/100;
+  tasks.push({kind:"choice",visual:{type:"moneyRow",items:[d1[1]]},
+    prompt:"Hračka stojí <b>"+kc(d1[1])+"</b> a je sleva <b>"+d1[0]+" %</b>.<br>Kolik <b>ušetříš</b>?",
+    speak:"Hračka stojí "+d1[1]+" korun a je sleva "+d1[0]+" procent. Kolik ušetříš?",
+    options:makeOptions(save,[d1[1]-save,save*2,save+10,d1[0]],kc),
+    explain:"Sleva "+d1[0]+" % z "+kc(d1[1])+" je <b>"+kc(save)+"</b>."});
+  /* discount: pay */
+  var d2=pick([[20,100],[10,100],[50,200],[25,200],[10,500],[20,500]]);
+  var save2=d2[0]*d2[1]/100,pay2=d2[1]-save2;
+  tasks.push({kind:"choice",visual:{type:"moneyRow",items:[d2[1]]},
+    prompt:"Kniha stojí <b>"+kc(d2[1])+"</b>, sleva je <b>"+d2[0]+" %</b>.<br>Kolik <b>zaplatíš</b>?",
+    speak:"Kniha stojí "+d2[1]+" korun, sleva je "+d2[0]+" procent. Kolik zaplatíš?",
+    options:makeOptions(pay2,[save2,d2[1],pay2+10,pay2-10],kc),
+    explain:"Sleva je "+kc(save2)+", takže zaplatíš "+kc(d2[1])+" − "+kc(save2)+" = <b>"+kc(pay2)+"</b>."});
+  /* 100 % */
+  var whole=pick([80,60,150,300,45]);
+  tasks.push({kind:"choice",visual:{type:"bar",parts:1,on:1},
+    prompt:"Kolik je <b>100 %</b> z <b>"+kc(whole)+"</b>?",
+    speak:"Kolik je sto procent z "+whole+" korun?",
+    options:makeOptions(whole,[whole/2,100,whole+20,whole-10],kc),
+    explain:"100 % je <b>celá částka</b>, tedy "+kc(whole)+"."});
+  /* half as percent of money */
+  var halfBase=pick([100,200,500,1000]);
+  tasks.push({kind:"choice",visual:{type:"bar",parts:2,on:1},
+    prompt:"Polovina z <b>"+kc(halfBase)+"</b> je kolik korun?",
+    speak:"Polovina z "+halfBase+" korun je kolik korun?",
+    options:makeOptions(halfBase/2,[halfBase/4,halfBase,halfBase/2+50],kc),
+    explain:"Polovina je 50 %. Polovina z "+kc(halfBase)+" je <b>"+kc(halfBase/2)+"</b>."});
+  return shuffle(tasks);
+}
+
+/* ---- mode 5: Úrok a spoření ---- */
+function genUrok(){
+  var tasks=[];
+  function saveTask(base,rate,askTotal){
+    var interest=base*rate/100,total=base+interest;
+    return {kind:"choice",visual:{type:"piggy",before:base,after:total},
+      prompt:"Uložíš do banky <b>"+kc(base)+"</b>. Banka přidá úrok <b>"+rate+" %</b> za rok.<br>"+
+        (askTotal?"Kolik budeš mít <b>po roce</b>?":"Kolik korun banka <b>přidá</b>?"),
+      speak:"Uložíš do banky "+base+" korun. Banka přidá úrok "+rate+" procent za rok. "+
+        (askTotal?"Kolik budeš mít po roce?":"Kolik korun banka přidá?"),
+      options:makeOptions(askTotal?total:interest,
+        [interest,total,base,interest*2,total+interest,base-interest],kc),
+      explain:"Úrok je "+rate+" % z "+kc(base)+" = <b>"+kc(interest)+"</b>. Po roce máš "+kc(base)+" + "+kc(interest)+" = <b>"+kc(total)+"</b>."};
+  }
+  var c1=pick([[100,10],[200,10],[100,5],[500,10],[50,10]]);
+  tasks.push(saveTask(c1[0],c1[1],true));
+  var c2=pick([[200,5],[1000,10],[200,10],[100,10],[500,10]]);
+  tasks.push(saveTask(c2[0],c2[1],false));
+  var c3=pick([[100,10],[200,10],[100,5]]);
+  tasks.push(saveTask(c3[0],c3[1],true));
+  /* two years, simple model stated as game rule */
+  var base2=pick([100,200]),int2=base2*10/100,total2=base2+2*int2;
+  tasks.push({kind:"choice",visual:{type:"piggy",before:base2,after:total2},
+    prompt:"V naší hře banka přidá každý rok <b>"+kc(int2)+"</b>.<br>Začínáš s <b>"+kc(base2)+"</b>. Kolik máš <b>po 2 letech</b>?",
+    speak:"V naší hře banka přidá každý rok "+int2+" korun. Začínáš s "+base2+" korunami. Kolik máš po dvou letech?",
+    options:makeOptions(total2,[base2+int2,base2,total2+int2,base2+int2/2],kc),
+    explain:kc(base2)+" + "+kc(int2)+" + "+kc(int2)+" = <b>"+kc(total2)+"</b>. Peníze v bance pomalu rostou."});
+  /* borrow */
+  var bBase=pick([100,200,500]),bInt=bBase*10/100,bTotal=bBase+bInt;
+  tasks.push({kind:"choice",visual:{type:"piggy",before:bBase,after:bTotal},
+    prompt:"Půjčíš si <b>"+kc(bBase)+"</b> a úrok je <b>10 %</b>.<br>Kolik musíš <b>vrátit</b>?",
+    speak:"Půjčíš si "+bBase+" korun a úrok je deset procent. Kolik musíš vrátit?",
+    options:makeOptions(bTotal,[bBase,bInt,bTotal+bInt,bBase-bInt],kc),
+    explain:"Vrátíš "+kc(bBase)+" + úrok "+kc(bInt)+" = <b>"+kc(bTotal)+"</b>. Půjčka stojí peníze navíc."});
+  var b2=pick([100,200]),b2Int=b2*10/100;
+  tasks.push({kind:"choice",visual:{type:"piggy",before:b2,after:b2+b2Int},
+    prompt:"Půjčíš si <b>"+kc(b2)+"</b>, vrátíš <b>"+kc(b2+b2Int)+"</b>.<br>Kolik zaplatíš <b>navíc</b>?",
+    speak:"Půjčíš si "+b2+" korun, vrátíš "+(b2+b2Int)+" korun. Kolik zaplatíš navíc?",
+    options:makeOptions(b2Int,[b2,b2+b2Int,b2Int*2,5],kc),
+    explain:"Navíc je úrok: "+kc(b2+b2Int)+" − "+kc(b2)+" = <b>"+kc(b2Int)+"</b>."});
+  /* compare interest */
+  tasks.push({kind:"choice",visual:{type:"piggyOnly"},
+    prompt:"Úrok je <b>10 %</b>. Kde banka přidá <b>víc korun</b>?",
+    speak:"Úrok je deset procent. Kde banka přidá víc korun?",
+    options:makeOptions("z 200 Kč přidá 20 Kč",
+      ["z 100 Kč přidá 20 Kč","v obou přidá stejně 10 Kč","z 100 Kč přidá 100 Kč"]),
+    explain:"10 % z 200 Kč je 20 Kč, ale 10 % ze 100 Kč je jen 10 Kč. <b>Víc peněz, větší úrok v korunách.</b>"});
+  /* goal */
+  var have=pick([80,90,70]),add=10,goal=have+add+pick([0,10]);
+  tasks.push({kind:"choice",visual:{type:"piggy",before:have,after:have+add},
+    prompt:"V prasátku máš <b>"+kc(have)+"</b> a banka přidá <b>"+kc(add)+"</b>.<br>Kolik budeš mít?",
+    speak:"V prasátku máš "+have+" korun a banka přidá "+add+" korun. Kolik budeš mít?",
+    options:makeOptions(have+add,[have,have-add,have+add*2,goal+10],kc),
+    explain:kc(have)+" + "+kc(add)+" = <b>"+kc(have+add)+"</b>. Spoření se vyplatí, i po malých částkách."});
+  return shuffle(tasks);
+}
+
+/* ---- mode 6: Podíl a investice ---- */
+function genPodil(){
+  var tasks=[];
+  /* pizza fraction word */
+  var pz=pick([[4,"čtvrtina"],[2,"polovina"],[8,"osmina"]]);
+  tasks.push({kind:"choice",visual:{type:"pizza",parts:pz[0],mine:1},
+    prompt:"Pizza je rozdělená na <b>"+pz[0]+" stejné díly</b> a jeden je tvůj.<br>Jaký je tvůj <b>podíl</b>?",
+    speak:"Pizza je rozdělená na "+pz[0]+" stejné díly a jeden je tvůj. Jaký je tvůj podíl?",
+    options:makeOptions(pz[1],["polovina","čtvrtina","osmina","celá pizza"]),
+    explain:"Jeden díl ze "+pz[0]+" je <b>"+pz[1]+"</b>. Podíl je část celku."});
+  /* pizza percent */
+  var pp=pick([[4,1,25],[2,1,50],[4,2,50],[10,1,10]]);
+  tasks.push({kind:"choice",visual:{type:"pizza",parts:pp[0],mine:pp[1]},
+    prompt:"Tvůj podíl pizzy je barevný.<br>Kolik je to <b>procent</b> celé pizzy?",
+    speak:"Tvůj podíl pizzy je barevný. Kolik je to procent celé pizzy?",
+    options:makeOptions(pp[2],[10,25,50,75,100],function(v){return v+" %";}),
+    explain:"Barevných je "+pp[1]+" ze "+pp[0]+" dílů, tedy <b>"+pp[2]+" %</b>."});
+  /* shares percent */
+  var sh=pick([10,25,50,20,5]);
+  tasks.push({kind:"choice",visual:{type:"shares",on:sh},
+    prompt:"Firma je rozdělená na <b>100 dílků</b> (akcií). Vlastníš <b>"+sh+"</b> z nich.<br>Kolik <b>procent</b> firmy je tvoje?",
+    speak:"Firma je rozdělená na sto dílků, akcií. Vlastníš "+sh+" z nich. Kolik procent firmy je tvoje?",
+    options:makeOptions(sh,[sh*2,100-sh,sh+10,sh-5],function(v){return v+" %";}),
+    explain:sh+" dílků ze 100 je <b>"+sh+" %</b>. Tvůj podíl na firmě je "+sh+" %."});
+  /* shares count */
+  var sh2=pick([10,20,50,25]);
+  tasks.push({kind:"choice",visual:{type:"shares",on:sh2},
+    prompt:"Firma má <b>100 akcií</b> a ty vlastníš <b>"+sh2+" %</b>.<br>Kolik akcií máš?",
+    speak:"Firma má sto akcií a ty vlastníš "+sh2+" procent. Kolik akcií máš?",
+    options:makeOptions(sh2,[sh2*2,100-sh2,sh2+5,sh2-5],function(v){return v+" akcií";}),
+    explain:sh2+" % ze 100 je <b>"+sh2+" akcií</b>."});
+  /* invest up */
+  var up=pick([[100,120],[100,110],[200,240],[50,60]]);
+  tasks.push({kind:"choice",visual:{type:"chart",from:up[0],to:up[1]},
+    prompt:"Investoval jsi <b>"+kc(up[0])+"</b> a teď má tvůj podíl hodnotu <b>"+kc(up[1])+"</b>.<br>O kolik <b>vyrostl</b>?",
+    speak:"Investoval jsi "+up[0]+" korun a teď má tvůj podíl hodnotu "+up[1]+" korun. O kolik vyrostl?",
+    options:makeOptions(up[1]-up[0],[up[1],up[0],(up[1]-up[0])*2,10],kc),
+    explain:kc(up[1])+" − "+kc(up[0])+" = <b>"+kc(up[1]-up[0])+"</b>. Tentokrát to vyšlo, ale růst není jistý."});
+  /* invest down */
+  var dn=pick([[100,80],[100,90],[200,160],[50,40]]);
+  tasks.push({kind:"choice",visual:{type:"chart",from:dn[0],to:dn[1]},
+    prompt:"Investoval jsi <b>"+kc(dn[0])+"</b> a teď má tvůj podíl hodnotu <b>"+kc(dn[1])+"</b>.<br>O kolik <b>klesl</b>?",
+    speak:"Investoval jsi "+dn[0]+" korun a teď má tvůj podíl hodnotu "+dn[1]+" korun. O kolik klesl?",
+    options:makeOptions(dn[0]-dn[1],[dn[1],dn[0],(dn[0]-dn[1])*2,10],kc),
+    explain:kc(dn[0])+" − "+kc(dn[1])+" = <b>"+kc(dn[0]-dn[1])+"</b>. Investice může i klesnout."});
+  /* can it fall */
+  tasks.push({kind:"choice",visual:{type:"chart",from:100,to:80},
+    prompt:"Může investice <b>klesnout</b>, takže máš míň než na začátku?",
+    speak:"Může investice klesnout, takže máš míň než na začátku?",
+    options:makeOptions("Ano, může klesnout",
+      ["Ne, vždycky roste","Ne, banka to zakazuje"]),
+    explain:"<b>Ano, může.</b> Nikdo nemůže slíbit, že investice poroste. Proto se investuje opatrně."});
+  /* diversification */
+  tasks.push({kind:"choice",visual:{type:"pizza",parts:4,mine:1},
+    prompt:"Co je <b>opatrnější</b>?",
+    speak:"Co je opatrnější?",
+    options:makeOptions("Rozdělit peníze na víc míst",
+      ["Dát všechny peníze na jedno místo","Půjčit si a investovat všechno"]),
+    explain:"<b>Rozdělit na víc míst.</b> Když jedno klesne, ostatní to můžou vyrovnat. Proto dospělí neinvestují všechny peníze na jedno místo."});
+  return shuffle(tasks);
+}
+
+var MODES=[
+  {id:"poznej",name:"Poznej peníze",desc:"Mince a bankovky",accent:"var(--gold)",gen:genPoznej},
+  {id:"obchod",name:"V obchodě",desc:"Vrať drobné",accent:"var(--green)",gen:genObchod},
+  {id:"dohromady",name:"Dohromady",desc:"Sečti peníze",accent:"var(--blue)",gen:genDohromady},
+  {id:"procenta",name:"Procenta",desc:"Část ze sta",accent:"var(--orange)",gen:genProcenta},
+  {id:"urok",name:"Úrok a spoření",desc:"Peníze rostou",accent:"var(--teal)",gen:genUrok},
+  {id:"podil",name:"Podíl a investice",desc:"Část celku",accent:"var(--violet)",gen:genPodil}
+];
+/* ================= END PURE LOGIC ================= */
+
+/* ================= DRAWINGS (own, stylised) ================= */
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function coinClass(v){return v<=5?"silver":(v===10?"copper":(v===20?"brass":"bimetal"));}
+function coinSize(v,scale){
+  var base={1:62,2:66,5:72,10:78,20:84,50:90}[v]||72;
+  return Math.round(base*(scale||1));
+}
+function moneyHTML(v,opts){
+  opts=opts||{};
+  var scale=opts.scale||1;
+  if(v<100){
+    var s=coinSize(v,scale);
+    return '<div class="coin '+coinClass(v)+'" style="--s:'+s+'px" role="img" aria-label="Mince '+(opts.hide?"":v+" korun")+'">'+
+      '<div><div class="val">'+(opts.hide?"?":v)+'</div><div class="kc">Kč</div></div></div>';
+  }
+  var w=Math.round(190*scale);
+  return '<div class="note n'+v+'" style="--w:'+w+'px" role="img" aria-label="Bankovka '+(opts.hide?"":v+" korun")+'">'+
+    '<span class="gameTag">HRA</span>'+
+    '<div class="val">'+(opts.hide?"?":fmt(v))+' Kč</div>'+
+    (opts.hideName?"":'<div class="who">'+esc(PEOPLE[v])+'</div>')+'</div>';
+}
+function speakerSVG(){
+  return '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/>'+
+    '<path d="M16 9c1.2 1.6 1.2 4.4 0 6M18.5 6.5c2.4 3.2 2.4 7.8 0 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+}
+function piggySVG(){
+  return '<svg viewBox="0 0 220 170" aria-hidden="true">'+
+    '<ellipse cx="105" cy="95" rx="78" ry="56" fill="#f7a8c4"/>'+
+    '<circle cx="172" cy="88" r="30" fill="#f7a8c4"/>'+
+    '<ellipse cx="196" cy="94" rx="13" ry="11" fill="#ef7fae"/>'+
+    '<circle cx="192" cy="94" r="2.6" fill="#8c3a5c"/><circle cx="200" cy="94" r="2.6" fill="#8c3a5c"/>'+
+    '<circle cx="166" cy="78" r="5" fill="#17324a"/>'+
+    '<path d="M140 48l10-18 12 16z" fill="#ef7fae"/>'+
+    '<rect x="62" y="140" width="16" height="22" rx="6" fill="#ef7fae"/>'+
+    '<rect x="128" y="140" width="16" height="22" rx="6" fill="#ef7fae"/>'+
+    '<rect x="82" y="42" width="52" height="8" rx="4" fill="#8c3a5c"/>'+
+    '<circle cx="108" cy="24" r="19" fill="#f2b705" stroke="#c1912a" stroke-width="4"/>'+
+    '<text x="108" y="32" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="19" fill="#57400a">10</text>'+
+    '<path d="M28 78q-16-6-10-20" stroke="#ef7fae" stroke-width="7" fill="none" stroke-linecap="round"/></svg>';
+}
+function pizzaSVG(parts,mine){
+  var cx=110,cy=110,r=96,out='<svg viewBox="0 0 220 220" aria-hidden="true">';
+  out+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(r+6)+'" fill="#e8a54b"/>';
+  for(var i=0;i<parts;i++){
+    var a1=-Math.PI/2+i*2*Math.PI/parts,a2=-Math.PI/2+(i+1)*2*Math.PI/parts;
+    var x1=cx+r*Math.cos(a1),y1=cy+r*Math.sin(a1),x2=cx+r*Math.cos(a2),y2=cy+r*Math.sin(a2);
+    var large=(a2-a1)>Math.PI?1:0;
+    out+='<path d="M'+cx+' '+cy+' L'+x1.toFixed(1)+' '+y1.toFixed(1)+
+      ' A'+r+' '+r+' 0 '+large+' 1 '+x2.toFixed(1)+' '+y2.toFixed(1)+' Z" fill="'+
+      (i<mine?"#e75480":"#ffd97a")+'" stroke="#fff" stroke-width="5"/>';
+  }
+  out+='<circle cx="'+cx+'" cy="'+cy+'" r="9" fill="#c93b3b"/></svg>';
+  return out;
+}
+function chartSVG(from,to){
+  var up=to>=from;
+  var y1=up?105:42,y2=up?42:105;
+  var col=up?"#25a35a":"#e04b4b";
+  return '<svg viewBox="0 0 420 190" aria-hidden="true">'+
+    '<line x1="45" y1="155" x2="395" y2="155" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity=".35"/>'+
+    '<line x1="45" y1="155" x2="45" y2="18" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity=".35"/>'+
+    '<polyline points="80,'+y1+' 190,'+((y1+y2)/2+(up?14:-14))+' 330,'+y2+'" fill="none" stroke="'+col+'" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>'+
+    '<circle cx="80" cy="'+y1+'" r="13" fill="'+col+'"/><circle cx="330" cy="'+y2+'" r="13" fill="'+col+'"/>'+
+    '<text x="80" y="'+(y1+(up?42:-26))+'" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="27" fill="currentColor">'+fmt(from)+' Kč</text>'+
+    '<text x="330" y="'+(y2+(up?-26:42))+'" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="27" fill="'+col+'">'+fmt(to)+' Kč</text>'+
+    '<text x="80" y="183" text-anchor="middle" font-size="19" font-weight="800" fill="currentColor" opacity=".6">začátek</text>'+
+    '<text x="330" y="183" text-anchor="middle" font-size="19" font-weight="800" fill="currentColor" opacity=".6">teď</text></svg>';
+}
+function goodsSVG(kind){
+  var g={
+    rohlik:'<path d="M25 95Q60 25 105 55Q140 25 175 95Q140 78 105 92Q65 78 25 95Z" fill="#e8a54b"/><path d="M62 62q8 12 4 24M105 58q6 14 0 28M148 62q-8 12-4 24" stroke="#b9772a" stroke-width="6" fill="none" stroke-linecap="round"/>',
+    jablko:'<circle cx="100" cy="92" r="56" fill="#e04b4b"/><path d="M100 42q2-22 18-30" stroke="#7a4a21" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M104 34q30-20 44 2q-26 18-44-2Z" fill="#25a35a"/><ellipse cx="78" cy="72" rx="14" ry="22" fill="#fff" opacity=".35"/>',
+    hruska:'<path d="M100 42q34 22 40 58q6 42-40 42t-40-42q6-36 40-58Z" fill="#9ccc3c"/><path d="M100 44q2-20 16-28" stroke="#7a4a21" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M106 30q28-16 40 4q-24 14-40-4Z" fill="#25a35a"/>',
+    tuzka:'<g transform="rotate(35 100 80)"><rect x="84" y="18" width="32" height="92" fill="#f2b705"/><path d="M84 110h32l-16 34Z" fill="#f6d7a8"/><path d="M94 128h12l-6 16Z" fill="#17324a"/><rect x="84" y="18" width="32" height="16" fill="#e75480"/></g>',
+    zmrzlina:'<path d="M68 78h64l-32 72Z" fill="#e8a54b"/><path d="M76 96l40 22M124 96l-40 22" stroke="#b9772a" stroke-width="5"/><circle cx="100" cy="58" r="36" fill="#f7a8c4"/><circle cx="100" cy="30" r="10" fill="#e04b4b"/>',
+    kniha:'<path d="M42 28h66q14 0 14 14v104q0-14-14-14H42Z" fill="#1d7fd1"/><path d="M158 28h-44q-14 0-14 14v104q0-14 14-14h44Z" fill="#4aa3e0"/><rect x="56" y="48" width="40" height="9" rx="4" fill="#fff" opacity=".8"/><rect x="56" y="68" width="40" height="9" rx="4" fill="#fff" opacity=".6"/><rect x="112" y="48" width="34" height="9" rx="4" fill="#fff" opacity=".8"/>',
+    mic:'<circle cx="100" cy="82" r="58" fill="#fff" stroke="#17324a" stroke-width="5"/><path d="M100 52l26 19-10 30H84l-10-30Z" fill="#17324a"/><path d="M100 52V26M126 71l30-8M116 101l18 26M84 101l-18 26M74 71l-30-8" stroke="#17324a" stroke-width="5"/>',
+    syr:'<path d="M24 108L176 52v56Z" fill="#f2b705"/><path d="M24 108h152v22H24Z" fill="#e09c00"/><circle cx="86" cy="94" r="11" fill="#d98e00"/><circle cx="132" cy="86" r="8" fill="#d98e00"/><circle cx="56" cy="104" r="7" fill="#d98e00"/>',
+    hrnek:'<path d="M52 42h92v76q0 22-22 22H74q-22 0-22-22Z" fill="#0d9b9b"/><path d="M144 60h12q26 0 26 24t-26 24h-12" fill="none" stroke="#0d9b9b" stroke-width="13"/><path d="M78 30q6-10 0-18M108 30q6-10 0-18" stroke="#9db8c8" stroke-width="6" fill="none" stroke-linecap="round"/>',
+    cepice:'<path d="M38 104q4-58 62-58t62 58Z" fill="#e75480"/><rect x="28" y="100" width="144" height="24" rx="12" fill="#c93b6e"/><circle cx="100" cy="38" r="17" fill="#ffd97a"/>',
+    batoh:'<rect x="52" y="36" width="96" height="108" rx="30" fill="#7a4fc3"/><rect x="74" y="88" width="52" height="42" rx="14" fill="#9a76d6"/><path d="M78 38q22-24 44 0" fill="none" stroke="#5b3799" stroke-width="11"/><rect x="52" y="66" width="96" height="10" fill="#5b3799"/>',
+    auto:'<path d="M28 102l16-36q4-10 16-10h62q12 0 20 10l18 26q14 2 14 14v14H26v-8q0-8 2-10Z" fill="#e04b4b"/><rect x="58" y="64" width="34" height="24" rx="5" fill="#bfe8ff"/><rect x="100" y="64" width="34" height="24" rx="5" fill="#bfe8ff"/><circle cx="58" cy="122" r="17" fill="#17324a"/><circle cx="58" cy="122" r="7" fill="#c3ccd6"/><circle cx="142" cy="122" r="17" fill="#17324a"/><circle cx="142" cy="122" r="7" fill="#c3ccd6"/>',
+    kytara:'<circle cx="74" cy="108" r="42" fill="#e8a54b"/><circle cx="96" cy="88" r="32" fill="#e8a54b"/><circle cx="84" cy="98" r="15" fill="#7a4a21"/><g transform="rotate(-38 130 60)"><rect x="120" y="6" width="17" height="82" fill="#a9713a"/><rect x="116" y="-4" width="25" height="20" rx="6" fill="#7a4a21"/></g>',
+    medved:'<circle cx="62" cy="42" r="20" fill="#b07a45"/><circle cx="138" cy="42" r="20" fill="#b07a45"/><circle cx="62" cy="42" r="9" fill="#e5c39a"/><circle cx="138" cy="42" r="9" fill="#e5c39a"/><circle cx="100" cy="72" r="42" fill="#c98d54"/><ellipse cx="100" cy="122" rx="40" ry="30" fill="#c98d54"/><ellipse cx="100" cy="124" rx="22" ry="17" fill="#e5c39a"/><circle cx="84" cy="66" r="5" fill="#17324a"/><circle cx="116" cy="66" r="5" fill="#17324a"/><ellipse cx="100" cy="84" rx="11" ry="8" fill="#7a4a21"/>'
+  };
+  return '<svg viewBox="0 0 200 160" aria-hidden="true">'+(g[kind]||g.jablko)+'</svg>';
+}
+function modeIcon(id){
+  if(id==="poznej")return '<svg viewBox="0 0 220 130" aria-hidden="true"><rect x="58" y="26" width="150" height="72" rx="12" fill="#3f9e57"/><text x="133" y="76" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="38" fill="#fff">100</text><circle cx="48" cy="78" r="40" fill="#e9bc4a" stroke="#c1912a" stroke-width="6"/><text x="48" y="94" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="38" fill="#57400a">20</text></svg>';
+  if(id==="obchod")return '<svg viewBox="0 0 220 130" aria-hidden="true"><path d="M30 52l12-30h136l12 30q-15 14-30 0q-15 14-30 0q-15 14-30 0q-15 14-30 0q-15 14-30 0Z" fill="#25a35a"/><rect x="48" y="66" width="124" height="52" rx="8" fill="#f6d7a8"/><rect x="92" y="84" width="36" height="34" fill="#7a4a21"/><circle cx="70" cy="88" r="12" fill="#e04b4b"/><circle cx="152" cy="88" r="12" fill="#f2b705"/></svg>';
+  if(id==="dohromady")return '<svg viewBox="0 0 220 130" aria-hidden="true"><circle cx="52" cy="66" r="40" fill="#c3ccd6" stroke="#98a5b3" stroke-width="6"/><text x="52" y="82" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="36" fill="#3d4652">5</text><text x="108" y="84" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="44" fill="#1d7fd1">+</text><circle cx="168" cy="66" r="44" fill="#d9834f" stroke="#b35f30" stroke-width="6"/><text x="168" y="83" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="36" fill="#4d2712">10</text></svg>';
+  if(id==="procenta")return '<svg viewBox="0 0 220 130" aria-hidden="true"><text x="66" y="98" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="92" fill="#f28c28">%</text>'+(function(){var s="";for(var r=0;r<4;r++)for(var c=0;c<4;c++){s+='<rect x="'+(128+c*20)+'" y="'+(24+r*20)+'" width="16" height="16" rx="4" fill="'+((r*4+c)<8?"#f28c28":"#fde3c8")+'"/>';}return s;})()+'</svg>';
+  if(id==="urok")return piggySVG();
+  return pizzaSVG(4,1);
+}
+
+/* ================= SPEECH ================= */
+var soundOn=true;
+function speak(text){
+  if(!soundOn||!("speechSynthesis" in window))return;
+  try{
+    window.speechSynthesis.cancel();
+    var clean=String(text).replace(/<[^>]*>/g," ")
+      .replace(/Kč/g,"korun").replace(/%/g," procent")
+      .replace(/−/g," mínus ").replace(/=/g," je ")
+      .replace(/\s+/g," ").trim();
+    var u=new SpeechSynthesisUtterance(clean);
+    u.lang="cs-CZ";u.rate=0.95;
+    var voices=window.speechSynthesis.getVoices();
+    for(var i=0;i<voices.length;i++){
+      if(voices[i].lang&&voices[i].lang.toLowerCase().indexOf("cs")===0){u.voice=voices[i];break;}
+    }
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+if("speechSynthesis" in window){window.speechSynthesis.getVoices();}
+
+/* ================= APP STATE ================= */
+var screen=document.getElementById("screen");
+var venBtn=document.getElementById("ven");
+var titleEl=document.getElementById("modeTitle");
+var starCountEl=document.getElementById("starCount");
+var soundBtn=document.getElementById("soundBtn");
+var HP_KEY="hodnota-penez-v1";
+var hpSaved=null;
+try{hpSaved=JSON.parse(localStorage.getItem(HP_KEY)||"null");}catch(e){}
+var totalStars=(hpSaved&&typeof hpSaved.stars==="number"&&hpSaved.stars>0)?Math.floor(hpSaved.stars):0;
+var earned=(hpSaved&&hpSaved.earned&&typeof hpSaved.earned==="object")?hpSaved.earned:{};
+if(hpSaved&&typeof hpSaved.sound==="boolean")soundOn=hpSaved.sound;
+function saveProgress(){try{localStorage.setItem(HP_KEY,JSON.stringify({stars:totalStars,earned:earned,sound:soundOn}));}catch(e){}}
+var state=null; /* {mode,tasks,idx,attempts,score,shopSel,done} */
+var inMenu=true;
+
+function updateStars(){starCountEl.textContent=totalStars;}
+function renderSound(){
+  soundBtn.innerHTML=speakerSVG();
+  soundBtn.classList.toggle("off",!soundOn);
+  soundBtn.setAttribute("aria-label",soundOn?"Vypnout zvuk":"Zapnout zvuk");
+}
+soundBtn.addEventListener("click",function(){
+  soundOn=!soundOn;renderSound();saveProgress();
+  if(!soundOn&&"speechSynthesis" in window)window.speechSynthesis.cancel();
+  if(soundOn)speak("Zvuk je zapnutý.");
+});
+venBtn.addEventListener("click",function(){
+  if(inMenu){GH_EXIT();return;} /* Ven z menu hry = zpet do seznamu Matematiky */
+  showMenu();
+});
+
+function showMenu(){
+  state=null;inMenu=true;
+  venBtn.classList.remove("hidden");
+  venBtn.setAttribute("aria-label","Ven do seznamu her Matematiky");
+  titleEl.textContent="";
+  var cards=MODES.map(function(m){
+    return '<div class="modeCard" style="--accent:'+m.accent+'" role="button" tabindex="0" data-mode="'+m.id+'" aria-label="'+esc(m.name)+'">'+
+      (earned[m.id]?'<span class="earned">★ '+earned[m.id]+'</span>':"")+
+      '<button class="speakMini" data-speak="'+esc(m.name)+". "+esc(m.desc)+'" aria-label="Přečíst název: '+esc(m.name)+'">'+speakerSVG()+'</button>'+
+      '<div class="icon">'+modeIcon(m.id)+'</div>'+
+      '<div class="name">'+esc(m.name)+'</div>'+
+      '<div class="desc">'+esc(m.desc)+'</div></div>';
+  }).join("");
+  screen.innerHTML=
+    '<div class="menuHead"><h1>Hodnota peněz</h1><p>Ťukni na hru a hraj!</p></div>'+
+    '<div class="menuGrid">'+cards+'</div>'+
+    '<div class="menuFoot">Mince 1–50 Kč &nbsp;•&nbsp; bankovky 100–5 000 Kč</div>';
+  screen.querySelectorAll(".modeCard").forEach(function(card){
+    card.addEventListener("click",function(e){
+      if(e.target.closest(".speakMini"))return;
+      startMode(card.getAttribute("data-mode"));
+    });
+    card.addEventListener("keydown",function(e){
+      if(e.key==="Enter"||e.key===" "){e.preventDefault();startMode(card.getAttribute("data-mode"));}
+    });
+  });
+  screen.querySelectorAll(".speakMini").forEach(function(b){
+    b.addEventListener("click",function(e){e.stopPropagation();speak(b.getAttribute("data-speak"));});
+  });
+}
+
+function startMode(id){
+  var mode=MODES.filter(function(m){return m.id===id;})[0];
+  inMenu=false;
+  state={mode:mode,tasks:mode.gen(),idx:0,attempts:0,score:0,shopSel:[],locked:false};
+  venBtn.classList.remove("hidden");
+  venBtn.setAttribute("aria-label","Ven do menu hry");
+  titleEl.textContent=mode.name;
+  speak(mode.name+". "+mode.desc+".");
+  renderTask();
+}
+
+function visualHTML(task){
+  var v=task.visual;
+  if(!v||v.type==="none")return '<div class="caption">Ťukni na správné peníze:</div>';
+  if(v.type==="money"){
+    var cap=v.value<100?("Mince • "+COIN_MOTIF[v.value]):("Bankovka • "+NOTE_COLOR[v.value]+" • "+PEOPLE[v.value]);
+    if(v.hide||v.hideName)cap=v.value<100?"Mince":"Bankovka";
+    return moneyHTML(v.value,{scale:v.value<100?2.0:1.5,hide:v.hide,hideName:v.hideName})+
+      '<div class="caption">'+esc(cap)+'</div>';
+  }
+  if(v.type==="moneyRow"){
+    var scale=v.items.length>2?0.85:1.2;
+    return '<div class="moneyRow">'+v.items.map(function(i){
+      return moneyHTML(i,{scale:i<100?scale*1.25:scale});
+    }).join('<span class="plusSign">+</span>')+'</div>';
+  }
+  if(v.type==="grid"||v.type==="shares"){
+    var cells="";
+    for(var i=0;i<100;i++)cells+='<i class="'+(i<v.on?"on":"")+'"></i>';
+    return '<div class="grid100'+(v.type==="shares"?" dots100":"")+'">'+cells+'</div>'+
+      '<div class="caption">'+(v.type==="shares"?"100 dílků firmy":"100 dílků = 100 %")+'</div>';
+  }
+  if(v.type==="bar"){
+    var segs="";
+    for(var j=0;j<v.parts;j++)segs+='<i class="'+(j<v.on?"on":"")+'"></i>';
+    return '<div class="barWrap"><div class="bar">'+segs+'</div>'+
+      '<div class="barLabels"><span>0 %</span><span>celek = 100 %</span></div></div>';
+  }
+  if(v.type==="piggyOnly"){
+    return '<div class="bigIcon">'+piggySVG()+'</div><div class="caption">10 % ze 100 Kč, nebo 10 % z 200 Kč?</div>';
+  }
+  if(v.type==="piggy"){
+    var max=Math.max(v.before,v.after);
+    var h1=Math.max(18,Math.round(120*v.before/max)),h2=Math.max(18,Math.round(120*v.after/max));
+    return '<div class="piggyWrap"><div class="bigIcon">'+piggySVG()+'</div>'+
+      '<div class="growBars">'+
+      '<div class="growCol"><div class="amt">'+kc(v.before)+'</div><div class="growBar before" style="height:'+h1+'px"></div><div class="lab">začátek</div></div>'+
+      '<div class="growCol"><div class="amt">'+kc(v.after)+'</div><div class="growBar" style="height:'+h2+'px"></div><div class="lab">potom</div></div>'+
+      '</div></div>';
+  }
+  if(v.type==="pizza"){
+    return '<div class="pizzaWrap">'+pizzaSVG(v.parts,v.mine)+'</div>'+
+      '<div class="caption">Růžový díl je tvůj podíl</div>';
+  }
+  if(v.type==="chart"){
+    return '<div class="chartWrap">'+chartSVG(v.from,v.to)+'</div>';
+  }
+  if(v.type==="shop"){
+    return '<div class="shopTop">'+
+      '<div class="goods">'+goodsSVG(v.goods)+'<div class="gname">'+esc(v.goodsName)+'</div></div>'+
+      '<div class="priceTag">'+kc(v.price)+'</div>'+
+      '<div class="payBox"><div class="lab">Zákazník platí</div>'+moneyHTML(v.pay,{scale:v.pay<100?0.9:0.72})+'</div>'+
+      '</div>';
+  }
+  return "";
+}
+
+function dotsHTML(){
+  var out="";
+  for(var i=0;i<state.tasks.length;i++){
+    out+='<span class="dot'+(i<state.idx?" done":(i===state.idx?" now":""))+'"></span>';
+  }
+  return out;
+}
+
+function renderTask(){
+  var task=state.tasks[state.idx];
+  state.attempts=0;state.shopSel=[];state.locked=false;
+  var answersHTML="";
+  if(task.kind==="shop"){
+    answersHTML=
+      '<div class="tray"><div class="sum" id="traySum"></div>'+
+      '<div class="trayBar"><i id="trayFill"></i></div>'+
+      '<div class="trayItems" id="trayItems"></div></div>'+
+      '<div class="register">'+task.shop.denoms.map(function(d){
+        return '<button class="regBtn" data-denom="'+d+'" aria-label="Přidat '+d+' korun">'+
+          moneyHTML(d,{scale:d<100?0.72:0.5})+'</button>';
+      }).join("")+'</div>'+
+      '<div class="shopBtns">'+
+      '<button class="bigBtn ghost" id="undoBtn">← Zpět</button>'+
+      '<button class="bigBtn primary" id="doneBtn">Hotovo ✓</button></div>';
+  }else{
+    var longText=task.options.some(function(o){return o.text.length>18;});
+    answersHTML='<div class="answers'+(longText?" stack":"")+'">'+task.options.map(function(o,i){
+      var inner=o.money!==undefined?moneyHTML(o.money,{scale:o.money<100?0.95:0.62}):esc(o.text);
+      return '<button class="answer" data-i="'+i+'" aria-label="'+esc(o.text)+'">'+inner+'</button>';
+    }).join("")+'</div>';
+  }
+  screen.innerHTML=
+    '<div class="progress"><div class="dots">'+dotsHTML()+'</div>'+
+    '<button id="readBtn" aria-label="Přečíst znovu">'+speakerSVG()+'Přečíst znovu</button></div>'+
+    '<div class="prompt">'+task.prompt+'</div>'+
+    '<div class="stage">'+visualHTML(task)+'</div>'+
+    '<div class="feedback" id="feedback" aria-live="polite"></div>'+
+    answersHTML;
+  document.getElementById("readBtn").addEventListener("click",function(){
+    speak(task.speak||task.prompt);
+  });
+  if(task.kind==="shop"){
+    updateTray();
+    screen.querySelectorAll(".regBtn").forEach(function(b){
+      b.addEventListener("click",function(){
+        if(state.locked)return;
+        state.shopSel.push(parseInt(b.getAttribute("data-denom"),10));
+        updateTray();
+      });
+    });
+    document.getElementById("undoBtn").addEventListener("click",function(){
+      if(state.locked)return;
+      state.shopSel.pop();updateTray();
+    });
+    document.getElementById("doneBtn").addEventListener("click",checkShop);
+  }else{
+    screen.querySelectorAll(".answer").forEach(function(b){
+      b.addEventListener("click",function(){checkChoice(b,task);});
+    });
+  }
+  /* read the task aloud (user already tapped to get here) */
+  setTimeout(function(){if(state&&state.tasks[state.idx]===task)speak(task.speak||task.prompt);},350);
+}
+
+function setFeedback(text){var f=document.getElementById("feedback");if(f)f.textContent=text;}
+
+function checkChoice(btn,task){
+  if(state.locked||btn.classList.contains("bad"))return;
+  var opt=task.options[parseInt(btn.getAttribute("data-i"),10)];
+  if(opt.correct){
+    state.locked=true;
+    btn.classList.add("good");
+    winTask(task);
+  }else{
+    state.attempts++;
+    btn.classList.add("bad");
+    if(state.attempts>=2){
+      setFeedback("Nevadí! Správná odpověď svítí. Ťukni na ni.");
+      speak("Nevadí. Správná odpověď svítí. Ťukni na ni.");
+      screen.querySelectorAll(".answer").forEach(function(b){
+        var o=task.options[parseInt(b.getAttribute("data-i"),10)];
+        if(o.correct)b.classList.add("hint");
+      });
+    }else{
+      setFeedback("Skoro! Zkus to ještě jednou.");
+      speak("Skoro. Zkus to ještě jednou.");
+    }
+  }
+}
+
+function shopSum(){return state.shopSel.reduce(function(a,b){return a+b;},0);}
+function updateTray(){
+  var task=state.tasks[state.idx],target=task.shop.change,sum=shopSum();
+  var sumEl=document.getElementById("traySum");
+  if(!sumEl)return;
+  sumEl.innerHTML='Vracíš: <b class="'+(sum>target?"over":"")+'">'+kc(sum)+'</b> &nbsp;•&nbsp; cíl: '+kc(target);
+  document.getElementById("trayFill").style.width=Math.min(100,Math.round(100*sum/target))+"%";
+  document.getElementById("trayItems").innerHTML=state.shopSel.length?
+    state.shopSel.map(function(d){return '<span class="chip">'+kc(d)+'</span>';}).join(""):
+    '<span class="chip">Ťukej na peníze v pokladně</span>';
+}
+function checkShop(){
+  if(state.locked)return;
+  var task=state.tasks[state.idx],target=task.shop.change,sum=shopSum();
+  if(sum===target){
+    state.locked=true;
+    winTask(task);
+    return;
+  }
+  state.attempts++;
+  var msg=sum<target?("Ještě chybí "+kc(target-sum)+". Přidej další peníze."):
+                      ("To je o "+kc(sum-target)+" moc. Odeber tlačítkem Zpět.");
+  setFeedback(msg);
+  speak(msg);
+  if(state.attempts>=2){
+    screen.querySelectorAll(".regBtn").forEach(function(b){b.classList.remove("hint");});
+    if(sum<target){
+      var need=target-sum;
+      var fitting=task.shop.denoms.filter(function(d){return d<=need;});
+      var best=fitting.length?Math.max.apply(null,fitting):null;
+      if(best!==null){
+        var btn=screen.querySelector('.regBtn[data-denom="'+best+'"]');
+        if(btn)btn.classList.add("hint");
+      }
+    }else{
+      document.getElementById("undoBtn").classList.add("hint");
+    }
+  }
+}
+
+function winTask(task){
+  state.score++;
+  totalStars++;updateStars();saveProgress();
+  var praise=pick(["Výborně!","Skvělé!","Přesně tak!","Paráda!","Jsi šikula!"]);
+  speak(praise+" "+task.explain);
+  var overlay=document.createElement("div");
+  overlay.className="overlay";
+  overlay.innerHTML='<div class="sheet"><div class="bigStar">★</div>'+
+    '<h2>'+praise+'</h2><p>'+task.explain+'</p>'+
+    '<div class="row"><button class="bigBtn primary" id="nextBtn">'+
+    (state.idx+1<state.tasks.length?"Další ›":"Hotovo ★")+'</button></div></div>';
+  screen.appendChild(overlay);
+  document.getElementById("nextBtn").addEventListener("click",function(){
+    state.idx++;
+    if(state.idx<state.tasks.length)renderTask();
+    else showEnd();
+  });
+  document.getElementById("nextBtn").focus();
+}
+
+function showEnd(){
+  var mode=state.mode,score=state.score,total=state.tasks.length;
+  earned[mode.id]=Math.max(earned[mode.id]||0,score);saveProgress();
+  titleEl.textContent=mode.name;
+  var msg=score>=total?"Všechny úlohy správně. Jsi mistr peněz!":
+          score>=total-2?"Skoro všechno správně. Krásná práce!":
+          "Dobrá práce! Příště to půjde ještě líp.";
+  screen.innerHTML='<div class="endWrap"><div class="bigStar">★</div>'+
+    '<h2>'+esc(mode.name)+'</h2>'+
+    '<p>'+msg+'<br>Získal jsi <b>'+score+' z '+total+'</b> hvězdiček.</p>'+
+    '<div class="row"><button class="bigBtn primary" id="againBtn">Hrát znovu</button>'+
+    '<button class="bigBtn ghost" id="menuBtn">‹ Ven</button></div></div>';
+  speak(msg+" Získal jsi "+score+" z "+total+" hvězdiček.");
+  document.getElementById("againBtn").addEventListener("click",function(){startMode(mode.id);});
+  document.getElementById("menuBtn").addEventListener("click",showMenu);
+  state=null;
+}
+
+renderSound();
+updateStars();
+showMenu();
+
+  return {
+    open: function(){ updateStars(); if (inMenu) showMenu();
+      try { window.dispatchEvent(new Event("resize")); } catch(e){} },
+    close: function(){ saveProgress();
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel(); }
+  };
+}
+</script>
+<script>
+/* ===== hra: Zachraň svět (přímo v dokumentu, vlastní shadow DOM,
+   aby se její styly nebily s ostatními hrami; výsledky
+   v localStorage pod klíčem zachran-svet-v1) ===== */
+function initZachran(GH_ROOT){
+  var GH_HOST = GH_ROOT.querySelector(".gh-host");
+  var GH_SHADOW = GH_HOST.attachShadow({ mode:"open" });
+  GH_SHADOW.innerHTML = "<style>\n  .gh-root{\n    color-scheme: light dark;\n    --bg:#dceef5; --panel:#ffffff; --panel2:#eef6f9; --ink:#12303e; --muted:#52707e;\n    --ocean1:#7fc4dd; --ocean2:#4a9ec4; --land:#a8d08d; --land-edge:#7fb069;\n    --accent:#f2b705; --accent-ink:#5a4300; --green:#2e9e5b; --red:#e0483e; --orange:#f08c1e;\n    --line:#c9dde6; --shadow:0 6px 20px rgba(18,60,80,.18);\n    --btn:#17708f; --btn-ink:#fff;\n  }\n  @media (prefers-color-scheme: dark){\n    .gh-root{\n      --bg:#0a1c28; --panel:#122b3a; --panel2:#0e2433; --ink:#eaf5fa; --muted:#9dbecb;\n      --ocean1:#14506e; --ocean2:#0b3550; --land:#3f7d5a; --land-edge:#57a173;\n      --line:#24506a; --shadow:0 6px 20px rgba(0,0,0,.45);\n      --btn:#1d8ab0; --btn-ink:#fff;\n    }\n  }\n  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}\n  .gh-root{height:100%;}\n  .gh-root{\n    height:100%;position:relative;\n    margin:0; font-family:\"Nunito\",system-ui,sans-serif; background:var(--bg); color:var(--ink);\n    overflow:hidden;\n    /* rezerva pro spodní lištu aplikace, aby pod ní nic důležitého nebylo */\n    padding-bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 6px);\n  }\n  button{font-family:inherit; cursor:pointer;}\n  h1,h2,h3{font-family:\"Baloo 2\",\"Nunito\",sans-serif; margin:0;}\n  .app{height:100%; display:flex; flex-direction:column; max-width:1400px; margin:0 auto;}\n\n  /* ---------- horní lišta: jeden řádek ---------- */\n  header{\n    display:flex; align-items:center; gap:10px; padding:6px 10px; flex-wrap:nowrap;\n    background:var(--panel); border-bottom:2px solid var(--line); z-index:5; flex:none;\n  }\n  .stat{display:flex; align-items:center; gap:5px; font-weight:900; font-size:15px; white-space:nowrap;}\n  .stat .ico{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;flex:none;}\n  .stat .ico svg{width:15px;height:15px;}\n  .ico-day{background:#ffe9a8;} .ico-pts{background:#cdeffd;} .ico-inf{background:#ffd9d4;}\n  .stat.pts .val{color:var(--btn);}\n  .stat.inf .val{color:var(--red);}\n  .stat.bump{animation:bump .35s ease;}\n  @keyframes bump{40%{transform:scale(1.14);}}\n  .spacer{flex:1; min-width:2px;}\n  .ctl{display:flex; gap:5px; flex:none;}\n  .ctl button{\n    width:36px; height:36px; border-radius:11px; border:2px solid var(--line);\n    background:var(--panel2); color:var(--ink); font-weight:900; font-size:14px;\n    display:grid; place-items:center; padding:0;\n  }\n  .ctl button.on{background:var(--accent); border-color:var(--accent); color:var(--accent-ink);}\n  .ctl button svg{width:17px;height:17px;}\n  .ctl button#btn-exit{\n    width:auto; padding:0 11px; gap:4px; display:flex; align-items:center;\n    background:#fde0dd; border-color:#f0b3ad; color:#8f231b;\n    font-family:\"Baloo 2\",\"Nunito\",sans-serif; font-size:15px;\n  }\n  @media (prefers-color-scheme:dark){\n    .ctl button#btn-exit{background:#4a201c; border-color:#7a3a34; color:#ffc9c3;}\n  }\n\n  /* ---------- hlavní plocha ---------- */\n  main{flex:1; display:flex; flex-direction:column; min-height:0;}\n  @media (min-width:920px){ main{flex-direction:row;} }\n  .map-wrap{position:relative; flex:1 1 auto; min-height:185px; overflow:hidden;\n    background:linear-gradient(160deg,var(--ocean1),var(--ocean2));}\n  .map-wrap svg.map{width:100%; height:100%; display:block;}\n  .land{fill:var(--land); stroke:var(--land-edge); stroke-width:3; stroke-linejoin:round;}\n  .territory{stroke:rgba(255,255,255,.7); stroke-width:2.5; stroke-linejoin:round; transition:fill .6s ease;}\n  .legend{\n    position:absolute; top:8px; left:8px; z-index:3; display:flex; align-items:center; gap:6px;\n    background:rgba(8,38,54,.72); color:#eaf6fb; border-radius:999px; padding:4px 10px;\n    font-size:11px; font-weight:900; pointer-events:none; white-space:nowrap;\n  }\n  .legend i{display:block; width:64px; height:9px; border-radius:99px;\n    background:linear-gradient(90deg,#7fbf6a,#f7d117 45%,#f08c1e 75%,#d93a2b);}\n  .route{fill:none; stroke:rgba(255,255,255,.55); stroke-width:2; stroke-dasharray:5 7; stroke-linecap:round;}\n  .route.ship{stroke:rgba(255,236,170,.65);}\n  .traveller{fill:#fff; stroke:rgba(10,50,70,.5); stroke-width:1;}\n  .traveller.ship{fill:#ffe28a;}\n  .node{cursor:pointer;}\n  .node .hit{fill:transparent;}\n  .node .dot{stroke:#fff; stroke-width:3.5; transition:fill .5s;}\n  .node .ring{fill:none; stroke:var(--green); stroke-width:5; stroke-linecap:round;\n    transform:rotate(-90deg); transform-box:fill-box; transform-origin:center;}\n  .node .pulse{fill:none; stroke:var(--red); stroke-width:3; opacity:0;}\n  .node.hot .pulse{animation:pulse 1.6s ease-out infinite;}\n  @keyframes pulse{0%{opacity:.75; r:16;}100%{opacity:0; r:44;}}\n  .node.sel .dot{stroke:var(--accent); stroke-width:5;}\n  .node text{font-family:\"Baloo 2\",sans-serif; font-weight:800; fill:#fff;\n    paint-order:stroke; stroke:rgba(8,45,65,.72); stroke-width:5; stroke-linejoin:round; pointer-events:none;}\n  .node .nm{font-size:25px;}\n  .node .pc{font-size:22px; font-family:\"Nunito\",sans-serif; font-weight:900;}\n  .team-badge{fill:var(--accent); stroke:#fff; stroke-width:2.5;}\n\n  .news{\n    position:absolute; left:8px; right:8px; bottom:8px; z-index:3;\n    background:rgba(8,38,54,.85); color:#eaf6fb; border-radius:12px;\n    padding:7px 12px; font-size:14px; font-weight:800; line-height:1.3;\n    pointer-events:none; text-align:center;\n  }\n  .news b{color:#ffd94d;}\n  .bubble{\n    position:absolute; z-index:4; transform:translate(-50%,-100%);\n    width:50px; height:50px; border-radius:50%; border:3px solid #fff;\n    background:radial-gradient(circle at 32% 28%, #bdf0ff, #1d9fd1 70%);\n    color:#fff; font-weight:900; font-size:14px; box-shadow:0 4px 14px rgba(0,40,60,.4);\n    animation:bob 1.1s ease-in-out infinite alternate; padding:0;\n  }\n  @keyframes bob{from{margin-top:0;}to{margin-top:-8px;}}\n  .float-plus{\n    position:absolute; z-index:4; transform:translate(-50%,-50%); pointer-events:none;\n    font-family:\"Baloo 2\",sans-serif; font-weight:800; font-size:21px; color:#fff;\n    text-shadow:0 2px 6px rgba(0,40,60,.7); animation:rise 1s ease-out forwards;\n  }\n  @keyframes rise{to{transform:translate(-50%,-190%); opacity:0;}}\n\n  /* ---------- dolní panel: vždy celý vidět ---------- */\n  aside{\n    flex:none; background:var(--panel); border-top:2px solid var(--line);\n    padding:8px 10px 10px; display:flex; flex-direction:column; gap:8px;\n  }\n  @media (min-width:920px){\n    aside{width:378px; border-top:none; border-left:2px solid var(--line);\n      justify-content:center; padding:16px;}\n  }\n  .hint-line{\n    font-size:14.5px; font-weight:800; line-height:1.3; min-height:19px;\n  }\n  .hint-line b{color:var(--btn);}\n  .cure-row{display:grid; grid-template-columns:auto 1fr auto auto; align-items:center; gap:8px;\n    font-size:13.5px; font-weight:900;}\n  .cure-row .bar{height:13px; border-radius:999px; background:var(--panel2);\n    border:2px solid var(--line); overflow:hidden;}\n  .cure-row .bar i{display:block; height:100%; width:0%; border-radius:999px;\n    background:linear-gradient(90deg,#57c785,var(--green)); transition:width .5s ease;}\n  .cure-row .cum{color:var(--muted); font-size:12.5px; white-space:nowrap;}\n  .cure-row .cum b{color:#b07cc6;}\n\n  .measures{display:grid; grid-template-columns:repeat(6,1fr); gap:8px;}\n  .measure{\n    border:2.5px solid var(--line); border-radius:16px; background:var(--panel);\n    color:var(--ink); padding:7px 4px 8px; min-height:90px;\n    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;\n  }\n  .measure.span2{grid-column:span 2;}\n  .measure.span3{grid-column:span 3;}\n  @media (min-width:920px){ .measure{min-height:104px;} }\n  .measure .mic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;}\n  .measure .mic svg{width:22px;height:22px;}\n  .measure .mname{font-family:\"Baloo 2\",\"Nunito\",sans-serif; font-weight:800;\n    font-size:14.5px; line-height:1.1; text-align:center;}\n  .measure .pips{display:inline-flex; gap:3px; margin:1px 0;}\n  .measure .pips i{width:15px;height:7px;border-radius:99px;background:var(--line);display:block;}\n  .measure .pips i.on{background:var(--green);}\n  .measure .price{\n    font-weight:900; font-size:13px; border-radius:999px; padding:2px 11px;\n    background:var(--panel2); color:var(--muted); white-space:nowrap;\n  }\n  .measure.afford{border-color:var(--accent);}\n  .measure.afford .price{background:var(--accent); color:var(--accent-ink);}\n  .measure.maxed{border-color:var(--green);}\n  .measure.maxed .price{background:var(--green); color:#fff;}\n  .measure:active{transform:scale(.97);}\n  .measure.flash{animation:flash .6s ease;}\n  @keyframes flash{30%{background:#e4f7ea;}}\n  @media (prefers-color-scheme:dark){ @keyframes flash{30%{background:#17402a;}} }\n\n  .country-row{display:flex; align-items:center; gap:10px;\n    background:var(--panel2); border:2px solid var(--line); border-radius:14px; padding:6px 6px 6px 12px;}\n  .country-row .cinfo{flex:1; min-width:0; font-size:14.5px; font-weight:800; line-height:1.25;}\n  .country-row .cinfo b{font-family:\"Baloo 2\",\"Nunito\",sans-serif; font-size:16px;}\n  .country-row .cinfo .cinf{color:var(--red);}\n  .country-row button{\n    flex:none; border:none; border-radius:11px; padding:10px 14px; min-height:42px;\n    background:var(--btn); color:var(--btn-ink); font-weight:900; font-size:14px; white-space:nowrap;\n  }\n  .country-row button:disabled{opacity:.45; cursor:default;}\n\n  /* ---------- tutoriál ---------- */\n  .tut-bar{\n    flex:none; background:#fff7dd; border-top:3px solid var(--accent);\n    padding:10px 12px; display:flex; align-items:center; gap:10px;\n  }\n  @media (prefers-color-scheme:dark){ .tut-bar{background:#3a2f10;} }\n  .tut-bar[hidden]{display:none;}\n  @media (min-width:920px){\n    .tut-bar{width:300px; border-top:none; border-left:3px solid var(--accent);\n      flex-direction:column; justify-content:center; text-align:center;}\n  }\n  .tut-text{flex:1; min-width:0;}\n  .tut-step{font-size:11.5px; font-weight:900; color:var(--muted); text-transform:uppercase; letter-spacing:.05em;}\n  .tut-msg{font-family:\"Baloo 2\",\"Nunito\",sans-serif; font-weight:800; font-size:17.5px; line-height:1.3;}\n  .tut-btns{display:flex; gap:8px; flex:none;}\n  @media (min-width:920px){ .tut-btns{flex-direction:column; width:100%;} }\n  .tut-btns button{\n    border-radius:14px; font-weight:900; font-size:15.5px; padding:12px 16px; min-height:50px;\n    border:2px solid var(--line); background:var(--panel); color:var(--ink); white-space:nowrap;\n  }\n  .tut-btns button.next{background:var(--green); border-color:var(--green); color:#fff;\n    font-family:\"Baloo 2\",\"Nunito\",sans-serif; font-size:17px; padding:12px 22px;}\n  .tut-hl{outline:4px solid var(--accent) !important; outline-offset:-4px;\n    box-shadow:inset 0 0 0 2px rgba(255,255,255,.6); position:relative; z-index:6;}\n  .stat.tut-hl{border-radius:12px; outline-offset:2px;}\n\n  /* ---------- překryvy ---------- */\n  .overlay{\n    position:fixed; inset:0; z-index:20; display:grid; place-items:center; padding:14px;\n    background:rgba(6,30,44,.62); backdrop-filter:blur(3px);\n  }\n  .overlay[hidden]{display:none;}\n  .sheet{\n    background:var(--panel); color:var(--ink); border-radius:22px; box-shadow:var(--shadow);\n    max-width:520px; width:100%; max-height:92dvh; overflow-y:auto; padding:20px 22px 18px;\n    text-align:center;\n  }\n  .sheet h1{font-size:38px; line-height:1.05;}\n  .sheet h2{font-size:27px; line-height:1.15;}\n  .sheet p{font-weight:700; color:var(--muted); line-height:1.45; font-size:15.5px;}\n  .sheet .how{text-align:left; margin:14px auto; max-width:420px; display:grid; gap:9px;}\n  .sheet .how div{display:flex; gap:10px; align-items:center; font-weight:800; font-size:15px; line-height:1.35;}\n  .sheet .how .n{\n    flex:none; width:27px;height:27px;border-radius:50%; background:var(--accent); color:var(--accent-ink);\n    display:grid; place-items:center; font-family:\"Baloo 2\",sans-serif; font-weight:800;\n  }\n  .diffs{display:flex; gap:8px; justify-content:center; margin:14px 0 4px; flex-wrap:wrap;}\n  .diffs button{\n    border:2px solid var(--line); background:var(--panel2); color:var(--ink);\n    border-radius:999px; padding:10px 20px; font-weight:900; font-size:15.5px; min-height:44px;\n  }\n  .diffs button.on{background:var(--btn); border-color:var(--btn); color:#fff;}\n  .diffs button.tut{background:var(--accent); border-color:var(--accent); color:var(--accent-ink);\n    font-family:\"Baloo 2\",\"Nunito\",sans-serif; font-size:16.5px;}\n  .big-btn{\n    border:none; border-radius:16px; background:var(--green); color:#fff;\n    font-family:\"Baloo 2\",sans-serif; font-weight:800; font-size:21px;\n    padding:13px 34px; margin-top:14px; box-shadow:0 5px 0 #1e7040; width:100%; max-width:340px;\n    min-height:54px;\n  }\n  .big-btn:active{transform:translateY(3px); box-shadow:0 2px 0 #1e7040;}\n  .big-btn:disabled{background:var(--panel2); color:var(--muted); box-shadow:none; cursor:default;}\n  .close-btn{\n    border:2px solid var(--line); border-radius:16px; background:var(--panel2); color:var(--ink);\n    font-weight:900; font-size:16px; padding:11px 34px; margin-top:10px;\n    width:100%; max-width:340px; min-height:48px;\n  }\n  .virus-art{width:78px;height:78px;margin:0 auto 2px;display:block;}\n  .stars{font-size:40px; letter-spacing:6px; color:var(--accent); line-height:1.1;}\n  .stars .off{color:var(--line);}\n  .endstats{display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:12px 0 2px;}\n  .endstats div{background:var(--panel2); border:2px solid var(--line); border-radius:14px; padding:8px 14px; min-width:96px;}\n  .endstats small{display:block; font-size:10.5px; font-weight:900; color:var(--muted); text-transform:uppercase; letter-spacing:.05em;}\n  .endstats b{font-size:19px;}\n\n  /* detail opatření */\n  .detail-ico{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin:0 auto 6px;}\n  .detail-ico svg{width:40px;height:40px;}\n  .detail-eff{font-weight:900; color:var(--btn); font-size:16px; margin:4px 0 0;}\n  .detail-why{font-size:16px !important; color:var(--ink) !important; margin:10px 0 2px;}\n  .detail-lvl{font-weight:900; color:var(--muted); font-size:13.5px;}\n\n  /* kvíz */\n  .quiz-tag{\n    display:inline-block; background:#cdeffd; color:#0d5a78; font-weight:900; font-size:12.5px;\n    border-radius:999px; padding:4px 14px; margin-bottom:8px;\n  }\n  @media (prefers-color-scheme:dark){ .quiz-tag{background:#14425c; color:#aee3f7;} }\n  .answers{display:grid; gap:9px; margin-top:14px; text-align:left;}\n  .answers button{\n    border:2px solid var(--line); background:var(--panel2); color:var(--ink);\n    border-radius:14px; padding:13px 14px; font-weight:900; font-size:15.5px; text-align:left; line-height:1.3;\n    min-height:50px;\n  }\n  .answers button.right{background:#d9f4e2; border-color:var(--green); color:#14532d;}\n  .answers button.wrong{background:#fde0dd; border-color:var(--red); color:#7a1d17;}\n  @media (prefers-color-scheme:dark){\n    .answers button.right{background:#17402a; color:#b9f0cd;}\n    .answers button.wrong{background:#4a201c; color:#ffc9c3;}\n  }\n  .explain{\n    margin-top:13px; background:var(--panel2); border:2px dashed var(--line); border-radius:14px;\n    padding:11px 14px; font-weight:800; font-size:15px; line-height:1.45; text-align:left;\n  }\n  .explain[hidden]{display:none;}\n\n  @media (max-width:400px){\n    header{gap:6px; padding:5px 7px;}\n    .stat{font-size:13.5px; gap:3px;}\n    .stat .ico{width:20px;height:20px;}\n    .stat .ico svg{width:12px;height:12px;}\n    .ctl{gap:4px;}\n    .ctl button{width:31px;height:33px;border-radius:10px;}\n    .ctl button#btn-exit{padding:0 8px; font-size:14px;}\n    .legend{font-size:10px; padding:3px 8px;}\n    .legend i{width:46px;}\n    .tut-msg{font-size:16px;}\n    .tut-btns button{padding:11px 12px; font-size:14.5px;}\n    .tut-btns button.next{padding:11px 16px; font-size:16px;}\n    .measure{min-height:86px;}\n    .measure .mname{font-size:13.5px;}\n    .hint-line{font-size:13.5px;}\n  }\n  @media (max-width:460px){\n    header{gap:4px; padding:5px 6px;}\n    .stat{font-size:13px; gap:3px;}\n    .stat .ico{width:19px;height:19px;}\n    .spacer{min-width:0;}\n    .ctl{gap:3px;}\n    .ctl button{width:28px;height:32px;border-radius:9px;font-size:13px;}\n    .ctl button svg{width:15px;height:15px;}\n    .ctl button#btn-exit{width:auto;padding:0 7px;font-size:13.5px;gap:2px;}\n    .ctl button#btn-exit svg{width:13px;height:13px;}\n  }\n  @media (prefers-reduced-motion:reduce){\n    .bubble,.node.hot .pulse{animation:none;}\n  }\n</style>\n<div class=\"gh-root\">\n<div class=\"app\">\n  <header>\n    <div class=\"stat\"><span class=\"ico ico-day\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#8a6400\" stroke-width=\"2.4\" stroke-linecap=\"round\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/></svg></span><span>Den <span class=\"val\" id=\"st-day\">1</span></span></div>\n    <div class=\"stat pts\" id=\"stat-pts\" aria-label=\"Výzkumné body\"><span class=\"ico ico-pts\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#0d6e96\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10 3h4M10 3v6l-5.2 8.4A2.4 2.4 0 0 0 6.8 21h10.4a2.4 2.4 0 0 0 2-3.6L14 9V3\"/><path d=\"M7.5 15h9\"/></svg></span><span class=\"val\" id=\"st-pts\">50</span></div>\n    <div class=\"stat inf\"><span class=\"ico ico-inf\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#c23a31\" stroke-width=\"2.4\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4.5\"/><path d=\"M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4M5.3 5.3l2.8 2.8M15.9 15.9l2.8 2.8M18.7 5.3l-2.8 2.8M8.1 15.9l-2.8 2.8\"/></svg></span><span class=\"val\" id=\"st-inf\">0 %</span></div>\n    <div class=\"spacer\"></div>\n    <div class=\"ctl\">\n      <button id=\"btn-pause\" aria-label=\"Pozastavit hru\"><svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><rect x=\"6\" y=\"5\" width=\"4\" height=\"14\" rx=\"1\"/><rect x=\"14\" y=\"5\" width=\"4\" height=\"14\" rx=\"1\"/></svg></button>\n      <button id=\"btn-speed\" aria-label=\"Rychlost hry\">1×</button>\n      <button id=\"btn-sound\" aria-label=\"Zvuk zapnout nebo vypnout\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 9v6h4l5 4V5L8 9H4z\" fill=\"currentColor\" stroke=\"none\"/><path class=\"snd-waves\" d=\"M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12\"/></svg></button>\n      <button id=\"btn-restart\" aria-label=\"Hrát znovu od začátku\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 12a8 8 0 1 1-2.3-5.7\"/><path d=\"M20 3v4h-4\"/></svg></button>\n      <button id=\"btn-exit\" aria-label=\"Ven z hry na úvodní obrazovku\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 5l-7 7 7 7\"/></svg>Ven</button>\n    </div>\n  </header>\n\n  <main>\n    <section class=\"map-wrap\" id=\"map-wrap\" aria-label=\"Mapa světa\">\n      <svg class=\"map\" id=\"map\" viewBox=\"0 0 1000 560\" preserveAspectRatio=\"xMidYMid meet\" role=\"img\" aria-label=\"Stylizovaná mapa světa se zeměmi\"></svg>\n      <div class=\"legend\" aria-label=\"Legenda: zelená země je zdravá, žlutá až červená je nemocná\"><span>zdravá</span><i></i><span>nemocná</span></div>\n      <div class=\"news\" id=\"news\"><span id=\"news-text\">Vědecký tým je připraven.</span></div>\n    </section>\n\n    <div class=\"tut-bar\" id=\"tut-bar\" hidden>\n      <div class=\"tut-text\">\n        <div class=\"tut-step\" id=\"tut-step\">Tutoriál 1 / 6</div>\n        <div class=\"tut-msg\" id=\"tut-msg\"></div>\n      </div>\n      <div class=\"tut-btns\">\n        <button id=\"btn-tut-skip\">Přeskočit</button>\n        <button class=\"next\" id=\"btn-tut-next\">Další</button>\n      </div>\n    </div>\n\n    <aside>\n      <div class=\"hint-line\"><b>Co teď?</b> <span id=\"hint\">Ťukni na opatření a kup ho za body.</span></div>\n      <div class=\"cure-row\" id=\"cure-row\">\n        <span>Lék</span>\n        <div class=\"bar\"><i id=\"bar-cure\"></i></div>\n        <span id=\"num-cure\">0 %</span>\n        <span class=\"cum\">zasaženo <b id=\"num-cum\">0 %</b></span>\n      </div>\n      <div class=\"measures\" id=\"measures\"></div>\n      <div class=\"country-row\" id=\"country-row\"></div>\n    </aside>\n  </main>\n</div>\n\n<!-- start -->\n<div class=\"overlay\" id=\"ov-start\">\n  <div class=\"sheet\" role=\"dialog\" aria-labelledby=\"start-title\">\n    <svg class=\"virus-art\" viewBox=\"0 0 100 100\" aria-hidden=\"true\">\n      <g stroke=\"#c23a31\" stroke-width=\"5\" stroke-linecap=\"round\">\n        <path d=\"M50 6v14M50 80v14M6 50h14M80 50h14M19 19l10 10M71 71l10 10M81 19L71 29M29 71L19 81\"/>\n      </g>\n      <circle cx=\"50\" cy=\"50\" r=\"27\" fill=\"#e0483e\"/>\n      <circle cx=\"41\" cy=\"44\" r=\"4.5\" fill=\"#fff\"/><circle cx=\"59\" cy=\"44\" r=\"4.5\" fill=\"#fff\"/>\n      <circle cx=\"41\" cy=\"45\" r=\"2.2\" fill=\"#5c1712\"/><circle cx=\"59\" cy=\"45\" r=\"2.2\" fill=\"#5c1712\"/>\n      <path d=\"M40 61q10-7 20 0\" fill=\"none\" stroke=\"#fff\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n      <circle cx=\"33\" cy=\"56\" r=\"3.4\" fill=\"#f1918a\"/><circle cx=\"67\" cy=\"56\" r=\"3.4\" fill=\"#f1918a\"/>\n    </svg>\n    <h1 id=\"start-title\">Zachraň svět</h1>\n    <p>Nový virus <b>Smrkulus globálus</b> (<i>Smrkulus globalus</i>) se šíří po světě. Ty vedeš vědce, kteří ho zastaví.</p>\n    <div class=\"how\">\n      <div><span class=\"n\">1</span><span>Ťukni na opatření dole a kup ho za body.</span></div>\n      <div><span class=\"n\">2</span><span>Ťukni na zemi na mapě a pošli tam zdravotní tým.</span></div>\n      <div><span class=\"n\">3</span><span>Dokonči lék dřív, než nemoc zasáhne 75 % světa.</span></div>\n    </div>\n    <p>Hra je pomalá a klidná. Při čtení a kvízu se sama zastaví.</p>\n    <div class=\"diffs\" id=\"diffs\" role=\"group\" aria-label=\"Obtížnost\">\n      <button data-diff=\"easy\">Lehká</button>\n      <button data-diff=\"normal\" class=\"on\">Normální</button>\n      <button data-diff=\"hard\">Těžká</button>\n      <button class=\"tut\" id=\"btn-tutorial\">? Tutoriál</button>\n    </div>\n    <button class=\"big-btn\" id=\"btn-start\">Hrát</button>\n    <br>\n    <button class=\"close-btn\" id=\"btn-start-exit\">‹ Ven do seznamu Zdraví</button>\n  </div>\n</div>\n\n<!-- detail opatření (hra při čtení stojí) -->\n<div class=\"overlay\" id=\"ov-measure\" hidden>\n  <div class=\"sheet\" role=\"dialog\" aria-labelledby=\"detail-name\">\n    <div class=\"detail-ico\" id=\"detail-ico\"></div>\n    <h2 id=\"detail-name\"></h2>\n    <div class=\"detail-lvl\" id=\"detail-lvl\"></div>\n    <p class=\"detail-eff\" id=\"detail-eff\"></p>\n    <p class=\"detail-why\" id=\"detail-why\"></p>\n    <button class=\"big-btn\" id=\"btn-buy\"></button>\n    <br>\n    <button class=\"close-btn\" id=\"btn-detail-close\">Zavřít</button>\n  </div>\n</div>\n\n<!-- kvíz (hra při odpovídání stojí) -->\n<div class=\"overlay\" id=\"ov-quiz\" hidden>\n  <div class=\"sheet\" role=\"dialog\" aria-labelledby=\"quiz-q\">\n    <span class=\"quiz-tag\">Kvíz · správně = +20 bodů · hra zatím stojí</span>\n    <h2 id=\"quiz-q\"></h2>\n    <div class=\"answers\" id=\"quiz-answers\"></div>\n    <div class=\"explain\" id=\"quiz-explain\" hidden></div>\n    <button class=\"big-btn\" id=\"btn-quiz-next\" hidden>Pokračovat ve hře</button>\n  </div>\n</div>\n\n<!-- konec -->\n<div class=\"overlay\" id=\"ov-end\" hidden>\n  <div class=\"sheet\" role=\"dialog\" aria-labelledby=\"end-title\">\n    <div class=\"stars\" id=\"end-stars\"></div>\n    <h2 id=\"end-title\"></h2>\n    <p id=\"end-text\"></p>\n    <div class=\"endstats\">\n      <div><small>Dní</small><b id=\"end-days\">–</b></div>\n      <div><small>Zasaženo světa</small><b id=\"end-cum\">–</b></div>\n      <div><small>Kvízy správně</small><b id=\"end-quiz\">–</b></div>\n    </div>\n    <p id=\"end-fact\"></p>\n    <button class=\"big-btn\" id=\"btn-again\">Hrát znovu</button>\n    <br>\n    <button class=\"close-btn\" id=\"btn-end-exit\">Ven na úvod</button>\n  </div>\n</div>\n\n</div>";
+  var GH_CONTAINER = GH_SHADOW.querySelector(".gh-root");
+  /* tlačítko Ven v menu/úvodu hry zavře overlay a vrátí seznam Zdraví */
+  var GH_EXIT = function(){ var b = GH_ROOT.querySelector(".play-back"); if (b) b.click(); };
+  var document = {
+    body: GH_CONTAINER,
+    documentElement: GH_CONTAINER,
+    getElementById: function(id){ return GH_SHADOW.getElementById(id); },
+    querySelector: function(s){ return GH_SHADOW.querySelector(s); },
+    querySelectorAll: function(s){ return GH_SHADOW.querySelectorAll(s); },
+    createElement: function(t){ return window.document.createElement(t); },
+    createElementNS: function(ns,t){ return window.document.createElementNS(ns,t); },
+    createTextNode: function(t){ return window.document.createTextNode(t); },
+    addEventListener: function(t,f,o){ window.document.addEventListener(t,f,o); },
+    fonts: window.document.fonts
+  };
+
+"use strict";
+/* ================= data ================= */
+var REGIONS = [
+  {id:"kanada",  name:"Kanada",        pop:38,   x:150, y:105, lx:0,   ly:-34},
+  {id:"usa",     name:"USA",           pop:330,  x:190, y:180, lx:-6,  ly:44},
+  {id:"mexiko",  name:"Mexiko",        pop:128,  x:168, y:252, lx:-44, ly:8},
+  {id:"brazilie",name:"Brazílie",      pop:216,  x:305, y:372, lx:0,   ly:48},
+  {id:"britanie",name:"Británie",      pop:67,   x:445, y:104, lx:-6,  ly:-36},
+  {id:"francie", name:"Francie",       pop:68,   x:478, y:164, lx:-34, ly:40},
+  {id:"cesko",   name:"Česko",         pop:10,   x:538, y:142, lx:40,  ly:-14},
+  {id:"egypt",   name:"Egypt",         pop:112,  x:572, y:252, lx:50,  ly:2},
+  {id:"nigerie", name:"Nigérie",       pop:223,  x:488, y:328, lx:-8,  ly:50},
+  {id:"indie",   name:"Indie",         pop:1428, x:685, y:262, lx:0,   ly:52},
+  {id:"cina",    name:"Čína",          pop:1412, x:772, y:188, lx:0,   ly:-42},
+  {id:"japonsko",name:"Japonsko",      pop:125,  x:862, y:180, lx:8,   ly:-36},
+  {id:"australie",name:"Austrálie",    pop:26,   x:840, y:398, lx:0,   ly:46}
+];
+/* [od, do, typ]  typ: plane / ship */
+var ROUTES = [
+  [0,1,"plane"],[1,2,"plane"],[1,3,"plane"],[1,4,"plane"],[1,10,"plane"],
+  [2,5,"ship"],[3,5,"ship"],[3,8,"ship"],[4,5,"plane"],[5,6,"plane"],
+  [5,7,"ship"],[6,7,"plane"],[6,9,"plane"],[7,8,"plane"],[7,9,"ship"],
+  [8,5,"ship"],[9,10,"plane"],[9,12,"ship"],[10,11,"plane"],[10,12,"plane"],
+  [4,9,"plane"],[1,11,"plane"]
+];
+var LAND = [
+  "M42,92 Q58,48 128,34 Q215,20 272,44 Q312,62 302,96 Q330,112 312,140 Q292,166 262,160 Q286,186 258,214 Q232,238 204,230 Q196,262 172,288 Q154,304 142,276 Q128,244 104,222 Q66,196 52,150 Q40,118 42,92 Z",
+  "M258,302 Q308,280 346,304 Q388,332 374,384 Q362,446 324,496 Q302,524 290,492 Q270,428 254,374 Q244,328 258,302 Z",
+  "M428,84 Q446,62 462,78 Q472,98 458,124 Q444,142 430,126 Q418,106 428,84 Z",
+  "M452,128 Q462,84 512,66 Q562,52 590,80 Q606,104 584,126 Q602,148 578,170 Q548,196 508,192 Q470,190 456,164 Q444,148 452,128 Z",
+  "M448,232 Q502,210 556,226 Q606,244 602,294 Q596,356 554,416 Q528,454 508,420 Q474,362 454,308 Q438,260 448,232 Z",
+  "M596,96 Q640,44 740,38 Q848,36 892,84 Q916,122 884,158 Q896,192 856,206 Q830,240 788,234 Q756,262 722,238 Q706,296 674,320 Q650,302 644,254 Q606,238 594,196 Q578,146 596,96 Z",
+  "M842,150 Q862,128 884,140 Q896,158 880,184 Q862,202 846,186 Q834,168 842,150 Z",
+  "M775,365 Q830,338 885,358 Q922,378 908,418 Q892,452 838,452 Q782,450 766,415 Q758,385 775,365 Z"
+];
+
+var ICONS = {
+  hand:'<svg viewBox="0 0 24 24" fill="none" stroke="#0d6e96" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12V6a1.6 1.6 0 0 1 3.2 0v5V4.6a1.6 1.6 0 0 1 3.2 0V11V5.4a1.6 1.6 0 0 1 3.2 0V13c0 4.4-2.8 7.5-6.6 7.5S5 17.8 4 14.6L2.6 10c-.3-1.1.8-2 1.8-1.4L6 9.6V7a1.6 1.6 0 0 1 3.2 0"/></svg>',
+  quar:'<svg viewBox="0 0 24 24" fill="none" stroke="#8a5a00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M12 12.5v5M9.5 15h5"/></svg>',
+  vacc:'<svg viewBox="0 0 24 24" fill="none" stroke="#1e7a45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 4 6 6M17 3l4 4M13 7l4 4-7.5 7.5a2.1 2.1 0 0 1-3-3L13 7z"/><path d="m5 15-2.5 5.5L8 18"/></svg>',
+  border:'<svg viewBox="0 0 24 24" fill="none" stroke="#6d4a9e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 5h13l-2.5 3.5L18 12H5"/><path d="M3 21h6"/></svg>',
+  cure:'<svg viewBox="0 0 24 24" fill="none" stroke="#c23a31" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3h4M10 3v6l-5.2 8.4A2.4 2.4 0 0 0 6.8 21h10.4a2.4 2.4 0 0 0 2-3.6L14 9V3"/><path d="M7.5 15h9"/><circle cx="11" cy="17.5" r=".6" fill="#c23a31"/><circle cx="14" cy="18.6" r=".6" fill="#c23a31"/></svg>'
+};
+/* ceny a vyvážení ověřeny simulací pomalého hráče (jeden nákup za 20 dní) */
+var MEASURES = [
+  {key:"hand", name:"Mytí rukou", icon:"hand", bg:"#cdeffd", costs:[11,15,19], span:2,
+   eff:"Šíření nemoci −15 % za úroveň",
+   why:"Mýdlo naruší obal viru a voda ho spláchne, takže čisté ruce virus nepřenášejí dál."},
+  {key:"quar", name:"Karanténa", icon:"quar", bg:"#ffe9a8", costs:[13,17,23], span:2,
+   eff:"Šíření nemoci −18 % za úroveň",
+   why:"Když nemocný zůstane doma, virus nemá koho dalšího nakazit."},
+  {key:"vacc", name:"Očkování", icon:"vacc", bg:"#d3f2dd", costs:[17,23,31], span:2,
+   eff:"Každý den přibývají chránění lidé",
+   why:"Vakcína naučí tělo virus poznat a rychle ho zničit – a chrání i ty, kdo se očkovat nemůžou."},
+  {key:"border", name:"Uzavření hranic", icon:"border", bg:"#e6dbf7", costs:[13,19,25], span:3,
+   eff:"Letadla a lodě vozí nemoc mnohem míň",
+   why:"Méně cestování znamená méně šancí zavléci virus do nové země a víc času pro vědce."},
+  {key:"cure", name:"Výzkum léku", icon:"cure", bg:"#ffd9d4", costs:[27,27,27,27], span:3,
+   eff:"4 etapy: objev → testy → výroba",
+   why:"Vědci hledají látku proti viru, pečlivě testují její bezpečnost a pak lék vyrábějí pro celý svět."}
+];
+var CURE_STAGES = ["Objev účinné látky","Testy v laboratoři","Testy na dobrovolnících","Výroba a rozvoz po světě"];
+var QUIZ = [
+  {q:"Jak dlouho si máme mýt ruce mýdlem, aby to opravdu pomohlo?",
+   a:["Asi 20 sekund","Stačí 2 sekundy","Celých 10 minut"], ok:0,
+   why:"Asi 20 sekund – zhruba dvakrát zazpívat „Skákal pes“. Mýdlo stihne narušit obal viru a voda ho spláchne."},
+  {q:"Pomáhají antibiotika proti virům, třeba proti chřipce?",
+   a:["Ano, vyléčí všechno","Ne, antibiotika ničí bakterie, ne viry","Jen když se zapijí mlékem"], ok:1,
+   why:"Antibiotika zabíjejí bakterie, na viry neúčinkují. Proti virům pomáhá odpočinek, pití a někdy speciální antivirotika."},
+  {q:"Koho chrání očkování, když se nechá očkovat hodně lidí?",
+   a:["Jen toho, kdo dostal injekci","I miminka a lidi, kteří se očkovat nemůžou","Nikoho, je to jen zvyk"], ok:1,
+   why:"Když je chráněných hodně lidí, virus se nemá kudy šířit. Tomu se říká kolektivní imunita."},
+  {q:"Kam je nejlepší kašlat a kýchat?",
+   a:["Do dlaní","Do vzduchu nad hlavu","Do lokte nebo kapesníku"], ok:2,
+   why:"Do lokte nebo kapesníku. Kapénky s virem pak nelétají na ostatní a ruce zůstávají čisté."},
+  {q:"Proč pomáhá v místnosti větrat?",
+   a:["Čerstvý vzduch kapénky s virem ředí a odnáší","Virus se bojí otevřených oken","Větrání virus zmrazí"], ok:0,
+   why:"Při mluvení a kašli vypouštíme drobné kapénky. Čerstvý vzduch je naředí a odnese pryč."},
+  {q:"Co vlastně dělá vakcína v těle?",
+   a:["Zabije všechny bakterie v těle","Naučí imunitní systém původce nemoci poznat","Dodá tělu vitamíny"], ok:1,
+   why:"Vakcína ukáže imunitnímu systému „fotku“ viru. Když pak přijde opravdový, tělo ho rychle zničí."},
+  {q:"Proč se nemoci šíří letadly tak rychle po světě?",
+   a:["Virus umí létat sám","Lidé cestují rychleji, než se u nich projeví příznaky","Letadla virus vyrábějí"], ok:1,
+   why:"Po nakažení trvá pár dní, než člověk onemocní. Mezitím stihne odletět na druhý konec světa."},
+  {q:"Co je nejlepší, když jsi nemocný?",
+   a:["Jít mezi kamarády, ať to chytí taky","Zůstat doma, odpočívat a pít","Celý den sportovat"], ok:1,
+   why:"Doma v klidu se tělo lépe brání a zároveň nenakazíš ostatní."},
+  {q:"Jak pomáhá rouška nebo respirátor?",
+   a:["Zachytí kapénky při mluvení a kašli","Zahřívá nos, takže virus umrzne","Vůbec ničemu nepomáhá"], ok:0,
+   why:"Rouška zachytí velkou část kapének, které vypouštíme při mluvení, kašli a kýchání."},
+  {q:"Co udělá mýdlo s mnoha viry na rukou?",
+   a:["Naruší jejich tukový obal, takže se rozpadnou","Nabarví je na modro","Uspí je na hodinu"], ok:0,
+   why:"Mnoho virů má obal z tuku. Mýdlo tuk rozpouští, obal se rozpadne a virus přestane fungovat."}
+];
+/* ještě o fousek těžší: šíření +4 % (Lehká), +6 % (Normální), +3 % (Těžká,
+   ta je blízko hrany). Simulace pomalého hráče (jeden nákup každých 12–15 dní,
+   tři různé pořadí nákupů) na Normální pořád vyhrává ve všech 600 bězích,
+   jen zasažená část světa roste zhruba z 28 % na 35 %. */
+var DIFFS = {
+  easy:  {beta:0.100, pts:70, daily:4, gamma:0.045},
+  normal:{beta:0.132, pts:50, daily:3, gamma:0.045},
+  hard:  {beta:0.162, pts:40, daily:2, gamma:0.042}
+};
+var TEAM_COST = 8, TEAM_DAYS = 14;
+
+/* ================= stav ================= */
+var S = null;
+var diff = "normal";
+var timer = null, bubbleTimer = null;
+var soundOn = true, audioCtx = null;
+/* uložený postup na zařízení (pro statistiky GameHillu) */
+var ZS_KEY = "zachran-svet-v1";
+var zsStore = {games:0, wins:0, bestStars:0, bestDay:0, quizRight:0, quizAsked:0};
+try {
+  var zsSaved = JSON.parse(localStorage.getItem(ZS_KEY) || "null");
+  if (zsSaved) for (var zk in zsStore)
+    if (typeof zsSaved[zk] === "number") zsStore[zk] = zsSaved[zk];
+} catch(e){}
+function zsSave(){ try { localStorage.setItem(ZS_KEY, JSON.stringify(zsStore)); } catch(e){} }
+var detailMeasure = null, pausedBeforeDetail = false;
+
+function $(id){ return document.getElementById(id); }
+function fmtPct(v){
+  var p = v*100;
+  if (p>0 && p<0.1) return "<0,1 %";
+  return (Math.round(p*10)/10).toString().replace(".",",") + " %";
+}
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+
+function newGame(){
+  var origin = Math.floor(Math.random()*REGIONS.length);
+  S = {
+    day:1, pts:DIFFS[diff].pts,
+    levels:{hand:0,quar:0,vacc:0,border:0,cure:0},
+    regions:REGIONS.map(function(r,i){
+      return {inf: i===origin?0.006:0, imm:0, cum: i===origin?0.006:0,
+              teamUntil:0, announced: i===origin};
+    }),
+    origin:origin, selected:origin, speed:1, paused:false, over:false, started:false,
+    quizIdx:shuffle(QUIZ.map(function(_,i){return i;})), quizPos:0, quizRight:0, quizAsked:0,
+    nextQuizDay:22, mutated:false, cureAnnounced:false
+  };
+  removeBubble();
+  buildMap(); buildMeasures(); renderAll();
+  news("Smrkulus globálus se objevil: <b>"+REGIONS[origin].name+"</b>. Začni v klidu, máš čas.");
+}
+
+function totals(){
+  var tot=0, inf=0, cum=0, maxInf=0, worst=0;
+  REGIONS.forEach(function(r,i){
+    tot+=r.pop; inf+=S.regions[i].inf*r.pop; cum+=S.regions[i].cum*r.pop;
+    if (S.regions[i].inf>maxInf){ maxInf=S.regions[i].inf; worst=i; }
+  });
+  return {inf:inf/tot, cum:cum/tot, maxInf:maxInf, worst:worst};
+}
+
+/* ================= simulace (pomalá: 1 den = 1,6 s) ================= */
+function tick(){
+  if (!S || S.paused || S.over || !S.started) return;
+  S.day++;
+  S.pts += DIFFS[diff].daily;
+  var L = S.levels;
+  /* klidné období na rozkoukání: prvních ~16 dní se virus šíří jen pomalu */
+  var ramp = S.day<6 ? 0.25 : S.day<16 ? 0.25+0.75*(S.day-6)/10 : 1;
+  var beta = DIFFS[diff].beta * ramp * Math.pow(0.85,L.hand) * Math.pow(0.82,L.quar);
+  if (S.mutated) beta *= 1.08;
+  var gamma = DIFFS[diff].gamma + 0.010*Math.min(L.cure,3) + (L.cure>=4 ? 0.06 : 0);
+  if (L.cure>=4) beta *= 0.55;
+  var travel = 0.008 * Math.pow(0.5,L.border) * (S.day<6 ? 0.3 : 1);
+
+  var i, r, sus, ni, rec, vac;
+  for (i=0;i<REGIONS.length;i++){
+    r = S.regions[i];
+    var b = beta, g = gamma;
+    if (S.day <= r.teamUntil){ b *= 0.35; g += 0.06; }
+    sus = Math.max(0, 1 - r.inf - r.imm);
+    ni = b * r.inf * sus;
+    rec = g * r.inf;
+    vac = L.vacc ? Math.min(Math.max(0,sus-ni), 0.004*L.vacc*sus) : 0;
+    r.inf = Math.max(0, r.inf + ni - rec);
+    r.imm = Math.min(1, r.imm + rec + vac);
+    r.cum += ni;
+  }
+  ROUTES.forEach(function(rt){
+    [[rt[0],rt[1]],[rt[1],rt[0]]].forEach(function(pair){
+      var src=S.regions[pair[0]], dst=S.regions[pair[1]];
+      if (src.inf>0.001){
+        var s2=Math.max(0,1-dst.inf-dst.imm);
+        var seed=travel*src.inf*s2;
+        if (Math.random()<0.25) seed*=3;
+        if (Math.random() < src.inf*0.05*Math.pow(0.5,L.border)) seed += 0.001*s2;
+        dst.inf+=seed; dst.cum+=seed;
+        if (!dst.announced && dst.inf>0.002){
+          dst.announced=true;
+          news("Nemoc dorazila "+(rt[2]==="plane"?"letadlem":"lodí")+": <b>"+REGIONS[pair[1]].name+"</b>.");
+        }
+      }
+    });
+  });
+
+  if (S.day===60 && !S.mutated){
+    S.mutated=true;
+    news("<b>Virus trochu zmutoval</b> a šíří se o kousek rychleji.");
+    beep(220,0.18,"triangle");
+  }
+  if (L.cure>=4 && !S.cureAnnounced){
+    S.cureAnnounced=true;
+    news("<b>Lék je hotový a rozváží se po světě!</b>");
+    beep(880,0.25,"sine");
+  }
+
+  renderAll();
+  checkEnd();
+  if (!S.over && S.day>=S.nextQuizDay && S.quizPos<S.quizIdx.length){
+    S.nextQuizDay = S.day + 28;
+    openQuiz();
+  }
+}
+
+function checkEnd(){
+  var t = totals();
+  if (t.cum >= 0.75){ endGame(false); return; }
+  if (S.levels.cure>=4 && t.maxInf < 0.01){ endGame(true); return; }
+  if (S.day>25 && t.maxInf < 0.0005){ endGame(true); return; }
+}
+
+function endGame(won){
+  if (S.over) return;
+  S.over = true;
+  stopTimers(); removeBubble();
+  $("ov-measure").hidden = true;
+  var t = totals();
+  var stars = 0;
+  if (won) stars = t.cum<0.15 ? 3 : (t.cum<0.35 ? 2 : 1);
+  $("end-stars").innerHTML = won
+    ? "★★★".split("").map(function(s,i){ return i<stars ? s : '<span class="off">★</span>'; }).join("")
+    : "";
+  $("end-title").textContent = won ? "Svět je zachráněn!" : "Nemoc zaplavila svět…";
+  $("end-text").textContent = won
+    ? (S.levels.cure>=4
+        ? "Lék funguje a Smrkulus globálus mizí. Skvělá práce!"
+        : "Nemoc se podařilo zastavit i bez hotového léku. Rychlá opatření zabrala!")
+    : "Smrkulus globálus zasáhl tři čtvrtiny světa. Příště zkus dřív zavřít hranice a rozjet výzkum léku.";
+  $("end-days").textContent = S.day;
+  $("end-cum").textContent = fmtPct(t.cum);
+  $("end-quiz").textContent = S.quizRight + " / " + S.quizAsked;
+  var facts = [
+    "Věděl jsi, že mytí rukou mýdlem patří k nejlevnějším způsobům, jak zastavit šíření nemocí?",
+    "Věděl jsi, že díky očkování se podařilo vymýtit pravé neštovice? Poslední případ byl v roce 1977.",
+    "Věděl jsi, že když kašleš do lokte, zůstávají ti ruce čisté a virus se nedostane na kliky?"
+  ];
+  $("end-fact").textContent = facts[Math.floor(Math.random()*facts.length)];
+  zsStore.games++;
+  if (won){
+    zsStore.wins++;
+    if (stars > zsStore.bestStars) zsStore.bestStars = stars;
+    if (!zsStore.bestDay || S.day < zsStore.bestDay) zsStore.bestDay = S.day;
+  }
+  zsStore.quizRight += S.quizRight;
+  zsStore.quizAsked += S.quizAsked;
+  zsSave();
+  $("ov-end").hidden = false;
+  if (won){ beep(659,0.16,"sine"); setTimeout(function(){beep(880,0.28,"sine");},170); }
+  else beep(196,0.4,"triangle");
+}
+
+/* ================= mapa ================= */
+var SVGNS = "http://www.w3.org/2000/svg";
+function el(tag, attrs){
+  var e=document.createElementNS(SVGNS,tag);
+  for (var k in attrs) e.setAttribute(k, attrs[k]);
+  return e;
+}
+function nodeRadius(r){ return Math.max(14, Math.min(25, 9 + Math.sqrt(r.pop)*0.55)); }
+/* velikost území země na mapě [poloměr x, poloměr y, natočení] */
+var TERR = [
+  [98,56,-8],[88,54,0],[50,40,18],[64,88,8],[30,44,14],[54,42,0],[44,32,0],
+  [54,44,0],[60,64,0],[60,70,-10],[108,64,0],[40,30,-28],[74,46,0]
+];
+function territoryPath(r,i){
+  var rx=TERR[i][0], ry=TERR[i][1], rot=TERR[i][2]*Math.PI/180;
+  var pts=[];
+  for (var k=0;k<10;k++){
+    var a=k/10*Math.PI*2;
+    var w=1+0.13*Math.sin(a*3+i*1.7)+0.07*Math.cos(a*5+i);
+    var x=Math.cos(a)*rx*w, y=Math.sin(a)*ry*w;
+    pts.push([r.x+x*Math.cos(rot)-y*Math.sin(rot), r.y+x*Math.sin(rot)+y*Math.cos(rot)]);
+  }
+  var d="M"+((pts[0][0]+pts[9][0])/2).toFixed(0)+","+((pts[0][1]+pts[9][1])/2).toFixed(0);
+  for (var j=0;j<10;j++){
+    var p=pts[j], q=pts[(j+1)%10];
+    d+=" Q"+p[0].toFixed(0)+","+p[1].toFixed(0)+" "+((p[0]+q[0])/2).toFixed(0)+","+((p[1]+q[1])/2).toFixed(0);
+  }
+  return d+" Z";
+}
+/* země žloutne podle nakaženosti: zelená → žlutá → oranžová → červená.
+   Logaritmická škála, aby žloutnutí bylo vidět už při pár desetinách %. */
+function infColor(inf){
+  var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  var stops = dark
+    ? [[0,[63,125,90]],[0.35,[150,160,40]],[0.55,[214,178,20]],[0.78,[224,122,26]],[1,[196,52,40]]]
+    : [[0,[127,191,106]],[0.35,[205,217,58]],[0.55,[247,209,23]],[0.78,[240,140,30]],[1,[217,58,43]]];
+  var t = inf<=0.0002 ? 0 : Math.max(0, Math.min(1, (Math.log(inf)/Math.LN10 + 3.3)/2.9));
+  for (var i=1;i<stops.length;i++){
+    if (t<=stops[i][0]){
+      var a=stops[i-1], b=stops[i], f=(t-a[0])/(b[0]-a[0]);
+      var c=a[1].map(function(v,j){ return Math.round(v+(b[1][j]-v)*f); });
+      return "rgb("+c[0]+","+c[1]+","+c[2]+")";
+    }
+  }
+  var last=stops[stops.length-1][1];
+  return "rgb("+last[0]+","+last[1]+","+last[2]+")";
+}
+function routePath(a,b){
+  var mx=(a.x+b.x)/2, my=(a.y+b.y)/2;
+  var dx=b.x-a.x, dy=b.y-a.y, dist=Math.sqrt(dx*dx+dy*dy)||1;
+  var bend=Math.min(70, dist*0.18);
+  var cx=mx - dy/dist*bend, cy=my + dx/dist*bend - 14;
+  return "M"+a.x+","+a.y+" Q"+cx.toFixed(0)+","+cy.toFixed(0)+" "+b.x+","+b.y;
+}
+function buildMap(){
+  var svg=$("map"); svg.innerHTML="";
+  LAND.forEach(function(d){ svg.appendChild(el("path",{d:d,"class":"land"})); });
+  /* území jednotlivých zemí, oříznutá tvarem pevniny; výplň žloutne podle nakaženosti */
+  var defs=el("defs",{});
+  var clip=el("clipPath",{id:"land-clip"});
+  LAND.forEach(function(d){ clip.appendChild(el("path",{d:d})); });
+  defs.appendChild(clip); svg.appendChild(defs);
+  var terrG=el("g",{"clip-path":"url(#land-clip)"});
+  REGIONS.forEach(function(r,i){
+    terrG.appendChild(el("path",{d:territoryPath(r,i),"class":"territory","data-i":i,fill:infColor(0)}));
+  });
+  svg.appendChild(terrG);
+  ROUTES.forEach(function(rt,idx){
+    var a=REGIONS[rt[0]], b=REGIONS[rt[1]];
+    var d=routePath(a,b);
+    svg.appendChild(el("path",{d:d,"class":"route"+(rt[2]==="ship"?" ship":"")}));
+    var dot=el("circle",{r:rt[2]==="plane"?5:6,"class":"traveller"+(rt[2]==="ship"?" ship":"")});
+    var anim=el("animateMotion",{dur:(9+((idx*37)%7))+"s", repeatCount:"indefinite", path:d,
+      begin:(-((idx*53)%11))+"s"});
+    dot.appendChild(anim);
+    svg.appendChild(dot);
+  });
+  REGIONS.forEach(function(r,i){
+    var g=el("g",{"class":"node","data-i":i, tabindex:"0", role:"button",
+      "aria-label":r.name});
+    var rad=nodeRadius(r);
+    g.appendChild(el("circle",{cx:r.x,cy:r.y,r:48,"class":"hit"}));
+    g.appendChild(el("circle",{cx:r.x,cy:r.y,r:rad,"class":"pulse"}));
+    var ring=el("circle",{cx:r.x,cy:r.y,r:rad+6,"class":"ring"});
+    ring.setAttribute("stroke-dasharray","0 999");
+    g.appendChild(ring);
+    g.appendChild(el("circle",{cx:r.x,cy:r.y,r:rad,"class":"dot",fill:"#3fae62"}));
+    var badge=el("circle",{cx:r.x+rad*0.85,cy:r.y-rad*0.85,r:8,"class":"team-badge",visibility:"hidden"});
+    g.appendChild(badge);
+    var nm=el("text",{x:r.x+r.lx,y:r.y+r.ly,"class":"nm","text-anchor":"middle"});
+    nm.textContent=r.name; g.appendChild(nm);
+    var pc=el("text",{x:r.x+r.lx,y:r.y+r.ly+25,"class":"pc","text-anchor":"middle"});
+    pc.textContent=""; g.appendChild(pc);
+    g.addEventListener("click",function(){ selectRegion(i); });
+    g.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); selectRegion(i);} });
+    svg.appendChild(g);
+  });
+}
+function renderMap(){
+  var nodes=$("map").querySelectorAll(".node");
+  var terrs=$("map").querySelectorAll(".territory");
+  REGIONS.forEach(function(r,i){
+    var g=nodes[i], st=S.regions[i], rad=nodeRadius(r);
+    if (terrs[i]) terrs[i].setAttribute("fill", infColor(st.inf));
+    g.querySelector(".dot").setAttribute("fill", infColor(st.inf));
+    var circ=2*Math.PI*(rad+6);
+    g.querySelector(".ring").setAttribute("stroke-dasharray",
+      (circ*Math.min(1,st.imm)).toFixed(1)+" "+circ.toFixed(1));
+    g.querySelector(".pc").textContent = st.inf>0.0005 ? fmtPct(st.inf) : "";
+    g.querySelector(".team-badge").setAttribute("visibility", S.day<=st.teamUntil ? "visible":"hidden");
+    g.classList.toggle("hot", st.inf>=0.15);
+    g.classList.toggle("sel", S.selected===i);
+  });
+  var show = [1,0.65,0.35,0.12][S.levels.border];
+  var dots=$("map").querySelectorAll(".traveller");
+  dots.forEach(function(d,idx){
+    d.style.opacity = (idx/dots.length < show) ? "1" : "0.08";
+  });
+}
+
+/* ================= dolní panel ================= */
+function buildMeasures(){
+  var box=$("measures"); box.innerHTML="";
+  MEASURES.forEach(function(m){
+    var b=document.createElement("button");
+    b.className="measure span"+m.span; b.id="measure-"+m.key;
+    b.setAttribute("aria-label", m.name);
+    b.innerHTML =
+      '<span class="mic" style="background:'+m.bg+'">'+ICONS[m.icon]+'</span>'+
+      '<span class="mname">'+m.name+'</span>'+
+      '<span class="pips">'+m.costs.map(function(){return "<i></i>";}).join("")+'</span>'+
+      '<span class="price"></span>';
+    b.addEventListener("click",function(){ openMeasure(m); });
+    box.appendChild(b);
+  });
+}
+function renderMeasures(){
+  MEASURES.forEach(function(m){
+    var btn=$("measure-"+m.key), lvl=S.levels[m.key];
+    btn.querySelectorAll(".pips i").forEach(function(p,i){ p.classList.toggle("on", i<lvl); });
+    var price=btn.querySelector(".price");
+    btn.classList.remove("afford","maxed");
+    if (lvl>=m.costs.length){
+      price.textContent="✓ hotovo"; btn.classList.add("maxed");
+    } else {
+      price.textContent=m.costs[lvl]+" bodů";
+      if (S.pts>=m.costs[lvl] && S.started && !S.over) btn.classList.add("afford");
+    }
+  });
+}
+function openMeasure(m){
+  detailMeasure=m;
+  pausedBeforeDetail = S.paused;
+  S.paused = true; /* při čtení hra stojí */
+  var lvl=S.levels[m.key];
+  $("detail-ico").style.background=m.bg;
+  $("detail-ico").innerHTML=ICONS[m.icon];
+  $("detail-name").textContent=m.name;
+  $("detail-lvl").textContent = lvl>=m.costs.length
+    ? "Nejvyšší úroveň ✓"
+    : "Úroveň "+lvl+" z "+m.costs.length;
+  $("detail-eff").textContent = (m.key==="cure" && lvl<4)
+    ? "Další etapa: "+CURE_STAGES[lvl]
+    : m.eff;
+  $("detail-why").textContent=m.why;
+  var buy=$("btn-buy");
+  if (lvl>=m.costs.length){
+    buy.textContent="Hotovo ✓"; buy.disabled=true;
+  } else if (S.pts<m.costs[lvl]){
+    buy.textContent="Chybí ti "+(m.costs[lvl]-S.pts)+" bodů"; buy.disabled=true;
+  } else {
+    buy.textContent=(lvl===0?"Zavést":"Vylepšit")+" za "+m.costs[lvl]+" bodů";
+    buy.disabled = S.over || !S.started;
+  }
+  $("ov-measure").hidden=false;
+}
+function closeMeasure(){
+  $("ov-measure").hidden=true;
+  detailMeasure=null;
+  if (S && !S.over) S.paused = pausedBeforeDetail;
+}
+$("btn-detail-close").addEventListener("click",closeMeasure);
+$("btn-buy").addEventListener("click",function(){
+  var m=detailMeasure; if(!m) return;
+  var lvl=S.levels[m.key];
+  if (lvl>=m.costs.length || S.pts<m.costs[lvl] || S.over) return;
+  S.pts-=m.costs[lvl]; S.levels[m.key]++;
+  var msgs={
+    hand:"Kampaň <b>„Myj si ruce“</b> běží po celém světě.",
+    quar:"Nemocní zůstávají doma, virus má míň příležitostí.",
+    vacc:"Očkovací týmy vyrážejí do světa.",
+    border:"Hranice se zpřísňují, cestování ubývá.",
+    cure:"Etapa léku hotová: <b>"+CURE_STAGES[S.levels.cure-1]+"</b>."
+  };
+  news(msgs[m.key]);
+  beep(740,0.1,"sine");
+  closeMeasure();
+  var btn=$("measure-"+m.key);
+  btn.classList.remove("flash"); void btn.offsetWidth; btn.classList.add("flash");
+  renderAll(); checkEnd();
+});
+
+function selectRegion(i){
+  S.selected=i; renderMap(); renderCountry();
+}
+function renderCountry(){
+  var i=S.selected, r=REGIONS[i], st=S.regions[i];
+  var teamActive = S.day<=st.teamUntil;
+  $("country-row").innerHTML =
+    '<div class="cinfo"><b>'+r.name+'</b> · <span class="cinf">'+fmtPct(st.inf)+'</span> nakažených'+
+    (st.imm>0.005 ? ' · '+fmtPct(st.imm)+' chráněných' : '')+'</div>'+
+    '<button id="btn-team" '+((teamActive||S.pts<TEAM_COST||S.over||!S.started)?"disabled":"")+">"+
+    (teamActive ? "Tým pracuje ("+(st.teamUntil-S.day+1)+" dní)"
+                : "Tým za "+TEAM_COST+" bodů")+"</button>";
+  var b=$("btn-team");
+  if (b) b.addEventListener("click",function(){
+    if (S.pts<TEAM_COST || S.over) return;
+    S.pts-=TEAM_COST; st.teamUntil=S.day+TEAM_DAYS-1;
+    news("Zdravotní tým dorazil: <b>"+r.name+"</b>.");
+    beep(620,0.12,"sine"); renderAll();
+  });
+}
+function hintText(){
+  if (!S.started) return "Ťukni na opatření a kup ho za body.";
+  var t=totals();
+  if (S.levels.cure>=4) return "Lék se rozváží! Pošli týmy do zemí s nejvíc nakaženými.";
+  var w=S.regions[t.worst];
+  if (w.inf>=0.10 && S.day>w.teamUntil && S.pts>=TEAM_COST)
+    return "V zemi "+REGIONS[t.worst].name+" je hodně nemocných. Ťukni na ni a pošli tým.";
+  if (S.levels.cure<4 && S.pts>=MEASURES[4].costs[S.levels.cure] && S.day>=16)
+    return "Máš dost bodů na další etapu léku.";
+  if (S.day<16 && S.levels.hand===0)
+    return "Klidný začátek. Kup první opatření, třeba Mytí rukou.";
+  for (var i=0;i<MEASURES.length;i++){
+    var m=MEASURES[i], lvl=S.levels[m.key];
+    if (lvl<m.costs.length && S.pts>=m.costs[lvl])
+      return "Můžeš koupit: "+m.name+". Ťukni na něj.";
+  }
+  return "Šetři body na lék. Vzorky na mapě dávají +8.";
+}
+function renderAll(){
+  if (!S) return;
+  var t=totals();
+  $("st-day").textContent=S.day;
+  $("st-pts").textContent=S.pts;
+  $("st-inf").textContent=fmtPct(t.inf);
+  $("bar-cure").style.width=(S.levels.cure*25)+"%";
+  $("num-cure").textContent=(S.levels.cure*25)+" %";
+  $("num-cum").textContent=fmtPct(t.cum);
+  $("hint").textContent=hintText();
+  renderMap(); renderMeasures(); renderCountry();
+}
+function news(html){ $("news-text").innerHTML=html; }
+
+/* ================= vzorky (bubliny) ================= */
+var bubbleEl=null, bubbleTimeout=null;
+function spawnBubble(force){
+  if (!S || S.over) return;
+  if (!force && (!S.started || S.paused)) return;
+  if (bubbleEl) return;
+  var infected=[];
+  S.regions.forEach(function(r,i){ if (r.inf>0.002) infected.push(i); });
+  if (!infected.length) return;
+  var i=infected[Math.floor(Math.random()*infected.length)];
+  var r=REGIONS[i];
+  var wrap=$("map-wrap"), svg=$("map");
+  var rect=svg.getBoundingClientRect(), wrect=wrap.getBoundingClientRect();
+  var scale=Math.min(rect.width/1000, rect.height/560);
+  var ox=rect.left-wrect.left+(rect.width-1000*scale)/2;
+  var oy=rect.top-wrect.top+(rect.height-560*scale)/2;
+  bubbleEl=document.createElement("button");
+  bubbleEl.className="bubble";
+  bubbleEl.textContent="+8";
+  bubbleEl.setAttribute("aria-label","Sebrat vzorek za 8 bodů");
+  bubbleEl.style.left=(ox+r.x*scale)+"px";
+  bubbleEl.style.top=(oy+(r.y-36)*scale)+"px";
+  bubbleEl.addEventListener("click",function(){
+    S.pts+=8;
+    floatPlus(bubbleEl.style.left, bubbleEl.style.top, "+8");
+    $("stat-pts").classList.remove("bump"); void $("stat-pts").offsetWidth;
+    $("stat-pts").classList.add("bump");
+    beep(990,0.1,"sine");
+    removeBubble(); renderAll();
+  });
+  wrap.appendChild(bubbleEl);
+  bubbleTimeout=setTimeout(removeBubble, 9000);
+}
+function removeBubble(){
+  if (bubbleTimeout){ clearTimeout(bubbleTimeout); bubbleTimeout=null; }
+  if (bubbleEl){ bubbleEl.remove(); bubbleEl=null; }
+}
+function floatPlus(left, top, text){
+  var s=document.createElement("span");
+  s.className="float-plus"; s.textContent=text;
+  s.style.left=left; s.style.top=top;
+  $("map-wrap").appendChild(s);
+  setTimeout(function(){ s.remove(); },1000);
+}
+
+/* ================= kvíz (hra při odpovídání stojí) ================= */
+function openQuiz(){
+  S.paused=true;
+  var q=QUIZ[S.quizIdx[S.quizPos]];
+  S.quizPos++; S.quizAsked++;
+  $("quiz-q").textContent=q.q;
+  $("quiz-explain").hidden=true;
+  $("btn-quiz-next").hidden=true;
+  var order=shuffle(q.a.map(function(t,i){return {t:t,ok:i===q.ok};}));
+  var box=$("quiz-answers"); box.innerHTML="";
+  order.forEach(function(o){
+    var b=document.createElement("button");
+    b.textContent=o.t;
+    b.addEventListener("click",function(){
+      box.querySelectorAll("button").forEach(function(x){ x.disabled=true; });
+      if (o.ok){
+        b.classList.add("right"); S.pts+=20; S.quizRight++;
+        beep(880,0.15,"sine");
+        $("quiz-explain").innerHTML="<b>Správně! +20 bodů.</b> "+q.why;
+      } else {
+        b.classList.add("wrong"); beep(220,0.2,"triangle");
+        box.querySelectorAll("button").forEach(function(x,j){ if (order[j].ok) x.classList.add("right"); });
+        $("quiz-explain").innerHTML="<b>Skoro!</b> "+q.why;
+      }
+      $("quiz-explain").hidden=false;
+      $("btn-quiz-next").hidden=false;
+      renderAll();
+    });
+    box.appendChild(b);
+  });
+  $("ov-quiz").hidden=false;
+}
+$("btn-quiz-next").addEventListener("click",function(){
+  $("ov-quiz").hidden=true;
+  if (!S.over) S.paused=false;
+});
+
+/* ================= zvuk ================= */
+function beep(freq,dur,type){
+  if (!soundOn) return;
+  try{
+    if (!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if (audioCtx.state==="suspended") audioCtx.resume();
+    var o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type=type||"sine"; o.frequency.value=freq;
+    g.gain.setValueAtTime(0.12,audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime+dur);
+  }catch(e){}
+}
+
+/* ================= ovládání ================= */
+function startTimers(){
+  stopTimers();
+  timer=setInterval(tick, S.speed===2?800:1600);
+  bubbleTimer=setInterval(function(){
+    if (Math.random()<0.75) spawnBubble();
+  }, 10000);
+}
+function stopTimers(){
+  if (timer){ clearInterval(timer); timer=null; }
+  if (bubbleTimer){ clearInterval(bubbleTimer); bubbleTimer=null; }
+}
+function startGame(){
+  tutStep=-1; $("tut-bar").hidden=true; tutHighlight([]);
+  newGame();
+  S.started=true;
+  $("ov-start").hidden=true;
+  $("ov-end").hidden=true;
+  $("ov-measure").hidden=true;
+  $("btn-pause").classList.remove("on");
+  $("btn-pause").setAttribute("aria-label","Pozastavit hru");
+  $("btn-speed").textContent="1×"; $("btn-speed").classList.remove("on");
+  renderAll(); startTimers();
+  beep(660,0.12,"sine");
+}
+/* ================= tutoriál (samostatná volba, hra při něm stojí) ================= */
+var TUT = [
+  {msg:"Země žloutnou podle nakaženosti: zelená je zdravá, červená nemocná.", hl:["map-wrap"]},
+  {msg:"Nahoře máš výzkumné body. Za ně kupuješ opatření.", hl:["stat-pts"]},
+  {msg:"Dole ťukni na opatření a kup ho. Při čtení hra sama stojí.", hl:["measures"]},
+  {msg:"Ťukni na zemi na mapě a pošli tam zdravotní tým.", hl:["country-row"]},
+  {msg:"Modré vzorky na mapě a kvízy dávají body navíc.", hl:["map-wrap"], bubble:true},
+  {msg:"Cíl: dokonči výzkum léku dřív, než nemoc zasáhne 75 % světa.", hl:["cure-row"]}
+];
+var tutStep = -1;
+function tutHighlight(ids){
+  document.querySelectorAll(".tut-hl").forEach(function(e){ e.classList.remove("tut-hl"); });
+  (ids||[]).forEach(function(id){ var e=$(id); if (e) e.classList.add("tut-hl"); });
+}
+function showTutStep(){
+  var step=TUT[tutStep];
+  $("tut-step").textContent="Tutoriál "+(tutStep+1)+" / "+TUT.length;
+  $("tut-msg").textContent=step.msg;
+  $("btn-tut-skip").textContent = tutStep===TUT.length-1 ? "Zpět na úvod" : "Přeskočit";
+  $("btn-tut-next").textContent = tutStep===TUT.length-1 ? "Hrát" : "Další";
+  tutHighlight(step.hl);
+  removeBubble();
+  if (step.bubble) spawnBubble(true);
+}
+function startTutorial(){
+  stopTimers(); newGame();
+  S.started=true; S.paused=true; /* hra při tutoriálu stojí, časovače neběží */
+  selectRegion(S.origin);
+  $("ov-start").hidden=true; $("ov-end").hidden=true;
+  $("ov-measure").hidden=true; $("ov-quiz").hidden=true;
+  tutStep=0;
+  $("tut-bar").hidden=false;
+  renderAll(); showTutStep();
+  beep(660,0.1,"sine");
+}
+function endTutorial(toStart){
+  tutStep=-1;
+  $("tut-bar").hidden=true;
+  tutHighlight([]);
+  removeBubble();
+  if (toStart) exitToStart(); else startGame();
+}
+$("btn-tutorial").addEventListener("click",startTutorial);
+$("btn-tut-next").addEventListener("click",function(){
+  if (tutStep>=TUT.length-1) endTutorial(false);
+  else { tutStep++; showTutStep(); }
+});
+$("btn-tut-skip").addEventListener("click",function(){ endTutorial(true); });
+
+/* ================= tlačítko Ven ================= */
+function exitToStart(){
+  stopTimers(); removeBubble();
+  tutStep=-1; $("tut-bar").hidden=true; tutHighlight([]);
+  newGame();
+  $("ov-end").hidden=true; $("ov-quiz").hidden=true; $("ov-measure").hidden=true;
+  $("ov-start").hidden=false;
+  $("btn-pause").classList.remove("on");
+  $("btn-pause").setAttribute("aria-label","Pozastavit hru");
+  $("btn-speed").textContent="1×"; $("btn-speed").classList.remove("on");
+}
+$("btn-exit").addEventListener("click",exitToStart);
+$("btn-start-exit").addEventListener("click",function(){ GH_EXIT(); });
+$("btn-end-exit").addEventListener("click",exitToStart);
+
+$("btn-start").addEventListener("click",startGame);
+$("btn-again").addEventListener("click",startGame);
+$("btn-restart").addEventListener("click",function(){
+  stopTimers(); tutStep=-1; $("tut-bar").hidden=true; tutHighlight([]);
+  newGame();
+  $("ov-end").hidden=true; $("ov-quiz").hidden=true; $("ov-measure").hidden=true;
+  $("ov-start").hidden=false;
+});
+$("btn-pause").addEventListener("click",function(){
+  if (!S || !S.started || S.over) return;
+  S.paused=!S.paused;
+  this.classList.toggle("on",S.paused);
+  this.setAttribute("aria-label", S.paused?"Pokračovat ve hře":"Pozastavit hru");
+  news(S.paused?"Hra stojí. Prohlédni si mapu v klidu.":"Hra pokračuje.");
+});
+$("btn-speed").addEventListener("click",function(){
+  if (!S) return;
+  S.speed = S.speed===1?2:1;
+  this.textContent=S.speed+"×";
+  this.classList.toggle("on",S.speed===2);
+  if (S.started && !S.over) startTimers();
+});
+$("btn-sound").addEventListener("click",function(){
+  soundOn=!soundOn;
+  this.classList.toggle("on",!soundOn);
+  this.querySelector(".snd-waves").style.opacity=soundOn?"1":"0.25";
+  if (soundOn) beep(660,0.1,"sine");
+});
+$("diffs").addEventListener("click",function(e){
+  var b=e.target.closest("button"); if(!b || !b.getAttribute("data-diff")) return;
+  diff=b.getAttribute("data-diff");
+  this.querySelectorAll("button[data-diff]").forEach(function(x){ x.classList.toggle("on",x===b); });
+  newGame();
+});
+window.addEventListener("resize",function(){ removeBubble(); });
+
+newGame();
+
+  return {
+    open: function(){ if (S && S.started && !S.over && $("ov-start").hidden && tutStep < 0) startTimers();
+      try { window.dispatchEvent(new Event("resize")); } catch(e){} },
+    close: function(){ stopTimers(); removeBubble(); }
+  };
+}
+</script>
+
+<script>
+/* ===== hra: Zdravotní kvíz (přímo v dokumentu, vlastní shadow DOM,
+   aby se její styly nebily s ostatními hrami; postup
+   v localStorage pod klíčem zdravotni-kviz-v1) ===== */
+function initZdravotniKviz(GH_ROOT){
+  var GH_HOST = GH_ROOT.querySelector(".gh-host");
+  var GH_SHADOW = GH_HOST.attachShadow({ mode:"open" });
+  GH_SHADOW.innerHTML = "<style>\n  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}\n  .gh-root{\n    --bg:#e6f5ef; --bg2:#d3eee6; --card:#ffffff; --ink:#123b34; --muted:#4c6f68;\n    --teal:#0e9b8a; --teal-dark:#087a6c; --coral:#ff6b5e; --sun:#ffb703;\n    --good:#1faa59; --good-bg:#dcf5e5; --bad:#e0483e; --bad-bg:#ffe3e0;\n    --line:#bfe3da; --shadow:0 6px 0 rgba(8,80,70,.14);\n  }\n  @media (prefers-color-scheme:dark){\n    .gh-root{--bg:#0c2420;--bg2:#0a1d1a;--card:#16332d;--ink:#eaf7f2;--muted:#a7c8bf;\n      --teal:#17bfa9;--teal-dark:#0e9b8a;--line:#265249;--shadow:0 6px 0 rgba(0,0,0,.35);\n      --good-bg:#14402a;--bad-bg:#4a201c}\n  }\n  .gh-root{height:100%}\n  .gh-root{\n    height:100%;position:relative;overflow-y:auto;\n    margin:0; color:var(--ink);\n    font-family:ui-rounded,\"SF Pro Rounded\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;\n    background:linear-gradient(180deg,var(--bg),var(--bg2));\n    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));\n  }\n  #app{max-width:760px;margin:0 auto;height:100%;display:flex;flex-direction:column;\n    padding:10px 14px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}\n  button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}\n  button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}\n\n  /* top bar */\n  .topbar{display:flex;align-items:center;gap:10px;min-height:48px}\n  .ven{background:var(--card);border:2px solid var(--line);border-radius:999px;\n    padding:8px 16px;font-weight:800;font-size:17px;min-height:44px;box-shadow:var(--shadow)}\n  .ven:active{transform:translateY(2px)}\n  .topbar .spacer{flex:1}\n  .stars-pill{background:var(--card);border:2px solid var(--line);border-radius:999px;\n    padding:8px 14px;font-weight:800;font-size:16px;min-height:44px;display:flex;align-items:center;gap:6px}\n  .icon-btn{background:var(--card);border:2px solid var(--line);border-radius:999px;\n    width:48px;height:48px;font-size:22px;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow)}\n  .icon-btn:active{transform:translateY(2px)}\n\n  .screen{flex:1;display:none;flex-direction:column;min-height:0}\n  .screen.active{display:flex}\n\n  /* home */\n  .hero{text-align:center;padding:6px 0 2px}\n  .hero svg{width:104px;height:104px}\n  .hero h1{margin:2px 0 0;font-size:clamp(30px,7vw,42px);letter-spacing:.2px}\n  .hero p{margin:4px 0 0;color:var(--muted);font-size:17px;font-weight:600}\n  .play-btn{margin:14px auto 4px;width:min(420px,100%);background:var(--teal);color:#fff;\n    font-size:26px;font-weight:900;padding:16px;border-radius:22px;box-shadow:0 6px 0 var(--teal-dark)}\n  .play-btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--teal-dark)}\n  .play-btn small{display:block;font-size:15px;font-weight:700;opacity:.92;margin-top:2px}\n  .topics-title{text-align:center;color:var(--muted);font-weight:800;margin:14px 0 8px;font-size:15px}\n  .topics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}\n  .topic{background:var(--card);border:2px solid var(--line);border-radius:18px;\n    padding:12px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:4px;\n    font-weight:800;font-size:15px;box-shadow:var(--shadow);min-height:78px}\n  .topic .t-ico{font-size:30px;line-height:1}\n  .topic:active{transform:translateY(3px)}\n  .home-foot{text-align:center;color:var(--muted);font-weight:700;font-size:14px;margin-top:auto;padding-top:10px}\n\n  /* quiz */\n  .progress-row{display:flex;align-items:center;gap:12px;margin:8px 0 4px}\n  .progress-track{flex:1;height:16px;background:var(--card);border:2px solid var(--line);border-radius:999px;overflow:hidden}\n  .progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--teal),#35d0ba);border-radius:999px;transition:width .35s ease}\n  .progress-num{font-weight:900;font-size:17px;white-space:nowrap}\n  .score-row{display:flex;gap:8px;align-items:center;margin:6px 0 0}\n  .chip{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 14px;\n    font-weight:800;font-size:15px;display:inline-flex;align-items:center;gap:7px}\n  .chip .c-ico{font-size:19px}\n  .q-card{background:var(--card);border:2px solid var(--line);border-radius:24px;\n    padding:18px 18px 14px;margin-top:12px;box-shadow:var(--shadow)}\n  .q-text{font-size:clamp(23px,5.6vw,32px);font-weight:900;line-height:1.25;margin:0}\n  .read-btn{margin-top:12px;background:var(--bg);border:2px solid var(--line);border-radius:999px;\n    padding:9px 18px;font-weight:800;font-size:16px;min-height:46px}\n  .read-btn:active{transform:translateY(2px)}\n  .answers{display:flex;flex-direction:column;gap:12px;margin-top:16px}\n  .answer{background:var(--card);border:3px solid var(--line);border-radius:20px;\n    padding:15px 16px;display:flex;align-items:center;gap:14px;text-align:left;\n    font-size:clamp(18px,4.6vw,22px);font-weight:800;line-height:1.25;box-shadow:var(--shadow);min-height:64px;width:100%}\n  .answer .letter{flex:none;width:42px;height:42px;border-radius:50%;background:var(--bg);\n    border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:900}\n  .answer:active{transform:translateY(3px)}\n  .answer.correct{background:var(--good-bg);border-color:var(--good)}\n  .answer.correct .letter{background:var(--good);color:#fff;border-color:var(--good)}\n  .answer.wrong{background:var(--bad-bg);border-color:var(--bad)}\n  .answer.wrong .letter{background:var(--bad);color:#fff;border-color:var(--bad)}\n  .answer.dim{opacity:.55}\n  .answer:disabled{cursor:default}\n  .feedback{margin-top:auto;padding-top:14px;display:none}\n  .feedback.show{display:block}\n  .feedback .why{font-size:18px;font-weight:700;line-height:1.35;margin:0 2px 12px}\n  .feedback .why b{font-size:20px}\n  .next-btn{width:100%;background:var(--teal);color:#fff;font-size:23px;font-weight:900;\n    padding:15px;border-radius:20px;box-shadow:0 6px 0 var(--teal-dark)}\n  .next-btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--teal-dark)}\n\n  /* end */\n  .end-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}\n  .end-stars{font-size:64px;letter-spacing:8px;line-height:1}\n  .end-stars .off{opacity:.25;filter:grayscale(1)}\n  .end-wrap h2{font-size:clamp(28px,7vw,38px);margin:8px 0 0}\n  .end-score{font-size:21px;font-weight:800;color:var(--muted);margin:0}\n  .end-btns{display:flex;flex-direction:column;gap:12px;width:min(420px,100%);margin-top:20px}\n  .ghost-btn{background:var(--card);border:3px solid var(--line);border-radius:20px;\n    padding:14px;font-size:20px;font-weight:900;box-shadow:var(--shadow)}\n  .ghost-btn:active{transform:translateY(3px)}\n  @media (max-height:780px){\n    .hero svg{width:76px;height:76px}\n    .hero h1{font-size:30px}\n    .play-btn{padding:12px;font-size:23px;margin-top:10px}\n    .topics-title{margin:10px 0 6px}\n    .topic{min-height:66px;padding:8px 2px}.topic .t-ico{font-size:25px}\n    .answer{min-height:58px;padding:12px 14px}\n    .answers{gap:10px;margin-top:12px}\n    .q-card{padding:14px 16px 11px;margin-top:9px}\n  }\n  @media (max-height:640px){\n    .hero svg{width:72px;height:72px}\n    .topic{min-height:64px;padding:8px 2px}.topic .t-ico{font-size:24px}\n    .play-btn{padding:12px;font-size:23px}\n    .answer{min-height:56px;padding:11px 14px}\n    .q-card{padding:13px 15px 10px}\n  }\n  @media (prefers-reduced-motion:reduce){*{transition:none!important}}\n</style>\n<div class=\"gh-root\">\n<div id=\"app\">\n  <div class=\"topbar\">\n    <button class=\"ven\" id=\"venBtn\" aria-label=\"Ven z hry\">‹ Ven</button>\n    <div class=\"spacer\"></div>\n    <div class=\"stars-pill\" id=\"starsPill\" title=\"Nasbírané hvězdičky\">⭐ <span id=\"starsTotal\">0</span></div>\n    <button class=\"icon-btn\" id=\"soundBtn\" aria-label=\"Zapnout nebo vypnout předčítání\">🔊</button>\n  </div>\n\n  <!-- HOME -->\n  <section class=\"screen active\" id=\"homeScreen\">\n    <div class=\"hero\">\n      <svg viewBox=\"0 0 120 120\" role=\"img\" aria-label=\"Srdce s křížem\">\n        <path d=\"M60 106C28 82 14 62 14 42 14 24 27 12 42 12c8 0 15 4 18 10 3-6 10-10 18-10 15 0 28 12 28 30 0 20-14 40-46 64z\" fill=\"#ff6b5e\"/>\n        <rect x=\"52\" y=\"34\" width=\"16\" height=\"44\" rx=\"4\" fill=\"#fff\"/>\n        <rect x=\"38\" y=\"48\" width=\"44\" height=\"16\" rx=\"4\" fill=\"#fff\"/>\n      </svg>\n      <h1>Zdravotní kvíz</h1>\n      <p>Co víš o svém těle a zdraví?</p>\n    </div>\n    <button class=\"play-btn\" id=\"playBtn\">▶ Hrát<small>10 otázek ze všech témat</small></button>\n    <div class=\"topics-title\">nebo si vyber téma</div>\n    <div class=\"topics\" id=\"topics\"></div>\n    <div class=\"home-foot\" id=\"homeStats\"></div>\n  </section>\n\n  <!-- QUIZ -->\n  <section class=\"screen\" id=\"quizScreen\">\n    <div class=\"progress-row\">\n      <div class=\"progress-track\"><div class=\"progress-fill\" id=\"progressFill\"></div></div>\n      <div class=\"progress-num\" id=\"progressNum\">1 / 10</div>\n    </div>\n    <div class=\"score-row\">\n      <span class=\"chip\"><span class=\"c-ico\" id=\"catIco\">🧼</span><span id=\"catName\">Hygiena</span></span>\n      <span class=\"chip\">⭐ <span id=\"runScore\">0</span></span>\n    </div>\n    <div class=\"q-card\">\n      <p class=\"q-text\" id=\"qText\"></p>\n      <button class=\"read-btn\" id=\"readBtn\">🔊 Přečíst nahlas</button>\n    </div>\n    <div class=\"answers\" id=\"answers\"></div>\n    <div class=\"feedback\" id=\"feedback\">\n      <p class=\"why\" id=\"whyText\"></p>\n      <button class=\"next-btn\" id=\"nextBtn\">Další ›</button>\n    </div>\n  </section>\n\n  <!-- END -->\n  <section class=\"screen\" id=\"endScreen\">\n    <div class=\"end-wrap\">\n      <div class=\"end-stars\" id=\"endStars\"></div>\n      <h2 id=\"endTitle\">Hotovo!</h2>\n      <p class=\"end-score\" id=\"endScore\"></p>\n      <div class=\"end-btns\">\n        <button class=\"next-btn\" id=\"againBtn\">Hrát znovu</button>\n        <button class=\"ghost-btn\" id=\"homeBtn\">Zpět na témata</button>\n      </div>\n    </div>\n  </section>\n</div>\n\n</div>";
+  var GH_CONTAINER = GH_SHADOW.querySelector(".gh-root");
+  /* tlačítko Ven v menu/úvodu hry zavře overlay a vrátí seznam Zdraví */
+  var GH_EXIT = function(){ var b = GH_ROOT.querySelector(".play-back"); if (b) b.click(); };
+  var document = {
+    body: GH_CONTAINER,
+    documentElement: GH_CONTAINER,
+    getElementById: function(id){ return GH_SHADOW.getElementById(id); },
+    querySelector: function(s){ return GH_SHADOW.querySelector(s); },
+    querySelectorAll: function(s){ return GH_SHADOW.querySelectorAll(s); },
+    createElement: function(t){ return window.document.createElement(t); },
+    createElementNS: function(ns,t){ return window.document.createElementNS(ns,t); },
+    createTextNode: function(t){ return window.document.createTextNode(t); },
+    addEventListener: function(t,f,o){ window.document.addEventListener(t,f,o); },
+    fonts: window.document.fonts
+  };
+
+"use strict";
+/* Kategorie */
+var CATS = {
+  hygiena:   {name:"Hygiena",        ico:"🧼"},
+  zuby:      {name:"Zuby",           ico:"🦷"},
+  spanek:    {name:"Spánek",         ico:"🌙"},
+  pohyb:     {name:"Pohyb",          ico:"🏃"},
+  jidlo:     {name:"Jídlo a pití",   ico:"🥦"},
+  pomoc:     {name:"První pomoc",    ico:"🩹"},
+  telo:      {name:"Lidské tělo",    ico:"🫀"},
+  ockovani:  {name:"Očkování",       ico:"💉"},
+  bezpecnost:{name:"Bezpečnost",     ico:"🚲"}
+};
+/* Otázky: [kategorie, otázka, správná, špatná, špatná, vysvětlení] */
+var QUESTIONS = [
+/* HYGIENA */
+["hygiena","Kdy si máš umýt ruce?","Před jídlem a po záchodě","Jen ráno po probuzení","Jen když jsou viditelně špinavé","Na rukou jsou bacily, které nejsou vidět."],
+["hygiena","Jak dlouho si máš mýt ruce mýdlem?","Asi 20 vteřin","Jen 2 vteřiny","Ruce se mýdlem nemyjí","20 vteřin je zhruba jako dvakrát zazpívat „Skákal pes“."],
+["hygiena","Čím si ruce umyješ nejlépe?","Vodou a mýdlem","Jen studenou vodou","Rukávem trička","Mýdlo bacily z rukou smyje."],
+["hygiena","Kam kýchneš, když nemáš kapesník?","Do ohybu lokte","Do dlaní","Na kamaráda","Z lokte se bacily nedostanou na věci, kterých se dotýkáš."],
+["hygiena","Kam patří použitý kapesník?","Do koše","Do kapsy na později","Na lavici","V použitém kapesníku zůstávají bacily."],
+["hygiena","Co uděláš po hraní se psem?","Umyju si ruce","Nic, ruce jsou čisté","Oliznu si prsty","I milý pes nosí na srsti bacily."],
+["hygiena","Kartáček na zuby má být…","každý svůj vlastní","jeden pro celou rodinu","společný se sourozencem","Na kartáčku zůstávají bacily z pusy."],
+["hygiena","Ručník na utírání máš mít…","svůj vlastní","společný a mokrý","žádný, stačí tričko","Ve vlhkém ručníku se bacilům daří."],
+["hygiena","Nehty je dobré mít…","krátké a čisté","dlouhé a špinavé","okusované","Pod špinavými nehty se schovávají bacily."],
+["hygiena","Po sportu jsi zpocený. Co pomůže?","Sprcha a čisté oblečení","Jen voňavka","Zůstat v tom celý den","Sprcha smyje pot i bacily z kůže."],
+["hygiena","Když kašleš a je ti zle, nejlepší je…","zůstat doma a odpočívat","jít mezi kamarády","jít běhat závod","Doma se uzdravíš a nenakazíš ostatní."],
+["hygiena","Proč větráme pokoj?","Aby přišel čerstvý vzduch","Aby bacily rostly","Aby byla větší tma","Čerstvý vzduch se lépe dýchá."],
+["hygiena","Špinavýma rukama si nemáš sahat…","do očí","na kolena","na boty","Bacily z rukou můžou oči podráždit."],
+["hygiena","Když tě svědí hlava a máš vši, co uděláš?","Řeknu dospělému a vyčešeme je","Půjčím si cizí čepici","Nic, samy zmizí","Speciální hřeben vši vyčeše, není to žádná ostuda."],
+["hygiena","Čisté ponožky a spodní prádlo si bereš…","každý den","jednou za týden","nikdy","Čisté oblečení chrání kůži před bacily."],
+/* ZUBY */
+["zuby","Kolikrát denně si čistíme zuby?","Ráno a večer","Jednou za týden","Jen když bolí","Ranní a večerní čištění chrání zuby před kazem."],
+["zuby","Jak dlouho si zuby čistíme?","Asi 2 minuty","Asi 10 vteřin","Celou hodinu","Za 2 minuty stihneš vyčistit všechny zuby."],
+["zuby","Co v zubní pastě pomáhá proti kazu?","Fluorid","Cukr","Písek","Fluorid zuby posiluje."],
+["zuby","Kolik má dítě mléčných zubů?","20","32","10","Mléčných zubů je 20 a postupně vypadají."],
+["zuby","Kolik zubů může mít dospělý člověk?","Až 32","Jen 20","Přes 50","Dospělý může mít až 32 zubů i se zuby moudrosti."],
+["zuby","Zubní kaz vzniká hlavně, když…","na zubech zůstává povlak a cukr","se hodně směješ","piješ vodu","Bakterie v povlaku vyrábějí z cukru kyselinu, která zub ničí."],
+["zuby","Co pomůže po sladkosti?","Napít se vody","Dát si další bonbon","Nic nikdy nepomůže","Voda část cukru ze zubů smyje."],
+["zuby","Kdy vyměnit kartáček na zuby?","Asi po 3 měsících","Nikdy","Každý den","Když jsou štětiny ohnuté, kartáček už dobře nečistí."],
+["zuby","Jak často chodíme k zubaři na kontrolu?","Asi dvakrát ročně","Jen když zub vypadne","Nikdy","Zubař najde malý kaz dřív, než začne bolet."],
+["zuby","Čím vyčistíš mezery mezi zuby?","Zubní nití","Hřebíkem","Vidličkou","Zubní nit se dostane tam, kam kartáček ne."],
+["zuby","Kousání tvrdých bonbonů může zub…","prasknout","posílit","vyčistit","Tvrdé bonbony umí zub i ulomit."],
+["zuby","Otevírat lahve zuby je…","nebezpečné, zub se může zlomit","nejlepší způsob","zdravé pro zuby","Zuby nejsou otvírák, můžou prasknout."],
+["zuby","Když ti při čištění krvácejí dásně…","řekni to rodičům nebo zubaři","přestaň si zuby čistit","drhni ještě silněji","Krvácení dásní může znamenat zánět."],
+["zuby","Proč lepkavé sladkosti zubům škodí víc?","Zůstávají na zubech dlouho","Jsou moc zdravé","Zuby čistí","Čím déle cukr na zubu drží, tím víc škodí."],
+["zuby","Večer po vyčištění zubů už…","nejím sladké","si dám bonbon","piju limonádu","V noci by cukr na zubech pracoval celé hodiny."],
+/* SPÁNEK */
+["spanek","Kolik hodin má spát školák?","Asi 9 až 12 hodin","Jen 4 až 5 hodin","16 až 18 hodin","Děti potřebují víc spánku než dospělí."],
+["spanek","Chodit spát ve stejnou dobu…","pomáhá tělu usínat","tělu škodí","je úplně jedno","Tělo si na pravidelný čas zvykne a lépe usíná."],
+["spanek","Co udělat s obrazovkou před spaním?","Vypnout ji chvíli předem","Hrát do poslední vteřiny","Dát jas na maximum","Světlo z obrazovky tělu říká, že je ještě den."],
+["spanek","Na spaní je nejlepší…","tma a klid","hlasitá hudba","jasné světlo","Ve tmě a klidu se spí nejlépe."],
+["spanek","Co dělá mozek ve spánku?","Třídí vzpomínky z celého dne","Úplně se vypne","Nic nedělá","Proto si po dobrém spánku věci lépe pamatuješ."],
+["spanek","Co ti ráno pomůže probudit se?","Denní světlo","Tma celý den","Energetický nápoj","Světlo tělu říká, že začal den."],
+["spanek","Energetický nápoj večer…","kazí spánek a pro děti není","pomáhá usnout","je zdravé pití","Kofein v něm tě drží vzhůru."],
+["spanek","Když jsi přes den pořád ospalý, může to být…","málo spánku v noci","moc pohybu","moc vody","Unavené tělo si říká o delší spánek."],
+["spanek","Sny se nám zdají hlavně…","ve fázi spánku zvané REM","když vůbec nespíme","nikdy","V REM fázi se oči pod víčky rychle pohybují."],
+["spanek","Těžké jídlo těsně před spaním…","může spánek rušit","vždycky pomáhá spát","je povinné","Plný žaludek se v noci špatně tráví."],
+["spanek","Pohyb přes den večer…","pomáhá usnout","spánek zakazuje","nemá žádný vliv","Unavené svaly se na spánek těší."],
+["spanek","Vstávat zhruba ve stejnou dobu i o víkendu…","pomáhá tělu držet rytmus","tělu škodí","je zakázané","Pravidelný rytmus znamená lepší spánek."],
+["spanek","Když nemůžeš usnout, zkus…","klidně a pomalu dýchat","hrát hry celou noc","pít colu","Pomalé dýchání tělo uklidní."],
+["spanek","Když každou noc hlasitě chrápeš a jsi unavený…","řekni to rodičům, může to zkontrolovat lékař","je to vždycky v pořádku","spi ještě míň","Lékař umí zjistit, proč chrápání vzniká."],
+["spanek","Dobrý spánek pomáhá…","soustředění a dobré náladě","jen růstu vlasů","ničemu","Vyspalý mozek se lépe učí."],
+/* POHYB */
+["pohyb","Kolik pohybu denně potřebují děti?","Asi 60 minut","5 minut za týden","Žádný, pohyb škodí","Hodina pohybu denně drží tělo silné a zdravé."],
+["pohyb","Před sportem je dobré…","zahřát a protáhnout svaly","hned běžet naplno","jít spát","Zahřáté svaly se míň zraní."],
+["pohyb","Svaly sílí, když…","je používáme a pak odpočívají","jen sedíme","je nikdy nepoužíváme","Při odpočinku svaly rostou a sílí."],
+["pohyb","Proč srdce při běhu bije rychleji?","Aby dopravilo kyslík do svalů","Protože se zastavuje","Aby dělalo hluk","Pracující svaly potřebují víc kyslíku."],
+["pohyb","Při sportu je důležité…","pít vodu","nepít celý den","pít energetický nápoj","Pocením tělo vodu ztrácí a musí ji doplnit."],
+["pohyb","Když tě při sportu ostře bolí noha…","přestaň a řekni dospělému","ignoruj to vždycky","běž ještě rychleji","Ostrá bolest může znamenat zranění."],
+["pohyb","Těžký batoh nos…","na obou ramenech","jen na jednom rameni","na hlavě","Na obou ramenech se váha rozloží a záda nebolí."],
+["pohyb","Při dlouhém sezení u obrazovky…","dělej přestávky a protáhni se","seď 5 hodin bez hnutí","nikdy nevstávej","Přestávky pomáhají očím, zádům i hlavě."],
+["pohyb","Na běhání jsou nejlepší boty…","pevné a správné velikosti","žabky","moc malé boty","Dobré boty chrání nohy před zraněním."],
+["pohyb","Protahování po sportu…","pomáhá svalům se uvolnit","láme kosti","škodí srdci","Protažené svaly míň bolí."],
+["pohyb","Kosti a svaly posiluje…","běh, skákání a tanec","jen ležení","jen koukání na televizi","Pohyb dělá kosti pevnější."],
+["pohyb","Když máš horečku, nejlepší je…","odpočívat a nesportovat","trénovat ještě víc","jít na závod","Nemocné tělo potřebuje sílu na uzdravení."],
+["pohyb","Co všechno je pohyb?","Plavání, kolo i tanec","Jen fotbal","Jen posilovna","Každý pohyb se počítá."],
+["pohyb","Jak sedět u stolu?","Rovná záda, nohy na zemi","Hrbit se jako otazník","Ležet na stole","Rovné sezení šetří záda."],
+["pohyb","Odpočinkový den mezi těžkými tréninky…","pomáhá tělu se zotavit","tělu škodí","svaly z něj zmizí","Tělo sílí právě při odpočinku."],
+/* JÍDLO A PITÍ */
+["jidlo","Nejlepší pití na žízeň je…","voda","limonáda","energetický nápoj","Voda žízeň uhasí bez cukru."],
+["jidlo","Zelenina a ovoce tělu dávají…","vitamíny a vlákninu","jen cukr","vůbec nic","Vitamíny pomáhají tělu být zdravé."],
+["jidlo","Snídaně ti ráno dodá…","energii na dopoledne","bolest hlavy","nic, je zbytečná","Po noci tělo potřebuje doplnit energii."],
+["jidlo","Bílkoviny pro růst svalů jsou třeba v…","vejcích, jogurtu a luštěninách","bonbonech","chipsech","Bílkoviny jsou stavební kameny těla."],
+["jidlo","Vápník pro kosti a zuby je hlavně v…","mléce, jogurtu a sýru","cole","cukru","Vápník dělá kosti pevné."],
+["jidlo","Vláknina pomáhá trávení. Je třeba v…","celozrnném pečivu a zelenině","limonádě","bonbonech","Vláknina pomáhá bříšku dobře pracovat."],
+["jidlo","Ovoce před jídlem máš…","umýt","nikdy nemýt","posypat cukrem","Na ovoci můžou být bacily a špína."],
+["jidlo","Příliš mnoho soli škodí…","srdci a krevnímu tlaku","vůbec ničemu","jen vlasům","Soli stačí jen trochu."],
+["jidlo","Cukr ve sladkých nápojích škodí…","zubům i celému tělu","ničemu","jen botám","Sladké pití má cukru často víc než bonbon."],
+["jidlo","Pestrá strava znamená…","jíst různé druhy potravin","jíst jen těstoviny","jíst jen sladké","Každá potravina dává tělu něco jiného."],
+["jidlo","Když máš alergii na nějaké jídlo…","řekni dospělému a neznámé neochutnávej","schovej to","sněz toho víc","Alergie umí být nebezpečná, dospělý pomůže."],
+["jidlo","Jídlo po datu spotřeby…","nejím a zeptám se dospělého","sním rychle","dám kamarádovi","Zkažené jídlo může způsobit bolest břicha."],
+["jidlo","Jíst pomalu a dobře kousat…","pomáhá trávení","škodí žaludku","je zakázané","Dobře rozkousané jídlo se líp tráví."],
+["jidlo","Proč energetické nápoje nejsou pro děti?","Obsahují kofein","Jsou moc levné","Jsou moc studené","Kofein dětem kazí spánek i soustředění."],
+["jidlo","Zdravá svačina je třeba…","jablko a jogurt","chipsy a cola","samé bonbony","Ovoce a jogurt dodají energii bez spousty cukru."],
+/* PRVNÍ POMOC */
+["pomoc","Jaké je číslo na záchranku v Česku?","155","111","123","155 voláš, když je někdo vážně zraněný nebo nemocný."],
+["pomoc","Jednotné evropské číslo tísně je…","112","111","123","Na 112 se dovoláš pomoci v celé Evropě."],
+["pomoc","Popáleninu máš chladit…","vlažnou tekoucí vodou","máslem","ledem přímo na kůži","Vlažná voda kůži ochladí a míň bolí."],
+["pomoc","Když ti teče krev z nosu…","předkloň hlavu a stiskni měkkou část nosu","zakloň hlavu dozadu","silně smrkej","Předkloněná hlava brání krvi téct do krku."],
+["pomoc","Když říznutí krvácí…","přitlač čistý obvaz a zavolej dospělého","nech krev téct","posyp ránu hlínou","Tlak na ránu krvácení zastaví."],
+["pomoc","Když se někdo dusí, ale kašle…","povzbuzuj ho ke kašli a zavolej dospělého","dej mu napít vody","strkej mu prsty do krku","Kašel umí sousto z krku vypudit."],
+["pomoc","Člověk v bezvědomí, který dýchá…","zavolej 112 a ulož ho na bok","nech ho ležet a odejdi","polij ho vodou","Poloha na boku drží dýchací cesty volné."],
+["pomoc","Když člověk nedýchá…","zavolej 112, dispečer ti poradí","čekej hodinu","jdi si hrát","Dispečer tě po telefonu povede krok za krokem."],
+["pomoc","Podvrtnutý kotník…","nech odpočívat a chlad přes látku","rozběhni se dál","dej do horké vody","Chlad a klid pomůžou otoku ustoupit."],
+["pomoc","Po bodnutí včelou…","odstraň žihadlo a místo chlad","mačkej jed dovnitř","nic nedělej","Žihadlo v kůži dál pouští jed."],
+["pomoc","Když se po bodnutí špatně dýchá…","hned volej 112","čekej do rána","jdi spát","Potíže s dýcháním můžou být alergie a ta nepočká."],
+["pomoc","Když někdo snědl lék nebo jed…","zavolej dospělého a 112, nech obal","vyvolej zvracení","dej mu vždy mléko","Obal pomůže lékařům poznat, co to bylo."],
+["pomoc","Úraz elektrickým proudem: první je…","nesahat na něj a vypnout proud","chytit ho hned za ruku","polít ho vodou","Proud by mohl zranit i tebe."],
+["pomoc","Kamarád spadl a bolí ho krk nebo záda…","nehýbej s ním a zavolej pomoc","táhni ho za ruce","posaď ho rychle","Špatný pohyb by zranění mohl zhoršit."],
+["pomoc","Když máš horečku a je ti zle…","řekni dospělému, odpočívej a pij","schovej to","jdi sportovat","Odpočinek a pití tělu pomáhají se uzdravit."],
+/* LIDSKÉ TĚLO */
+["telo","Největší orgán lidského těla je…","kůže","srdce","oko","Kůže tělo chrání jako kabát."],
+["telo","Srdce v těle…","pumpuje krev","pumpuje vzduch do plic","tráví jídlo","Srdce posílá krev do celého těla."],
+["telo","Plíce berou ze vzduchu…","kyslík","cukr","vodu","Kyslík potřebuje každá buňka těla."],
+["telo","Mozek řídí…","myšlení a pohyby","jen trávení","jen růst vlasů","Mozek je řídicí centrum těla."],
+["telo","Kolik kostí má dospělý člověk?","206","100","500","Dospělý člověk má 206 kostí."],
+["telo","Co pohybuje kostmi?","Svaly","Vlasy","Nehty","Svaly se stahují a táhnou kosti."],
+["telo","Červené krvinky v krvi nosí…","kyslík","jídlo","zvuk","Krvinky rozvážejí kyslík jako kurýři."],
+["telo","Žaludek v těle…","tráví jídlo","pumpuje krev","dýchá","V žaludku se jídlo rozkládá na kaši."],
+["telo","Ledviny v těle…","filtrují krev a tvoří moč","vyrábějí slzy","pumpují vzduch","Ledviny krev čistí jako filtr."],
+["telo","Játra v těle…","čistí krev od škodlivin","pumpují vzduch","vyrábějí zvuk","Játra jsou čistička těla."],
+["telo","Oči vidí díky…","světlu","zvuku","vůni","Bez světla oko nic nevidí."],
+["telo","Uši kromě slyšení pomáhají i…","rovnováze","trávení","růstu zubů","V uchu je ústrojí, které hlídá rovnováhu."],
+["telo","Kostra těla…","chrání orgány a drží tělo","dýchá za plíce","tráví jídlo","Lebka chrání mozek a žebra srdce a plíce."],
+["telo","Teplota zdravého těla je asi…","36 až 37 °C","30 °C","42 °C","Horečka je, když teplota stoupne nad 38 °C."],
+["telo","Srdce má…","čtyři dutiny","dvě dutiny","deset dutin","Dvě síně a dvě komory pumpují krev."],
+/* OČKOVÁNÍ A PREVENCE */
+["ockovani","Očkování tělo…","učí bránit se nemoci","dává mu super sílu","nahrazuje spánek","Tělo si obranu nacvičí předem."],
+["ockovani","Když je očkovaných hodně lidí, nemoc…","se hůř šíří a chrání i ostatní","se šíří rychleji","zmizí navždy všude","Méně nemocných znamená méně bacilů kolem."],
+["ockovani","Před očkováním lékař…","zkontroluje, jestli jsi zdravý","se na nic neptá","ti dá bonbon","Lékař ověří, že očkování můžeš dostat."],
+["ockovani","Po očkování tě může bolet ruka. Co uděláš?","Řekneš to dospělému","Budeš to schovávat","Půjdeš hned závodit","Bolest ruky po očkování brzy přejde."],
+["ockovani","Některá očkování potřebují…","posilující dávku","nikdy opakovat","každý týden","Posilující dávka obranu těla obnoví."],
+["ockovani","Chřipka se mezi lidmi šíří hlavně…","kapénkami při kašli a kýchání","pohledem","přes televizi","Kapénky s bacily létají vzduchem."],
+["ockovani","Když jsi nemocný, rouška může…","snížit šíření kapének","pomoci líp slyšet","vyléčit tě hned","Rouška kapénky zadrží."],
+["ockovani","Kontrola u lékaře pomáhá…","najít problém včas","jen ztratit čas","vůbec ničemu","Malý problém se léčí snáz než velký."],
+["ockovani","Spánek, pohyb a pestrá strava obranu těla…","posilují","oslabují","vypínají","Silné tělo se bacilům brání líp."],
+["ockovani","Vitamín D tělo získává…","i ze slunce a z jídla","jen z bonbonů","z televize","Vitamín D pomáhá kostem."],
+["ockovani","Antibiotika léčí…","bakteriální infekce, ne rýmu z virů","úplně všechno","i zlomenou nohu","Na viry antibiotika nefungují."],
+["ockovani","Léky máš brát…","jen jak řekl lékař nebo dospělý","cizí léky ochutnávat","čím víc, tím líp","Špatný lék může ublížit."],
+["ockovani","Když tě něco bolí dlouho…","řekni to dospělému nebo lékaři","schovej to","nikdy to neříkej","Lékař umí najít příčinu bolesti."],
+["ockovani","Na preventivní prohlídce lékař kontroluje třeba…","růst, zrak a sluch","barvu bot","známky ve škole","Prohlídka hlídá, že rosteš zdravě."],
+["ockovani","Imunitní systém je…","obrana těla proti bacilům","soustava kostí","trávení jídla","Imunita bojuje s bacily každý den."],
+/* BEZPEČNOST */
+["bezpecnost","Helma na kole chrání hlavně…","hlavu","kolena","jen vlasy","Helma umí zachránit život při pádu."],
+["bezpecnost","V autě se pás připíná…","vždy, i na krátkou cestu","jen na dálnici","vzadu nikdy","Pás tě drží i při malém nárazu."],
+["bezpecnost","Před přecházením silnice…","zastav se, rozhlédni se a poslouchej","běž bez dívání","koukej do mobilu","Rozhlédnutí tě chrání před auty."],
+["bezpecnost","Reflexní prvek za tmy pomáhá…","řidičům tě včas vidět","tě schovat","autům jet rychleji","Ve tmě tě řidič bez odrazky vidí pozdě."],
+["bezpecnost","Na slunci tě chrání…","opalovací krém, klobouk a stín","opalování v poledne bez ochrany","nic, slunce neškodí","Spálená kůže bolí a škodí zdraví."],
+["bezpecnost","Po koupání opalovací krém…","namazej znovu","už nikdy nemač","smyj mýdlem","Voda část krému z kůže smyje."],
+["bezpecnost","Plavat máš…","tam, kde na tebe dohlíží dospělý","sám v hluboké vodě","jen v noci","Dospělý pomůže, kdyby se něco stalo."],
+["bezpecnost","Skákat do vody, kde neznáš hloubku, je…","nebezpečné","vždy bezpečné","zdravé","Pod hladinou můžou být kameny."],
+["bezpecnost","Na kole za tmy potřebuješ…","světla a odrazky","černé oblečení bez světel","sluneční brýle","Světla pomáhají vidět i být viděn."],
+["bezpecnost","Při přecházení silnice mobil…","schovej a dívej se kolem","používej na zprávy","používej na hry","Oči na silnici zachraňují život."],
+["bezpecnost","Horkého hrnce na plotně…","se nedotýkej a řekni dospělému","se chyť bez chňapky","se dotkni jazykem","Horký hrnec umí ošklivě popálit."],
+["bezpecnost","Neznámého psa…","nehladím bez dovolení majitele","tahám za ocas","straším křikem","I hodný pes se může leknout."],
+["bezpecnost","Na trampolíně je bezpečné…","skákat jeden po druhém","skákat všichni najednou","dělat salta bez dozoru","Dva skokani se můžou srazit."],
+["bezpecnost","V bouřce venku se schovej…","do budovy","pod osamělý strom","do vody","Blesk udeří rád do vysokého stromu."],
+["bezpecnost","Když se ztratíš…","zůstaň na místě a požádej o pomoc dospělého","jdi s cizím člověkem","schovej se a mlč","Prodavač nebo policista ti pomůže najít rodiče."]
+];
+
+/* ---------- uložený postup na zařízení ---------- */
+var STORE_KEY = "zdravotni-kviz-v1";
+var store = {stars:0, answered:0, correct:0, sound:true, q:{}};
+try {
+  var saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+  if (saved && typeof saved === "object") store = Object.assign(store, saved);
+} catch(e) {}
+function save(){
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch(e) {}
+}
+
+/* ---------- pomocné ---------- */
+function $(id){ return document.getElementById(id); }
+function shuffle(a){
+  for (var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; }
+  return a;
+}
+function qStat(idx){
+  if (!store.q[idx]) store.q[idx] = {seen:0, ok:0, bad:0, streak:0};
+  return store.q[idx];
+}
+function qWeight(idx){
+  var s = store.q[idx];
+  if (!s || s.seen===0) return 2;                 /* nové otázky trochu víc */
+  if (s.streak >= 2) return 0.25;                 /* umíš ji – vrací se málo */
+  return 1 + s.bad * 2.5;                         /* chybné se vracejí častěji */
+}
+function pickQuestions(catKey, count){
+  var pool = [];
+  QUESTIONS.forEach(function(q,i){ if (!catKey || q[0]===catKey) pool.push(i); });
+  var picked = [], target = Math.min(count, pool.length);
+  while (picked.length < target){
+    var total = 0, weights = pool.map(function(i){ var w=qWeight(i); total+=w; return w; });
+    var r = Math.random()*total, chosen = pool[pool.length-1];
+    for (var k=0;k<pool.length;k++){ r -= weights[k]; if (r<=0){ chosen = pool[k]; break; } }
+    picked.push(chosen);
+    pool.splice(pool.indexOf(chosen),1);
+  }
+  return picked;
+}
+
+/* ---------- předčítání ---------- */
+var voice = null;
+function pickVoice(){
+  if (!("speechSynthesis" in window)) return;
+  var vs = speechSynthesis.getVoices();
+  for (var i=0;i<vs.length;i++){ if (/^cs/i.test(vs[i].lang)){ voice = vs[i]; return; } }
+}
+if ("speechSynthesis" in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function speak(text){
+  if (!store.sound || !("speechSynthesis" in window)) return;
+  try {
+    speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = "cs-CZ"; if (voice) u.voice = voice; u.rate = 0.95;
+    speechSynthesis.speak(u);
+  } catch(e) {}
+}
+function stopSpeak(){ if ("speechSynthesis" in window){ try{ speechSynthesis.cancel(); }catch(e){} } }
+function updateSoundBtn(){ $("soundBtn").textContent = store.sound ? "🔊" : "🔇"; }
+
+/* ---------- obrazovky ---------- */
+function show(id){
+  ["homeScreen","quizScreen","endScreen"].forEach(function(s){
+    $(s).classList.toggle("active", s===id);
+  });
+}
+function updateHome(){
+  $("starsTotal").textContent = store.stars;
+  if (store.answered > 0){
+    $("homeStats").textContent = "Zodpovězeno otázek: " + store.answered +
+      " · správně: " + store.correct;
+  } else {
+    $("homeStats").textContent = "V bance je " + QUESTIONS.length + " otázek. Žádný spěch, hraj v klidu.";
+  }
+}
+
+/* témata */
+Object.keys(CATS).forEach(function(key){
+  var b = document.createElement("button");
+  b.className = "topic";
+  b.innerHTML = '<span class="t-ico">' + CATS[key].ico + '</span><span>' + CATS[key].name + '</span>';
+  b.addEventListener("click", function(){ startGame(key); });
+  $("topics").appendChild(b);
+});
+
+/* ---------- hra ---------- */
+var game = null;
+function startGame(catKey){
+  game = { cat:catKey, list:pickQuestions(catKey,10), pos:0, score:0, locked:false };
+  show("quizScreen");
+  renderQuestion(true);
+}
+function currentQ(){ return QUESTIONS[game.list[game.pos]]; }
+function renderQuestion(speakIt){
+  var q = currentQ(), cat = CATS[q[0]];
+  game.locked = false;
+  $("catIco").textContent = cat.ico;
+  $("catName").textContent = cat.name;
+  $("qText").textContent = q[1];
+  $("progressNum").textContent = (game.pos+1) + " / " + game.list.length;
+  $("progressFill").style.width = (game.pos / game.list.length * 100) + "%";
+  $("runScore").textContent = game.score;
+  $("feedback").classList.remove("show");
+
+  var opts = shuffle([
+    {text:q[2], ok:true}, {text:q[3], ok:false}, {text:q[4], ok:false}
+  ]);
+  var letters = ["A","B","C"];
+  var box = $("answers"); box.innerHTML = "";
+  opts.forEach(function(opt,i){
+    var b = document.createElement("button");
+    b.className = "answer";
+    b.innerHTML = '<span class="letter">' + letters[i] + '</span><span></span>';
+    b.children[1].textContent = opt.text;
+    b.addEventListener("click", function(){ answer(b, opt); });
+    box.appendChild(b);
+  });
+  game.opts = opts;
+  if (speakIt) speakQuestion();
+}
+function speakQuestion(){
+  var q = currentQ(), letters = ["A","B","C"];
+  var parts = [q[1]];
+  game.opts.forEach(function(o,i){ parts.push(letters[i] + ": " + o.text); });
+  speak(parts.join(". "));
+}
+function answer(btn, opt){
+  if (game.locked) return;
+  game.locked = true;
+  stopSpeak();
+  var q = currentQ(), idx = game.list[game.pos], s = qStat(idx);
+  s.seen++; store.answered++;
+  var buttons = $("answers").children;
+  for (var i=0;i<buttons.length;i++){
+    buttons[i].disabled = true;
+    if (game.opts[i].ok) buttons[i].classList.add("correct");
+    else if (buttons[i] === btn) buttons[i].classList.add("wrong");
+    else buttons[i].classList.add("dim");
+  }
+  if (opt.ok){
+    s.ok++; s.streak++; store.correct++; game.score++; store.stars++;
+    $("whyText").innerHTML = "<b>✅ Správně!</b> ";
+    speak("Správně! " + q[5]);
+  } else {
+    s.bad++; s.streak = 0;
+    $("whyText").innerHTML = "<b>💡 Skoro!</b> Správně je: " + q[2] + ". ";
+    speak("Skoro. Správně je: " + q[2] + ". " + q[5]);
+  }
+  $("whyText").appendChild(document.createTextNode(q[5]));
+  $("runScore").textContent = game.score;
+  $("starsTotal").textContent = store.stars;
+  $("progressFill").style.width = ((game.pos+1) / game.list.length * 100) + "%";
+  $("nextBtn").textContent = (game.pos+1 >= game.list.length) ? "Hotovo ›" : "Další ›";
+  $("feedback").classList.add("show");
+  save();
+}
+function nextQuestion(){
+  stopSpeak();
+  game.pos++;
+  if (game.pos >= game.list.length){ endGame(); return; }
+  renderQuestion(true);
+}
+function endGame(){
+  show("endScreen");
+  var total = game.list.length, score = game.score;
+  var stars = score >= 9 ? 3 : (score >= 6 ? 2 : (score >= 3 ? 1 : 0));
+  var html = "";
+  for (var i=0;i<3;i++) html += '<span class="' + (i<stars ? "" : "off") + '">⭐</span>';
+  $("endStars").innerHTML = html;
+  $("endTitle").textContent = score===total ? "Paráda, všechno správně!" :
+    (score >= 6 ? "Skvělá práce!" : "Dobrá snaha!");
+  $("endScore").textContent = "Správně " + score + " z " + total + " otázek.";
+  speak($("endTitle").textContent + " Správně " + score + " z " + total + " otázek.");
+  updateHome();
+}
+
+/* ---------- tlačítka ---------- */
+$("playBtn").addEventListener("click", function(){ startGame(null); });
+$("readBtn").addEventListener("click", speakQuestion);
+$("nextBtn").addEventListener("click", nextQuestion);
+$("againBtn").addEventListener("click", function(){ startGame(game ? game.cat : null); });
+$("homeBtn").addEventListener("click", function(){ stopSpeak(); updateHome(); show("homeScreen"); });
+$("soundBtn").addEventListener("click", function(){
+  store.sound = !store.sound; save(); updateSoundBtn();
+  if (!store.sound) stopSpeak();
+});
+$("venBtn").addEventListener("click", function(){
+  stopSpeak();
+  var onHome = $("homeScreen").classList.contains("active");
+  if (!onHome){ updateHome(); show("homeScreen"); return; }
+  /* Ven z úvodní obrazovky = zpět do seznamu Zdraví v GameHillu */
+  GH_EXIT();
+});
+document.addEventListener("keydown", function(e){
+  if (!GH_ROOT.classList.contains("show") || !game ||
+      !$("quizScreen").classList.contains("active")) return;
+  var map = {"1":0,"2":1,"3":2,"a":0,"b":1,"c":2};
+  var k = e.key.toLowerCase();
+  if (k in map && !game.locked){
+    var btn = $("answers").children[map[k]];
+    if (btn) btn.click();
+  } else if ((e.key === "Enter" || e.key === " ") && game && game.locked){
+    e.preventDefault(); nextQuestion();
+  }
+});
+
+updateSoundBtn();
+updateHome();
+
+  return {
+    open: function(){ updateHome(); updateSoundBtn(); },
+    close: function(){ stopSpeak(); save(); }
+  };
+}
 </script>
 </body>
 </html>
