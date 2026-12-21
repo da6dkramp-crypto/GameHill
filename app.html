@@ -17301,9 +17301,13 @@ function initDrzoun(GH_ROOT){
 "use strict";
 var $=function(id){return GH_ROOT.querySelector("#ds-"+id);};
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function later(fn,ms){return ghTimeout(fn,ms);}
 /* ---------- state (progress stays on this device) ---------- */
-var S={points:0,stamps:{},grade:4,voice:true,sound:true,introDone:false,license:false};
+var S={points:0,stamps:{},grade:4,voice:true,sound:true,introDone:false,license:false,tasks:{},cycle:{},lastDraw:{}};
 try{var saved=JSON.parse(localStorage.getItem("drzounova-skola")||"null");if(saved)S=Object.assign(S,saved);}catch(e){}
+if(!S.tasks||typeof S.tasks!=="object"||Array.isArray(S.tasks))S.tasks={};
+if(!S.cycle||typeof S.cycle!=="object"||Array.isArray(S.cycle))S.cycle={};
+if(!S.lastDraw||typeof S.lastDraw!=="object"||Array.isArray(S.lastDraw))S.lastDraw={};
 function save(){try{localStorage.setItem("drzounova-skola",JSON.stringify(S));}catch(e){}}
 /* ---------- places ---------- */
 var PLACES=[
@@ -17387,7 +17391,7 @@ function setSpeaking(who,ms){
  clearTimeout(speakTimer);
  if(!who)return;
  GH_ROOT.querySelectorAll('.char[data-name="'+who+'"]').forEach(function(e){e.classList.add("speaking")});
- if(ms)speakTimer=ghTimeout(function(){setSpeaking(null)},ms);
+ if(ms)speakTimer=later(function(){setSpeaking(null)},ms);
 }
 function speak(file,who){return new Promise(function(res){
  if(!GH_ACTIVE||!S.voice||!file){res();return;}
@@ -17409,7 +17413,7 @@ function nextLine(){
  dlgBusy=true;var token=++dlgToken;
  if(S.voice&&l.audio){
   speak(l.audio,l.who).then(function(){if(token!==dlgToken)return;dlgBusy=false;
-   ghTimeout(function(){if(token===dlgToken&&$("dialog").classList.contains("on")&&!dlgBusy)nextLine();},450);});
+   later(function(){if(token===dlgToken&&$("dialog").classList.contains("on")&&!dlgBusy)nextLine();},450);});
  }else{
   setSpeaking(l.who,Math.min(2800,700+l.text.length*42));dlgBusy=false;
  }
@@ -17521,8 +17525,99 @@ $("scene-village").addEventListener("pointerdown",function(e){
  walk.target=Math.min(dest.walkMax,Math.max(12,e.clientX/window.innerWidth*100));walkTimer();});
 /* ---------- task engine ---------- */
 var curPlace=PLACES[0],taskIdx=0,taskMistakes=0,trickTimer=null,taskAwarded=false;
+var curPlan=[],curUnits=[],curUnitSlot=0,curRoundsTracked=false;
+/* Circulation of the whole stock (over 200 questions/tasks per grade):
+   every single question/task keeps its own record on this device across
+   days — how many times it was answered cleanly (c) and how many errors
+   it collected (e). A task answered cleanly four times is mastered and
+   leaves the circulation; tasks with errors and tasks mastered least are
+   drawn more often. Only when every task of the grade is mastered does a
+   new cycle begin with fresh records. A pass never repeats a task, and
+   the combination differs from the previous pass at the same place. */
+function unitKey(placeId,slot,unit){return placeId+":"+S.grade+":"+slot+":"+unit.id;}
+function unitState(key){
+ if(!S.tasks[key]||typeof S.tasks[key]!=="object")S.tasks[key]={c:0,e:0};
+ return S.tasks[key];
+}
+function allUnitKeys(){
+ var keys=[];
+ Object.keys(POOLS).forEach(function(placeId){
+  POOLS[placeId].forEach(function(slotUnits,slot){
+   slotUnits.forEach(function(u){
+    if(u.g.indexOf(S.grade)>=0)keys.push(unitKey(placeId,slot,u));
+   });
+  });
+ });
+ return keys;
+}
+function maybeResetCycle(){
+ var keys=allUnitKeys();
+ if(!keys.length)return;
+ var allMastered=keys.every(function(k){return (S.tasks[k]&&S.tasks[k].c>=4);});
+ if(!allMastered)return;
+ S.cycle[S.grade]=(+S.cycle[S.grade]||1)+1;
+ keys.forEach(function(k){delete S.tasks[k];});
+ save();
+}
+function recordError(unit){
+ if(!unit)return;
+ var st=unitState(unitKey(curPlace.id,curUnitSlot,unit));
+ st.e=(+st.e||0)+1;save();
+}
+function recordClean(unit){
+ if(!unit)return;
+ var st=unitState(unitKey(curPlace.id,curUnitSlot,unit));
+ st.c=Math.min(4,(+st.c||0)+1);save();
+ maybeResetCycle();
+}
+/* how many single questions make one slot of a pass */
+function roundsFor(placeId,slot){
+ var g=S.grade;
+ if(placeId==="cestina")return slot===2?2:1;
+ if(placeId==="prirodoveda")return slot===0?3:(slot===3?2:1);
+ if(placeId==="zemepis")return slot===0?(g===3?2:(g===4?3:4)):(slot===1?(g===3?2:3):1);
+ if(placeId==="fyzika")return slot===0?(g===3?2:(g===4?3:4)):(slot===2?(g===5?3:2):1);
+ if(placeId==="vlastiveda")return slot===1?(g===3?2:(g===4?3:4)):1;
+ return 1;
+}
+function pickUnits(placeId,slot,count,used){
+ var pool=POOLS[placeId][slot].filter(function(u){
+  if(u.g.indexOf(S.grade)<0||used[placeId+":"+slot+":"+u.id])return false;
+  var st=S.tasks[unitKey(placeId,slot,u)];
+  return !(st&&st.c>=4); /* mastered tasks stay out of circulation */
+ });
+ var picked=[];
+ while(picked.length<count&&pool.length){
+  var total=0,weights=pool.map(function(u){
+   var st=S.tasks[unitKey(placeId,slot,u)]||{c:0,e:0};
+   var w=(5-Math.min(4,+st.c||0))+Math.min(6,+st.e||0);
+   total+=w;return w;});
+  var r=Math.random()*total,idx=pool.length-1;
+  for(var i=0;i<pool.length;i++){r-=weights[i];if(r<0){idx=i;break;}}
+  var unit=pool.splice(idx,1)[0];
+  used[placeId+":"+slot+":"+unit.id]=true;
+  picked.push(unit);
+ }
+ return picked;
+}
+function planPlace(place){
+ var drawKey=place.id+":"+S.grade,plan=null,signature="";
+ for(var attempt=0;attempt<16;attempt++){
+  var used={};plan=[];
+  for(var slot=0;slot<4;slot++){
+   var units=pickUnits(place.id,slot,roundsFor(place.id,slot),used);
+   if(units.length)plan.push({slot:slot,units:units});
+  }
+  signature=plan.map(function(p){
+   return p.slot+":"+p.units.map(function(u){return u.id;}).join(",");
+  }).join("|");
+  if(signature!==S.lastDraw[drawKey]||plan.length<2)break;
+ }
+ curPlan=plan;
+ if(signature){S.lastDraw[drawKey]=signature;save();}
+}
 function dots(){var d=$("task-dots");d.innerHTML="";
- for(var i=0;i<4;i++){var e=document.createElement("i");
+ for(var i=0;i<curPlan.length;i++){var e=document.createElement("i");
   e.className=i<taskIdx?"done":(i===taskIdx?"cur":"");d.appendChild(e);}}
 function feedback(kind){ /* each guide has their own voice */
  if(curPlace.shop)return kind;
@@ -17531,19 +17626,21 @@ function feedback(kind){ /* each guide has their own voice */
 function award(nextLabel,nextFn,customPts){
  if(taskAwarded)return;taskAwarded=true;
  var pts=customPts||(100+(taskMistakes===0?50:0));
+ if(!curRoundsTracked&&taskMistakes===0&&curUnits.length)recordClean(curUnits[0]);
  S.points+=pts;save();hud();
  $("task-msg").textContent="🎉 Správně! +"+pts+" bodů"+(!customPts&&taskMistakes===0?" (bez chyby!)":"");
  sfx("good");speak(feedback("dobre"),curPlace.guide);
  nextBtn(nextLabel,nextFn);
  var panel=$("task-panel");panel.scrollTop=panel.scrollHeight;
 }
-function wrong(hint){taskMistakes++;sfx("bad");
+function wrong(hint,unit){taskMistakes++;sfx("bad");
+ recordError(unit||curUnits[0]);
  $("task-msg").textContent="Skoro! "+(hint||"Zkus to ještě jednou, v klidu.");
  if(taskMistakes===1)speak(feedback("spatne"),curPlace.guide);}
 function nextBtn(label,fn){var b=document.createElement("button");b.className="bigbtn";b.textContent=label;
  b.onclick=function(){sfx("pop");fn()};$("task-body").appendChild(document.createElement("br"));$("task-body").appendChild(b);return b;}
-function nextTaskFn(){return taskIdx<3?function(){startTask(taskIdx+1)}:finishPlace;}
-function nextLabel(){return taskIdx<3?"Další úkol ▶":"Hotovo! 🎉";}
+function nextTaskFn(){return taskIdx<curPlan.length-1?function(){startTask(taskIdx+1)}:finishPlace;}
+function nextLabel(){return taskIdx<curPlan.length-1?"Další úkol ▶":"Hotovo! 🎉";}
 function setQ(q,visual){$("task-q").textContent=q;$("task-body").innerHTML=visual||"";}
 /* one correct answer among options: opts = [[text,ok],...] */
 function choiceTask(q,opts,hint,visual){
@@ -17559,11 +17656,12 @@ function choiceTask(q,opts,hint,visual){
   wrap.appendChild(b);});
  $("task-body").appendChild(wrap);
 }
-/* several short rounds inside one task */
-function roundsTask(rounds){
- var idx=0;
+/* several short questions inside one slot; each question is tracked alone */
+function roundsTask(rounds,units){
+ var idx=0,roundMistakes=0;
  function render(){
   $("task-panel").scrollTop=0;
+  roundMistakes=0;
   var r=rounds[idx];
   setQ(r.q,r.visual||"");
   if(rounds.length>1){
@@ -17576,10 +17674,12 @@ function roundsTask(rounds){
    var b=document.createElement("button");b.className="opt";b.textContent=o[0];
    b.onclick=function(){
     if(o[1]){b.classList.add("good");wrap.querySelectorAll("button").forEach(function(x){x.disabled=true});
+     if(roundMistakes===0&&units)recordClean(units[idx]);
      sfx("coin");$("task-msg").textContent="🎉 Správně!";
-     ghTimeout(function(){idx++;if(idx<rounds.length){$("task-msg").textContent="";render();}
+     later(function(){idx++;if(idx<rounds.length){$("task-msg").textContent="";render();}
       else award(nextLabel(),nextTaskFn());},750);}
-    else{b.classList.add("bad");b.disabled=true;wrong(r.hint);}
+    else{b.classList.add("bad");b.disabled=true;roundMistakes++;
+     wrong(r.hint,units&&units[idx]);}
    };
    wrap.appendChild(b);});
   $("task-body").appendChild(wrap);
@@ -17603,7 +17703,7 @@ function sequenceTask(q,items,hint,visual){
   b.onclick=function(){
    if(o[0].trim()===items[pos].trim()){b.classList.add("good");b.disabled=true;pos++;sfx("coin");drawChips();
     if(pos===items.length)award(nextLabel(),nextTaskFn());}
-   else{b.classList.add("bad");ghTimeout(function(){b.classList.remove("bad")},450);wrong(hint);}
+   else{b.classList.add("bad");later(function(){b.classList.remove("bad")},450);wrong(hint);}
   };
   wrap.appendChild(b);});
 }
@@ -17623,13 +17723,21 @@ function pickTask(q,items,hint,visual){
  });
 }
 function startTask(i){
- taskIdx=i;taskMistakes=0;taskAwarded=false;dots();$("task-msg").textContent="";
+ taskIdx=i;taskMistakes=0;taskAwarded=false;$("task-msg").textContent="";
  $("task-panel").scrollTop=0;
  if(trickTimer){clearInterval(trickTimer);trickTimer=null;}
+ if(i===0)planPlace(curPlace);
+ if(!curPlan.length){finishPlace();return;}
+ dots();
  $("task-panel").style.display="block";
- if(curPlace.shop){startShopTask(i);return;}
- speak(curPlace.prefix+"-ukol"+(i+1),curPlace.guide);
- BUILDERS[curPlace.id](i);
+ var entry=curPlan[i];
+ curUnits=entry.units;curUnitSlot=entry.slot;
+ curRoundsTracked=!!entry.units[0].round;
+ if(curPlace.shop){$("task-body").innerHTML="";speak("ukol"+(entry.slot+1),"Paní prodavačka");}
+ else speak(curPlace.prefix+"-ukol"+(entry.slot+1),curPlace.guide);
+ if(curRoundsTracked)
+  roundsTask(entry.units.map(function(u){return u.round;}),entry.units);
+ else entry.units[0].run();
 }
 function enterDest(){
  curPlace=dest;
@@ -17662,12 +17770,7 @@ function finishPlace(){
 }
 $("btn-stamp-ok").onclick=function(){$("stamp-overlay").classList.remove("on");sfx("pop");
  if(stampCount()>=8&&!S.license)goFinal();else goMap();};
-/* ---------- shop tasks (mathematics, as before) ---------- */
-var CONF={
- 3:{carrots:18,perCrate:6,items:[["🍞","Chléb",24],["🥛","Mléko",18],["🧀","Sýr",35]],pay:100,price:77,yog:20,rows:4},
- 4:{carrots:28,perCrate:7,items:[["🍞","Chléb",32],["🥛","Mléko",24],["🧀","Sýr",45]],pay:200,price:137,yog:36,rows:4},
- 5:{carrots:42,perCrate:7,items:[["🍞","Chléb",48],["🥛","Mléko",37],["🧀","Sýr",65]],pay:500,price:348,yog:48,rows:6}
-};
+/* ---------- shop tasks (mathematics): four kinds of help, many numbers ---------- */
 function shopOptions(correct,others,fn){
  var wrap=document.createElement("div");wrap.className="opts";
  shuffle([correct].concat(others)).forEach(function(v){
@@ -17677,263 +17780,415 @@ function shopOptions(correct,others,fn){
   wrap.appendChild(b);});
  $("task-body").appendChild(wrap);
 }
-function startShopTask(i){
- $("task-body").innerHTML="";
- var c=CONF[S.grade];
- if(i===0){
-  $("task-q").textContent="🥕 Paní prodavačka má "+c.carrots+" mrkví. Do každé bedny patří "+c.perCrate+" mrkví. Naskládej je!";
-  speak("ukol1","Paní prodavačka");
-  var left=c.carrots,crates=0;
-  var pile=document.createElement("div");pile.className="pile";$("task-body").appendChild(pile);
-  var crateBox=document.createElement("div");crateBox.className="crates";$("task-body").appendChild(crateBox);
-  var count=document.createElement("div");count.className="receipt";$("task-body").appendChild(count);
-  function draw(){pile.textContent="🥕".repeat(left);
-   count.textContent=crates?("Naskládáno: "+(crates*c.perCrate)+" mrkví v "+crates+" bednách"):"";
-   if(left===0){packBtn.remove();
-    $("task-q").textContent="Hotovo! Kolik beden jsi naplnil? ("+c.carrots+" : "+c.perCrate+" = ?)";
-    shopOptions(crates,[crates+1,Math.max(1,crates-1)],function(){award("Další úkol ▶",function(){startTask(1)});});
-   }}
-  var packBtn=nextBtn("Naskládat bednu ("+c.perCrate+" mrkví) 📦",function(){
-   left-=c.perCrate;crates++;sfx("pop");
-   var cr=document.createElement("div");cr.className="crate";
-   cr.innerHTML="🥕".repeat(c.perCrate)+"<small>"+(crates*c.perCrate)+"</small>";
-   crateBox.appendChild(cr);draw();});
-  draw();
- }
- if(i===1){
-  var total=c.items.reduce(function(a,it){return a+it[2]},0);
-  $("task-q").textContent="🧾 Paní Nováková kupuje nákup. Klepni na zboží a sečti, kolik zaplatí.";
-  speak("ukol2","Paní prodavačka");
-  var picked=0,sum=0,parts=[];
-  var box=document.createElement("div");box.className="items";$("task-body").appendChild(box);
-  var rec=document.createElement("div");rec.className="receipt";rec.textContent="Účtenka: —";$("task-body").appendChild(rec);
-  c.items.forEach(function(it){
-   var b=document.createElement("button");b.className="item";
-   b.innerHTML='<span class="ic">'+it[0]+'</span>'+it[1]+"<br>"+it[2]+" Kč";
-   b.onclick=function(){if(b.classList.contains("picked"))return;
-    b.classList.add("picked");picked++;sum+=it[2];parts.push(it[2]);sfx("coin");
-    rec.textContent="Účtenka: "+parts.join(" + ")+(picked===c.items.length?" = ?":"");
-    if(picked===c.items.length){
-     $("task-q").textContent="Kolik paní Nováková zaplatí celkem?";
-     shopOptions(total+" Kč",[(total+10)+" Kč",(total-9)+" Kč"],function(){award("Další úkol ▶",function(){startTask(2)});});
-    }};
-   box.appendChild(b);});
- }
- if(i===2){
-  var change=c.pay-c.price,given=0;
-  $("task-q").textContent="💵 Nákup stojí "+c.price+" Kč a paní platí "+c.pay+" Kč. Vrať jí drobné — klepej na mince a bankovky.";
-  speak("ukol3","Paní prodavačka");
-  var disp=document.createElement("div");disp.className="receipt";$("task-body").appendChild(disp);
-  var coinBox=document.createElement("div");coinBox.className="coins";$("task-body").appendChild(coinBox);
-  function drawD(){disp.textContent="Vracíš: "+given+" Kč  (chybí "+Math.max(0,change-given)+" Kč)";}
-  [1,2,5,10,20,50,100].forEach(function(v){
-   if(v>change&&v>50)return;
-   var b=document.createElement("button");b.className="coin"+(v>=100?" bill":"");b.textContent=v;
-   b.onclick=function(){given+=v;sfx("coin");drawD();
-    if(given>change){wrong("To je moc — vracíš "+given+" Kč, ale stačí "+change+" Kč. Začni znovu.");given=0;drawD();}};
-   coinBox.appendChild(b);});
-  drawD();
-  var hint=document.createElement("button");hint.className="hintbtn";hint.textContent="Nápověda";
-  hint.onclick=function(){$("task-msg").textContent="💡 "+c.pay+" − "+c.price+" = "+change+" Kč. Skládej od největší mince.";};
-  $("task-body").appendChild(hint);
-  var doneBtn=nextBtn("Hotovo, tady jsou drobné ✔",function(){
-   if(given===change){doneBtn.remove();award("Další úkol ▶",function(){startTask(3)});}
-   else wrong("Ještě to nesedí. Vracíš "+given+" Kč.");});
- }
- if(i===3){
-  var per=c.yog/c.rows;
-  $("task-q").textContent="🍶 Na polici je "+c.rows+" řad a "+c.yog+" jogurtů. V každé řadě má být stejně. Kolik jogurtů dáš do jedné řady?";
-  speak("ukol4","Paní prodavačka");
-  var shelf=document.createElement("div");shelf.className="shelf";$("task-body").appendChild(shelf);
-  for(var r=0;r<c.rows;r++){var row=document.createElement("div");row.className="srow";row.textContent="· · ·";shelf.appendChild(row);}
-  shopOptions(per,[per+1,Math.max(1,per-2)],function(){
-   shelf.querySelectorAll(".srow").forEach(function(row){row.textContent="🍶".repeat(per);});
-   award("Hotovo! 🎉",finishPlace);});
-  var hint=document.createElement("button");hint.className="hintbtn";hint.textContent="Nápověda";
-  hint.onclick=function(){$("task-msg").textContent="💡 Počítej po "+per+": "+Array.from({length:c.rows},function(_,k){return per*(k+1)}).join(", ")+".";};
-  $("task-body").appendChild(hint);
- }
+/* cfg: [total, perCrate, emoji, genitive plural, e.g. "mrkví"] */
+function shopCrates(cfg){
+ var total=cfg[0],per=cfg[1],emoji=cfg[2],noun=cfg[3];
+ $("task-q").textContent=emoji+" Paní prodavačka má "+total+" "+noun+". Do každé bedny patří "+per+" "+noun+". Naskládej je!";
+ var left=total,crates=0;
+ var pile=document.createElement("div");pile.className="pile";$("task-body").appendChild(pile);
+ var crateBox=document.createElement("div");crateBox.className="crates";$("task-body").appendChild(crateBox);
+ var count=document.createElement("div");count.className="receipt";$("task-body").appendChild(count);
+ function draw(){pile.textContent=emoji.repeat(left);
+  count.textContent=crates?("Naskládáno: "+(crates*per)+" "+noun+" v "+crates+" bednách"):"";
+  if(left===0){packBtn.remove();
+   $("task-q").textContent="Hotovo! Kolik beden jsi naplnil? ("+total+" : "+per+" = ?)";
+   shopOptions(crates,[crates+1,Math.max(1,crates-1)],function(){award(nextLabel(),nextTaskFn());});
+  }}
+ var packBtn=nextBtn("Naskládat bednu ("+per+" "+noun+") 📦",function(){
+  left-=per;crates++;sfx("pop");
+  var cr=document.createElement("div");cr.className="crate";
+  cr.innerHTML=emoji.repeat(per)+"<small>"+(crates*per)+"</small>";
+  crateBox.appendChild(cr);draw();});
+ draw();
+}
+/* cfg: [[emoji,name,price],...] */
+function shopBasket(items){
+ var total=items.reduce(function(a,it){return a+it[2]},0);
+ $("task-q").textContent="🧾 Paní Nováková kupuje nákup. Klepni na zboží a sečti, kolik zaplatí.";
+ var picked=0,sum=0,parts=[];
+ var box=document.createElement("div");box.className="items";$("task-body").appendChild(box);
+ var rec=document.createElement("div");rec.className="receipt";rec.textContent="Účtenka: —";$("task-body").appendChild(rec);
+ items.forEach(function(it){
+  var b=document.createElement("button");b.className="item";
+  b.innerHTML='<span class="ic">'+it[0]+'</span>'+it[1]+"<br>"+it[2]+" Kč";
+  b.onclick=function(){if(b.classList.contains("picked"))return;
+   b.classList.add("picked");picked++;sum+=it[2];parts.push(it[2]);sfx("coin");
+   rec.textContent="Účtenka: "+parts.join(" + ")+(picked===items.length?" = ?":"");
+   if(picked===items.length){
+    $("task-q").textContent="Kolik paní Nováková zaplatí celkem?";
+    shopOptions(total+" Kč",[(total+10)+" Kč",(total-9)+" Kč"],function(){award(nextLabel(),nextTaskFn());});
+   }};
+  box.appendChild(b);});
+}
+/* cfg: [pay, price] */
+function shopChange(cfg){
+ var pay=cfg[0],price=cfg[1],change=pay-price,given=0;
+ $("task-q").textContent="💵 Nákup stojí "+price+" Kč a paní platí "+pay+" Kč. Vrať jí drobné — klepej na mince a bankovky.";
+ var disp=document.createElement("div");disp.className="receipt";$("task-body").appendChild(disp);
+ var coinBox=document.createElement("div");coinBox.className="coins";$("task-body").appendChild(coinBox);
+ function drawD(){disp.textContent="Vracíš: "+given+" Kč  (chybí "+Math.max(0,change-given)+" Kč)";}
+ [1,2,5,10,20,50,100,200].forEach(function(v){
+  if(v>change)return;
+  var b=document.createElement("button");b.className="coin"+(v>=100?" bill":"");b.textContent=v;
+  b.onclick=function(){given+=v;sfx("coin");drawD();
+   if(given>change){wrong("To je moc — vracíš "+given+" Kč, ale stačí "+change+" Kč. Začni znovu.");given=0;drawD();}};
+  coinBox.appendChild(b);});
+ drawD();
+ var hint=document.createElement("button");hint.className="hintbtn";hint.textContent="Nápověda";
+ hint.onclick=function(){$("task-msg").textContent="💡 "+pay+" − "+price+" = "+change+" Kč. Skládej od největší mince.";};
+ $("task-body").appendChild(hint);
+ var doneBtn=nextBtn("Hotovo, tady jsou drobné ✔",function(){
+  if(given===change){doneBtn.remove();award(nextLabel(),nextTaskFn());}
+  else wrong("Ještě to nesedí. Vracíš "+given+" Kč.");});
+}
+/* cfg: [rows, total, emoji, genitive plural] */
+function shopShelf(cfg){
+ var rows=cfg[0],total=cfg[1],emoji=cfg[2],noun=cfg[3],per=total/rows;
+ $("task-q").textContent=emoji+" Na polici je "+rows+" řad a "+total+" "+noun+". V každé řadě má být stejně. Kolik "+noun+" dáš do jedné řady?";
+ var shelf=document.createElement("div");shelf.className="shelf";$("task-body").appendChild(shelf);
+ for(var r=0;r<rows;r++){var row=document.createElement("div");row.className="srow";row.textContent="· · ·";shelf.appendChild(row);}
+ shopOptions(per,[per+1,Math.max(1,per-2)],function(){
+  shelf.querySelectorAll(".srow").forEach(function(row){row.textContent=emoji.repeat(per);});
+  award(nextLabel(),nextTaskFn());});
+ var hint=document.createElement("button");hint.className="hintbtn";hint.textContent="Nápověda";
+ hint.onclick=function(){$("task-msg").textContent="💡 Počítej po "+per+": "+Array.from({length:rows},function(_,k){return per*(k+1)}).join(", ")+".";};
+ $("task-body").appendChild(hint);
 }
 "use strict";
-/* ---------- the seven new places ---------- */
-var BUILDERS={};
+/* ---------- task pools: every place draws from a bigger stock ----------
+   Each place keeps its four kinds of help (the four slots, with the same
+   spoken lines), but every slot now has several variants for each grade.
+   planPlace() draws one variant per slot, never twice in one pass, and a
+   variant that was answered wrongly is weighted to return more often. */
+/* POOL-DATA-START */
+function V(id,grades,run,meta){var v={id:id,g:grades,run:run};if(meta)v.meta=meta;return v;}
+function choiceV(id,grades,q,opts,hint,visual){
+ return V(id,grades,function(){choiceTask(q,opts,hint,visual);},
+  {kind:"choice",q:q,opts:opts});}
+function roundU(id,grades,round){
+ var u=V(id,grades,null,{kind:"round",round:round});u.round=round;return u;}
+function roundsV(id,grades,rounds){
+ return rounds.map(function(r,i){return roundU(id+"-"+(i+1),grades,r);});}
+function seqV(id,grades,q,items,hint,visual){
+ return V(id,grades,function(){sequenceTask(q,items,hint,visual);},
+  {kind:"seq",q:q,items:items});}
+function pickV(id,grades,q,items,hint,visual){
+ return V(id,grades,function(){pickTask(q,items,hint,visual);},
+  {kind:"pick",q:q,items:items});}
+function letterHtml(text,from){
+ return '<div class="letter">'+text+'<span class="from">— '+from+'</span></div>';}
+var SIGNS_HTML='<div class="signs"><span class="signboard">← LES</span><span class="signboard">OBCHOD →</span><span class="signboard">NORA ↑</span><span class="signboard">RYBNÍK ↓</span></div>';
+var POOLS={};
 
-/* Čeština — read the signs and the letter, find the way */
-BUILDERS.cestina=function(i){
- var g=S.grade;
- var signs='<div class="signs"><span class="signboard">← LES</span><span class="signboard">OBCHOD →</span><span class="signboard">NORA ↑</span><span class="signboard">RYBNÍK ↓</span></div>';
- if(i===0){
-  if(g===3)choiceTask("Přečti dopis a cedule. Kam má Drzoun jít?",
+/* Matematika — obchod: stejné čtyři pomoci, pokaždé jiná čísla a zboží */
+function shopPool(slot,fn,byGrade){
+ var out=[];
+ [3,4,5].forEach(function(g){
+  byGrade[g].forEach(function(cfg,i){
+   out.push(V("m"+slot+"-g"+g+"-"+(i+1),[g],function(){fn(cfg);},
+    {kind:"shop",slot:slot,cfg:cfg}));
+  });
+ });
+ return out;
+}
+POOLS.matematika=[
+ shopPool(0,shopCrates,{
+  3:[[18,6,"🥕","mrkví"],[20,5,"🍎","jablek"],[24,4,"🍐","hrušek"],[28,4,"🥔","brambor"]],
+  4:[[28,7,"🥕","mrkví"],[36,6,"🍎","jablek"],[42,6,"🍐","hrušek"],[45,5,"🥔","brambor"]],
+  5:[[42,7,"🥕","mrkví"],[56,8,"🍎","jablek"],[63,9,"🍐","hrušek"],[54,6,"🥔","brambor"]]}),
+ shopPool(1,shopBasket,{
+  3:[[["🍞","Chléb",24],["🥛","Mléko",18],["🧀","Sýr",35]],
+     [["🍎","Jablka",28],["🥛","Mléko",19],["🍞","Chléb",26]],
+     [["🧀","Sýr",32],["🥚","Vejce",24],["🍯","Med",29]],
+     [["🥕","Mrkev",21],["🍞","Chléb",34],["🥛","Mléko",18]]],
+  4:[[["🍞","Chléb",32],["🥛","Mléko",24],["🧀","Sýr",45]],
+     [["🍎","Jablka",38],["🧀","Sýr",52],["🥛","Mléko",27]],
+     [["🍯","Med",64],["🍞","Chléb",36],["🥚","Vejce",41]],
+     [["🥕","Mrkev",29],["🧀","Sýr",58],["🍎","Jablka",44]]],
+  5:[[["🍞","Chléb",48],["🥛","Mléko",37],["🧀","Sýr",65]],
+     [["🍯","Med",89],["🧀","Sýr",74],["🍞","Chléb",52]],
+     [["🍎","Jablka",67],["🥚","Vejce",58],["🥛","Mléko",43]],
+     [["🧀","Sýr",96],["🍯","Med",88],["🥕","Mrkev",49]]]}),
+ shopPool(2,shopChange,{
+  3:[[100,77],[100,63],[100,48],[100,85]],
+  4:[[200,137],[200,164],[500,376],[200,89]],
+  5:[[500,348],[500,267],[500,429],[1000,638]]}),
+ shopPool(3,shopShelf,{
+  3:[[4,20,"🍶","jogurtů"],[3,18,"🍮","pudinků"],[5,25,"🧀","sýrů"],[4,28,"🍶","jogurtů"]],
+  4:[[4,36,"🍶","jogurtů"],[6,42,"🍮","pudinků"],[5,45,"🧀","sýrů"],[8,56,"🍶","jogurtů"]],
+  5:[[6,48,"🍶","jogurtů"],[7,63,"🍮","pudinků"],[8,72,"🧀","sýrů"],[6,54,"🍶","jogurtů"]]})
+];
+
+/* Čeština — cedule u cesty: dopisy, porozumění, pravopis cedulí, věty */
+POOLS.cestina=[
+ [choiceV("c0-a",[3,4],"Přečti dopis a cedule. Kam má Drzoun jít?",
    [["🏪 Do obchodu",1],["🌲 Do lesa",0],["🚪 Do nory",0]],
    "V dopise se píše o mrkvi. Kde se mrkev prodává?",
-   '<div class="letter">Milý Drzoune, přines mi prosím z obchodu mrkev. Děkuju!<span class="from">— paní prodavačka</span></div>'+signs);
-  else if(g===4)sequenceTask("Přečti dopis. Klikej na místa tak, jak je má Drzoun navštívit.",
+   letterHtml("Milý Drzoune, přines mi prosím z obchodu mrkev. Děkuju!","paní prodavačka")+SIGNS_HTML),
+  choiceV("c0-b",[3,4],"Přečti dopis a cedule. Kam má Drzoun jít?",
+   [["💧 K rybníku",1],["🏪 Do obchodu",0],["🌲 Do lesa",0]],
+   "Cedule k rybníku míří dolů. Kam tě posílá dopis?",
+   letterHtml("Ahoj Drzoune! U rybníka na tebe čekám s loďkou. Přijď dolů k vodě.","Zajda")+SIGNS_HTML),
+  seqV("c0-c",[3,4,5],"Přečti dopis. Klikej na místa tak, jak je má Drzoun navštívit.",
    ["🏪 Obchod","🚪 Nora","💧 Rybník"],
    "Nejdřív obchod, potom nora, nakonec rybník.",
-   '<div class="letter">Milý Drzoune, nejdřív se zastav v obchodě pro mrkev. Potom ji odnes do nory. Nakonec se přijď vykoupat k rybníku.<span class="from">— Zajda</span></div>'+signs);
-  else choiceTask("Přečti dopis a cedule. Kam má Drzoun jít?",
+   letterHtml("Milý Drzoune, nejdřív se zastav v obchodě pro mrkev. Potom ji odnes do nory. Nakonec se přijď vykoupat k rybníku.","Zajda")+SIGNS_HTML),
+  choiceV("c0-d",[4,5],"Přečti dopis a cedule. Kam má Drzoun jít?",
    [["🏪 Do obchodu",1],["🌲 Do lesa",0],["💧 K rybníku",0]],
    "Do lesa ne. Místo je napravo od cedule — a tam se prodává chléb.",
-   '<div class="letter">Milý Drzoune, do lesa nechoď. Místo, kam máš jít, je napravo od cedule a prodávají tam chléb i mrkev.<span class="from">— paní pošťačka</span></div>'+signs);
- }
- if(i===1){
-  if(g===3)choiceTask("Co má Drzoun přinést Zajdě?",
+   letterHtml("Milý Drzoune, do lesa nechoď. Místo, kam máš jít, je napravo od cedule a prodávají tam chléb i mrkev.","paní pošťačka")+SIGNS_HTML),
+  seqV("c0-e",[4,5],"Přečti dopis. Klikej na místa tak, jak je má Drzoun navštívit.",
+   ["🌲 Les","🏪 Obchod","🌳 Starý strom"],
+   "Nejdřív les, potom obchod, nakonec starý strom.",
+   letterHtml("Drzoune, nejdřív zajdi do lesa pro šišky. Potom kup v obchodě provázek. Nakonec přijď pod starý strom, tam šišky pověsíme.","sova Rozárka")+SIGNS_HTML),
+  choiceV("c0-f",[5],"Přečti dopis a cedule. Kam má Drzoun jít?",
+   [["🚪 Do nory",1],["💧 K rybníku",0],["🏪 Do obchodu",0]],
+   "Není to u vody ani tam, kde se prodává. Cedule míří nahoru.",
+   letterHtml("Milý Drzoune, místo, kam máš jít, není u vody a nic se tam neprodává. Je to domov ježka Tondy a cedule k němu míří nahoru.","paní pošťačka")+SIGNS_HTML)],
+ [choiceV("c1-a",[3,4],"Co má Drzoun přinést Zajdě?",
    [["🥕 Mrkev",1],["🍞 Chléb",0],["🧀 Sýr",0]],
    "Přečti si prostřední větu dopisu.",
-   '<div class="letter">Ahoj Drzoune! V noře mi došla mrkev. Přines mi prosím jednu mrkev z obchodu. Budu moc ráda!<span class="from">— Zajda</span></div>');
-  else if(g===4)choiceTask("Kdy a kde se mají Drzoun a Zajda sejít?",
+   letterHtml("Ahoj Drzoune! V noře mi došla mrkev. Přines mi prosím jednu mrkev z obchodu. Budu moc ráda!","Zajda")),
+  choiceV("c1-b",[3,4],"Kdy se mají Drzoun a Zajda sejít?",
    [["🌳 V poledne pod starým stromem",1],["🏖️ Ráno na pláži",0],["🌙 Večer v noře",0]],
    "Hledej v dopise slova kdy a kde.",
-   '<div class="letter">Ahoj Drzoune! V sobotu v poledne pořádáme pod starým stromem malou slavnost. Přijď taky a přines si koloběžku!<span class="from">— Zajda</span></div>');
-  else choiceTask("Proč paní pošťačka potřebuje Drzounovu pomoc?",
+   letterHtml("Ahoj Drzoune! V sobotu v poledne pořádáme pod starým stromem malou slavnost. Přijď taky a přines si koloběžku!","Zajda")),
+  choiceV("c1-c",[3,4,5],"Proč paní pošťačka potřebuje Drzounovu pomoc?",
    [["🪧 Vítr shodil cedule a dopis by mohl jít špatnou cestou",1],
     ["📮 Ztratila všechny dopisy",0],
     ["🐰 Drzoun umí běhat rychleji než pošta",0]],
    "Co se stalo na začátku dopisu?",
-   '<div class="letter">Milý Drzoune, v noci foukal silný vítr a shodil cedule u cesty. Bojím se, že dopis pro Zajdu půjde špatnou cestou. Pomůžeš mi cedule znovu postavit a dopis přečíst?<span class="from">— paní pošťačka</span></div>');
- }
- if(i===2){
-  var rounds={
-   3:[{q:"Která cedule je napsaná správně?",opts:[["RYBNÍK",1],["RIBNÍK",0],["RYBNYK",0]],hint:"Po R se píše tvrdé Y."},
-      {q:"A tahle cedule?",opts:[["LESNÍ CESTA",1],["LESNÝ CESTA",0],["LESNÍ CESTTA",0]],hint:"Cesta je ta — lesní."}],
-   4:[{q:"Která cedule je napsaná správně?",opts:[["VÝLET DO LESA",1],["VÍLET DO LESA",0],["VÝLED DO LESA",0]],hint:"Po V se píše tvrdé Y."},
-      {q:"A tahle cedule?",opts:[["DŮM U RYBNÍKA",1],["DÚM U RYBNÍKA",0],["DŮM U RIBNÍKA",0]],hint:"Uprostřed slova dům se píše ů s kroužkem."}],
-   5:[{q:"Která cedule je napsaná správně?",opts:[["POZOR, KLuzKÁ CESTA".replace("uz","UZ"),1],["POZOR, KLUSKÁ CESTA",0],["POZOR, KLUZKÁ CESTTA",0]],hint:"Klouže to — píše se kluzká."},
-      {q:"A tahle cedule?",opts:[["VÝSTRAHA: HLUBOKÁ VODA",1],["VÍSTRAHA: HLUBOKÁ VODA",0],["VÝSTRAHA: HLUBOKÁ VODDA",0]],hint:"Po V tvrdé Y, jako ve slově výlet."}]
-  };
-  roundsTask(rounds[g]);
- }
- if(i===3){
-  if(g===3)sequenceTask("Slož větu na pohlednici. Klikej na slova ve správném pořadí.",
-   ["Dopis","je","na","cestě."],"Začni slovem Dopis.");
-  else if(g===4)sequenceTask("Slož větu na pohlednici. Klikej na slova ve správném pořadí.",
-   ["Paní","pošťačka","nese","dopis","do","vesnice."],"Kdo nese dopis?");
-  else sequenceTask("Slož větu na pohlednici. Klikej na slova ve správném pořadí.",
-   ["Když","budeš","číst","cedule,","cestu","vždycky","najdeš."],"Začni slovem Když.");
- }
-};
+   letterHtml("Milý Drzoune, v noci foukal silný vítr a shodil cedule u cesty. Bojím se, že dopis pro Zajdu půjde špatnou cestou. Pomůžeš mi cedule znovu postavit a dopis přečíst?","paní pošťačka")),
+  choiceV("c1-d",[4,5],"Co má Drzoun udělat jako první?",
+   [["🔧 Opravit uvolněné prkno na rampě",1],["🛴 Jet na rampě triky",0],["🍦 Koupit si zmrzlinu",0]],
+   "V dopise je pořadí: nejdřív oprava, potom jízda.",
+   letterHtml("Ahoj Drzoune! Nejdřív spolu opravíme uvolněné prkno na rampě. Teprve potom si na ní můžeš zajezdit. Zmrzlinu si dáme až nakonec.","opravářka Růžena")),
+  choiceV("c1-e",[4,5],"Proč děda kronikář píše Drzounovi?",
+   [["📖 Příběh v kronice se mu rozházel a chce ho složit",1],
+    ["🌳 Chce pokácet starý strom",0],
+    ["🛴 Chce si půjčit koloběžku",0]],
+   "Co se dědovi stalo s kronikou?",
+   letterHtml("Milý Drzoune, píšu kroniku naší vesnice, ale příběh se mi rozházel. Složíš ho se mnou pod starým stromem? Stromu se nic nestane, ten nám jen dává stín.","děda kronikář")),
+  choiceV("c1-f",[5],"Co z dopisu vyplývá?",
+   [["🦔 Ježek Tonda bude doma až večer",1],
+    ["🦔 Ježek Tonda je doma celý den",0],
+    ["🦔 Ježek Tonda se odstěhoval",0]],
+   "Přes den sbírá jablka. Kdy tedy bude doma?",
+   letterHtml("Ahoj Drzoune! Přes den sbírám v sadu jablka, takže v noře mě nenajdeš. Vrať se prosím, až se začne stmívat, to už budu doma.","ježek Tonda"))],
+ [roundsV("c2-a",[3,4],[
+   {q:"Která cedule je napsaná správně?",opts:[["RYBNÍK",1],["RIBNÍK",0],["RYBNYK",0]],hint:"Po R se píše tvrdé Y."},
+   {q:"A tahle cedule?",opts:[["LESNÍ CESTA",1],["LESNÝ CESTA",0],["LESNÍ CESTTA",0]],hint:"Cesta je ta — lesní."}]),
+  roundsV("c2-b",[3,4],[
+   {q:"Která cedule je napsaná správně?",opts:[["NORA",1],["NORRA",0],["NÓRA",0]],hint:"Nora se píše s krátkým o."},
+   {q:"A tahle cedule?",opts:[["OBCHOD",1],["OPCHOD",0],["OBCHOT",0]],hint:"Na konci slova obchod slyšíš d, i když zní jako t."}]),
+  roundsV("c2-c",[3,4,5],[
+   {q:"Která cedule je napsaná správně?",opts:[["VÝLET DO LESA",1],["VÍLET DO LESA",0],["VÝLED DO LESA",0]],hint:"Po V se píše tvrdé Y."},
+   {q:"A tahle cedule?",opts:[["DŮM U RYBNÍKA",1],["DÚM U RYBNÍKA",0],["DŮM U RIBNÍKA",0]],hint:"Uprostřed slova dům se píše ů s kroužkem."}]),
+  roundsV("c2-d",[4,5],[
+   {q:"Která cedule je napsaná správně?",opts:[["KOLOBĚŽKA",1],["KOLOBJEŽKA",0],["KOLOBĚŠKA",0]],hint:"Po B se píše Ě, jako ve slově běžet."},
+   {q:"A tahle cedule?",opts:[["PŘÍSTAV U RYBNÍKA",1],["PŘÍSTAF U RYBNÍKA",0],["PŘÍSTAV U RIBNÍKA",0]],hint:"Přístav se píše s v na konci, jako přístavy."}]),
+  roundsV("c2-e",[4,5],[
+   {q:"Která cedule je napsaná správně?",opts:[["POZOR, KLUZKÁ CESTA",1],["POZOR, KLUSKÁ CESTA",0],["POZOR, KLUZKÁ CESTTA",0]],hint:"Klouže to — píše se kluzká."},
+   {q:"A tahle cedule?",opts:[["VÝSTRAHA: HLUBOKÁ VODA",1],["VÍSTRAHA: HLUBOKÁ VODA",0],["VÝSTRAHA: HLUBOKÁ VODDA",0]],hint:"Po V tvrdé Y, jako ve slově výlet."}]),
+  roundsV("c2-f",[5],[
+   {q:"Která cedule je napsaná správně?",opts:[["ZÁKAZ VSTUPU",1],["ZÁKAS VSTUPU",0],["ZÁKAZ VSTUPPU",0]],hint:"Zákaz se píše se z na konci, jako zákazy."},
+   {q:"A tahle cedule?",opts:[["NEBEZPEČÍ: STRMÝ SVAH",1],["NEBESPEČÍ: STRMÝ SVAH",0],["NEBEZPEČÍ: STRMÍ SVAH",0]],hint:"Nebezpečí má uprostřed z, svah je strmý s tvrdým Y."},
+   {q:"A ještě tahle?",opts:[["PĚŠÍ ZÓNA",1],["PJEŠÍ ZÓNA",0],["PĚŠÍ ZÓNNÁ",0]],hint:"Po P se píše Ě, jako ve slově pěšky."}])],
+ [seqV("c3-a",[3,4],"Slož větu na pohlednici. Klikej na slova ve správném pořadí.",
+   ["Dopis","je","na","cestě."],"Začni slovem Dopis."),
+  seqV("c3-b",[3,4],"Slož větu na pohlednici. Klikej na slova ve správném pořadí.",
+   ["Zajda","čeká","u","rybníka."],"Kdo čeká u rybníka?"),
+  seqV("c3-c",[3,4,5],"Slož větu na pohlednici. Klikej na slova ve správném pořadí.",
+   ["Paní","pošťačka","nese","dopis","do","vesnice."],"Kdo nese dopis?"),
+  seqV("c3-d",[4,5],"Slož větu na pohlednici. Klikej na slova ve správném pořadí.",
+   ["Cedule","u","cesty","ukazují","správný","směr."],"Co ukazují cedule?"),
+  seqV("c3-e",[4,5],"Slož větu na pohlednici. Klikej na slova ve správném pořadí.",
+   ["Když","budeš","číst","cedule,","cestu","vždycky","najdeš."],"Začni slovem Když."),
+  seqV("c3-f",[5],"Slož větu na pohlednici. Klikej na slova ve správném pořadí.",
+   ["Kdo","čte","pozorně,","málokdy","zabloudí","na","cestě."],"Začni slovem Kdo.")]
+];
 
-/* Přírodověda — help the forest animals, know what each needs */
-BUILDERS.prirodoveda=function(i){
- var g=S.grade;
- if(i===0){
-  var rounds={
-   3:[{q:"🦔 Ježek se chystá na zimu. Co nejvíc potřebuje?",
-       opts:[["🍂 Hromadu listí na spaní",1],["🥛 Misku mléka",0],["🎈 Balónek",0]],
-       hint:"Ježek v zimě spí. Mléko mu nedáváme, bolí ho z něj bříško."},
-      {q:"🐦 Ptáček v zimě hledá potravu. Co mu pomůže?",
-       opts:[["🌻 Semínka v krmítku",1],["🍞 Velký krajíc chleba",0],["🧀 Sýr",0]],
-       hint:"Ptáčci zobou semínka."},
-      {q:"🐝 Včela létá po louce. Co hledá?",
-       opts:[["🌸 Květy s nektarem",1],["🍯 Hotový med v obchodě",0],["💧 Louži",0]],
-       hint:"Z květů včela sbírá nektar na med."}],
-   4:[{q:"🐸 Žába žije u rybníka. Co potřebuje?",
-       opts:[["💧 Vlhké místo u vody",1],["🏜️ Suchý písek",0],["🌲 Vysoký strom",0]],
-       hint:"Žába má ráda vlhko a vodu."},
-      {q:"🦔 Ježek se chystá na zimu. Co nejvíc potřebuje?",
-       opts:[["🍂 Hromadu listí na spaní",1],["🥛 Misku mléka",0],["🏠 Domeček z plastu",0]],
-       hint:"Ježek v zimě spí v listí. Mléko mu škodí."},
-      {q:"🦉 Sova Rozárka loví v noci. Co potřebuje přes den?",
-       opts:[["🌳 Klidný strom na spaní",1],["☀️ Hlučnou louku",0],["💧 Rybník",0]],
-       hint:"Přes den sova spí, potřebuje klid."}],
-   5:[{q:"🦇 Netopýr spí přes den. Kde mu je nejlépe?",
-       opts:[["🌑 V tmavé dutině stromu",1],["☀️ Na slunné louce",0],["💧 V rybníce",0]],
-       hint:"Netopýr má rád tmu a klid."},
-      {q:"🐝 Včely na louce ubývají. Co jim pomůže?",
-       opts:[["🌸 Kvetoucí louka bez postřiku",1],["🧪 Postřik proti hmyzu",0],["✂️ Posekat všechny květy",0]],
-       hint:"Včely potřebují květy a žádné jedy."},
-      {q:"🐸 Žáby u rybníka potřebují…",
-       opts:[["💧 Čistou vodu a rákosí",1],["🗑️ Odpadky na břehu",0],["🍞 Chléb ve vodě",0]],
-       hint:"Čistá voda je pro žáby domov."}]
-  };
-  roundsTask(rounds[g]);
- }
- if(i===1){
-  var items=[["🧴 Plastová láhev",1],["🥫 Plechovka",1],["🛍️ Igelitový sáček",1],
-             ["🍂 List",0],["🪨 Kámen",0],["🌲 Šiška",0]];
-  if(g>=4)items.push(["🍾 Skleněná láhev",1],["🌿 Rákosí",0]);
-  if(g>=5)items.push(["🔋 Baterie",1],["🪵 Větev",0]);
-  pickTask("U rybníka je nepořádek. Klepni na věci, které do přírody nepatří, a ukliď je.",
-   shuffle(items),"List, kámen a šiška do přírody patří. Odpadky ne.");
- }
- if(i===2){
-  if(g===3)sequenceTask("Slož příběh motýla. Klikej tak, jak jdou za sebou.",
-   ["🥚 Vajíčko","🐛 Housenka","🛖 Kukla","🦋 Motýl"],"Nejdřív je vajíčko.");
-  else if(g===4)sequenceTask("Slož příběh žáby. Klikej tak, jak jdou za sebou.",
-   ["🥚 Vajíčka ve vodě","🐟 Pulec","🐸 Žabka s ocáskem","🐸 Dospělá žába"],"Pulec žije ve vodě a má ocásek.");
-  else sequenceTask("Kdo koho jí? Slož potravní řetězec od rostliny.",
-   ["🌿 Tráva","🦗 Kobylka","🐸 Žába","🦩 Čáp"],"Kobylka jí trávu. Kdo jí kobylku?");
- }
- if(i===3){
-  var rounds={
-   3:[{q:"🦆 Kachny na rybníce. Jak jim pomůžeme?",
-       opts:[["👀 Pozorovat z dálky, chléb jim nedávat",1],["🍞 Hodit jim chléb",0],["🤲 Chytit je do ruky",0]],
-       hint:"Chléb kachnám škodí a ve vodě hnije."},
-      {q:"🌱 Na jaře zasadíme semínko. Co potřebuje, aby vyrostlo?",
-       opts:[["💧 Vodu a světlo",1],["🌑 Tmu a sucho",0],["🧊 Led",0]],
-       hint:"Rostliny pijí vodu a mají rády slunce."}],
-   4:[{q:"🐣 Na zemi sedí malé ptáče. Co uděláme?",
-       opts:[["🌿 Necháme ho, rodiče jsou nablízku",1],["🏠 Odneseme ho domů",0],["🍞 Nakrmíme ho chlebem",0]],
-       hint:"Rodiče ptáče krmí i na zemi. Domů ho nebereme."},
-      {q:"🦆 Kachny na rybníce. Jak jim pomůžeme?",
-       opts:[["👀 Pozorovat z dálky, chléb jim nedávat",1],["🍞 Hodit jim chléb",0],["🤲 Chytit je do ruky",0]],
-       hint:"Chléb kachnám škodí."}],
-   5:[{q:"🐝 Na louce je málo včel. Co je nejlepší pomoc?",
-       opts:[["🌸 Zasadit květiny a nepoužívat postřik",1],["🍯 Dát jim med z obchodu",0],["🏠 Zavřít je do úlu",0]],
-       hint:"Včely potřebují květy po celé léto."},
-      {q:"🦔 Na podzim najdeme malého ježka. Co uděláme?",
-       opts:[["🍂 Necháme mu hromadu listí a klid",1],["🥛 Dáme mu mléko",0],["🎒 Odneseme ho domů",0]],
-       hint:"Mléko ježkovi škodí. Listí a klid mu pomůžou."}]
-  };
-  roundsTask(rounds[g]);
- }
-};
+/* Přírodověda — lesní zvířata: potřeby zvířat, úklid, životní příběhy, pomoc */
+POOLS.prirodoveda=[
+ [roundsV("p0-a",[3,4],[
+   {q:"🦔 Ježek se chystá na zimu. Co nejvíc potřebuje?",
+    opts:[["🍂 Hromadu listí na spaní",1],["🥛 Misku mléka",0],["🎈 Balónek",0]],
+    hint:"Ježek v zimě spí. Mléko mu nedáváme, bolí ho z něj bříško."},
+   {q:"🐦 Ptáček v zimě hledá potravu. Co mu pomůže?",
+    opts:[["🌻 Semínka v krmítku",1],["🍞 Velký krajíc chleba",0],["🧀 Sýr",0]],
+    hint:"Ptáčci zobou semínka."},
+   {q:"🐝 Včela létá po louce. Co hledá?",
+    opts:[["🌸 Květy s nektarem",1],["🍯 Hotový med v obchodě",0],["💧 Louži",0]],
+    hint:"Z květů včela sbírá nektar na med."}]),
+  roundsV("p0-b",[3,4],[
+   {q:"🐸 Žába žije u rybníka. Co potřebuje?",
+    opts:[["💧 Vlhké místo u vody",1],["🏜️ Suchý písek",0],["🌲 Vysoký strom",0]],
+    hint:"Žába má ráda vlhko a vodu."},
+   {q:"🐰 Králík na louce hledá úkryt. Co mu pomůže?",
+    opts:[["🌿 Husté křoví",1],["🏜️ Holá pláž",0],["💧 Hluboký rybník",0]],
+    hint:"V křoví se králík schová před nebezpečím."},
+   {q:"🦆 Kachna na rybníce potřebuje…",
+    opts:[["💧 Čistou vodu a klidný břeh",1],["🍞 Chléb každý den",0],["🏠 Boudu na stromě",0]],
+    hint:"Chléb kachnám škodí. Voda a klid jim stačí."}]),
+  roundsV("p0-c",[3,4,5],[
+   {q:"🦉 Sova Rozárka loví v noci. Co potřebuje přes den?",
+    opts:[["🌳 Klidný strom na spaní",1],["☀️ Hlučnou louku",0],["💧 Rybník",0]],
+    hint:"Přes den sova spí, potřebuje klid."},
+   {q:"🐿️ Veverka si na zimu schovává…",
+    opts:[["🌰 Oříšky a semínka",1],["🍦 Zmrzlinu",0],["🥛 Mléko",0]],
+    hint:"Veverka si dělá zásoby oříšků."},
+   {q:"🦡 Krtek Vilda žije v tunelech. Co potřebuje?",
+    opts:[["🌱 Měkkou hlínu na hrabání",1],["💧 Hluboký rybník",0],["🌳 Vysoký strom",0]],
+    hint:"Krtek hrabe tunely v hlíně."}]),
+  roundsV("p0-d",[4,5],[
+   {q:"🦇 Netopýr spí přes den. Kde mu je nejlépe?",
+    opts:[["🌑 V tmavé dutině stromu",1],["☀️ Na slunné louce",0],["💧 V rybníce",0]],
+    hint:"Netopýr má rád tmu a klid."},
+   {q:"🐝 Včely na louce ubývají. Co jim pomůže?",
+    opts:[["🌸 Kvetoucí louka bez postřiku",1],["🧪 Postřik proti hmyzu",0],["✂️ Posekat všechny květy",0]],
+    hint:"Včely potřebují květy a žádné jedy."},
+   {q:"🐸 Žáby u rybníka potřebují…",
+    opts:[["💧 Čistou vodu a rákosí",1],["🗑️ Odpadky na břehu",0],["🍞 Chléb ve vodě",0]],
+    hint:"Čistá voda je pro žáby domov."}]),
+  roundsV("p0-e",[4,5],[
+   {q:"🐦 Vlaštovka na jaře přilétá z teplých krajin. Co potřebuje?",
+    opts:[["🪺 Klidné místo na hnízdo pod střechou",1],["🧊 Ledovou jeskyni",0],["💧 Hluboký rybník",0]],
+    hint:"Vlaštovky si staví hnízda pod střechami."},
+   {q:"🦌 Srna v lese potřebuje hlavně…",
+    opts:[["🌲 Klid a potravu v lese",1],["🏙️ Hlučnou ulici",0],["🍞 Krmení od lidí každý den",0]],
+    hint:"Divoká zvířata si potravu najdou sama, potřebují klid."},
+   {q:"🐜 Mravenci v mraveništi potřebují…",
+    opts:[["🌲 Aby jim nikdo mraveniště nerozbíjel",1],["💧 Aby ho někdo polil vodou",0],["🪵 Aby na něj někdo položil kládu",0]],
+    hint:"Mraveniště je jejich domov."}]),
+  roundsV("p0-f",[5],[
+   {q:"🦋 Motýl na louce potřebuje…",
+    opts:[["🌸 Květy, ze kterých saje nektar",1],["🧪 Postřik na louce",0],["✂️ Louku posekanou na krátko celé léto",0]],
+    hint:"Motýli pijí nektar z květů."},
+   {q:"🐟 Ryby v rybníce potřebují…",
+    opts:[["💧 Čistou vodu s kyslíkem",1],["🗑️ Odpadky ve vodě",0],["🍞 Chléb každý den",0]],
+    hint:"Ryby dýchají kyslík rozpuštěný ve vodě."},
+   {q:"🌳 Starý strom v lese je domovem…",
+    opts:[["🦉 Sov, veverek a hmyzu v dutinách",1],["🐟 Ryb",0],["🦆 Kachen na vodě",0]],
+    hint:"V dutinách starých stromů bydlí mnoho zvířat."}])],
+ [pickV("p1-a",[3,4],"U rybníka je nepořádek. Klepni na věci, které do přírody nepatří, a ukliď je.",
+   [["🧴 Plastová láhev",1],["🥫 Plechovka",1],["🛍️ Igelitový sáček",1],
+    ["🍂 List",0],["🪨 Kámen",0],["🌲 Šiška",0]],
+   "List, kámen a šiška do přírody patří. Odpadky ne."),
+  pickV("p1-b",[3,4],"Na louce je nepořádek. Klepni na věci, které do přírody nepatří, a ukliď je.",
+   [["🥤 Kelímek",1],["🍬 Obal od bonbonu",1],["🧻 Papírový kapesník",1],
+    ["🌼 Květina",0],["🌿 Tráva",0],["🪨 Kámen",0]],
+   "Květina, tráva a kámen na louku patří."),
+  pickV("p1-c",[3,4,5],"U rybníka je nepořádek. Klepni na věci, které do přírody nepatří, a ukliď je.",
+   [["🧴 Plastová láhev",1],["🥫 Plechovka",1],["🍾 Skleněná láhev",1],
+    ["🍂 List",0],["🌿 Rákosí",0],["🪨 Kámen",0]],
+   "List, rákosí a kámen do přírody patří."),
+  pickV("p1-d",[4,5],"V lese je nepořádek. Klepni na věci, které do přírody nepatří, a ukliď je.",
+   [["🔋 Baterie",1],["🧴 Plastová láhev",1],["🥫 Plechovka",1],["🛍️ Igelitový sáček",1],
+    ["🌲 Šiška",0],["🍄 Houba",0],["🪵 Větev",0]],
+   "Šiška, houba a větev do lesa patří. Baterie je nebezpečný odpad."),
+  pickV("p1-e",[4,5],"U potoka je nepořádek. Klepni na věci, které do přírody nepatří, a ukliď je.",
+   [["🛞 Stará pneumatika",1],["🧴 Plastová láhev",1],["🥫 Plechovka",1],
+    ["🪨 Kámen",0],["🌿 Kapradí",0],["🍂 List",0]],
+   "Kámen, kapradí a list k potoku patří."),
+  pickV("p1-f",[5],"Na břehu rybníka je nepořádek. Klepni na věci, které do přírody nepatří, a ukliď je.",
+   [["🔋 Baterie",1],["🍾 Skleněná láhev",1],["🧴 Plastová láhev",1],["🥫 Plechovka",1],
+    ["🌿 Rákosí",0],["🐚 Ulita",0],["🪵 Větev",0]],
+   "Rákosí, ulita a větev do přírody patří.")],
+ [seqV("p2-a",[3,4],"Slož příběh motýla. Klikej tak, jak jdou za sebou.",
+   ["🥚 Vajíčko","🐛 Housenka","🛖 Kukla","🦋 Motýl"],"Nejdřív je vajíčko."),
+  seqV("p2-b",[3,4],"Slož příběh rostliny. Klikej tak, jak jdou za sebou.",
+   ["🌰 Semínko","🌱 Klíček","🌿 Rostlina","🌸 Květ"],"Nejdřív semínko, nakonec květ."),
+  seqV("p2-c",[3,4,5],"Slož příběh žáby. Klikej tak, jak jdou za sebou.",
+   ["🥚 Vajíčka ve vodě","🐟 Pulec","🐸 Žabka s ocáskem","🐸 Dospělá žába"],
+   "Pulec žije ve vodě a má ocásek."),
+  seqV("p2-d",[4,5],"Slož příběh stromu. Klikej tak, jak jdou za sebou.",
+   ["🌰 Žalud","🌱 Malý doubek","🌳 Mladý dub","🌳 Velký dub se žaludy"],
+   "Dub roste ze žaludu."),
+  seqV("p2-e",[4,5],"Kdo koho jí? Slož potravní řetězec od rostliny.",
+   ["🌿 Tráva","🦗 Kobylka","🐸 Žába","🦩 Čáp"],"Kobylka jí trávu. Kdo jí kobylku?"),
+  seqV("p2-f",[5],"Kdo koho jí? Slož potravní řetězec od rostliny.",
+   ["🌾 Obilí","🐭 Myš","🦉 Sova"],"Myš jí obilí. Kdo loví myš v noci?")],
+ [roundsV("p3-a",[3,4],[
+   {q:"🦆 Kachny na rybníce. Jak jim pomůžeme?",
+    opts:[["👀 Pozorovat z dálky, chléb jim nedávat",1],["🍞 Hodit jim chléb",0],["🤲 Chytit je do ruky",0]],
+    hint:"Chléb kachnám škodí a ve vodě hnije."},
+   {q:"🌱 Na jaře zasadíme semínko. Co potřebuje, aby vyrostlo?",
+    opts:[["💧 Vodu a světlo",1],["🌑 Tmu a sucho",0],["🧊 Led",0]],
+    hint:"Rostliny pijí vodu a mají rády slunce."}]),
+  roundsV("p3-b",[3,4],[
+   {q:"🐣 Na zemi sedí malé ptáče. Co uděláme?",
+    opts:[["🌿 Necháme ho, rodiče jsou nablízku",1],["🏠 Odneseme ho domů",0],["🍞 Nakrmíme ho chlebem",0]],
+    hint:"Rodiče ptáče krmí i na zemi. Domů ho nebereme."},
+   {q:"🌳 V parku je mladý stromek. Jak mu pomůžeme v suchu?",
+    opts:[["💧 Zalijeme ho vodou",1],["✂️ Ostříháme mu všechny listy",0],["🧂 Posypeme ho solí",0]],
+    hint:"Stromek v suchu potřebuje vodu."}]),
+  roundsV("p3-c",[3,4,5],[
+   {q:"🦔 Na podzim najdeme malého ježka. Co uděláme?",
+    opts:[["🍂 Necháme mu hromadu listí a klid",1],["🥛 Dáme mu mléko",0],["🎒 Odneseme ho domů",0]],
+    hint:"Mléko ježkovi škodí. Listí a klid mu pomůžou."},
+   {q:"🐝 Na louce je málo včel. Co je nejlepší pomoc?",
+    opts:[["🌸 Zasadit květiny a nepoužívat postřik",1],["🍯 Dát jim med z obchodu",0],["🏠 Zavřít je do úlu",0]],
+    hint:"Včely potřebují květy po celé léto."}]),
+  roundsV("p3-d",[4,5],[
+   {q:"🐦 V zimě chceme pomoct ptáčkům. Co dáme do krmítka?",
+    opts:[["🌻 Semínka a oříšky",1],["🍞 Slaný chléb",0],["🍬 Bonbony",0]],
+    hint:"Ptáčci zobou semínka. Sůl jim škodí."},
+   {q:"🌲 V lese najdeme mraveniště. Co uděláme?",
+    opts:[["👀 Prohlédneme si ho a necháme být",1],["🪵 Rozhrabeme ho klackem",0],["💧 Polijeme ho vodou",0]],
+    hint:"Mraveniště je domov mravenců."}]),
+  roundsV("p3-e",[4,5],[
+   {q:"🦌 V lese potkáme srnku. Co uděláme?",
+    opts:[["🤫 Zůstaneme potichu a pozorujeme z dálky",1],["🏃 Poběžíme za ní",0],["📣 Budeme na ni křičet",0]],
+    hint:"Divoká zvířata potřebují klid."},
+   {q:"🌸 Na louce kvetou vzácné květiny. Co uděláme?",
+    opts:[["📷 Vyfotíme si je a necháme růst",1],["💐 Všechny je natrháme",0],["👟 Pošlapeme je",0]],
+    hint:"Vzácné květiny chráníme, netrháme je."}]),
+  roundsV("p3-f",[5],[
+   {q:"💧 Potok je plný odpadků. Jak nejlíp pomůžeme?",
+    opts:[["🧹 Odpadky uklidíme a odneseme do popelnice",1],
+          ["🌊 Odpadky spláchneme dál po proudu",0],
+          ["🍂 Přikryjeme je listím",0]],
+    hint:"Odpadky patří do popelnice, ne do vody."},
+   {q:"🌳 Starý strom má dutinu se sovami. Co uděláme?",
+    opts:[["🦉 Necháme strom stát, je to jejich domov",1],
+          ["🪓 Strom pokácíme",0],
+          ["🧱 Dutinu zazdíme",0]],
+    hint:"Dutiny starých stromů jsou domovem zvířat."},
+   {q:"🐸 Žáby na jaře táhnou přes silnici k rybníku. Co jim pomůže?",
+    opts:[["🚧 Pozor na silnici a pomalá jízda aut",1],
+          ["💡 Silné světlo na silnici",0],
+          ["🍞 Chléb u silnice",0]],
+    hint:"Žáby potřebují bezpečně přejít silnici."}])]
+];
 
-/* Zeměpis — deliver the parcel through the tunnels by map and compass */
-BUILDERS.zemepis=function(i){
- var g=S.grade;
- if(i===0){
-  function compass(arrow){return '<div class="compass"><span class="n">S</span><span class="s">J</span><span class="v">V</span><span class="z">Z</span><span class="arr">'+arrow+'</span></div>';}
-  var all=[
-   {q:"Kam ukazuje šipka na kompasu?",visual:compass("↑"),
-    opts:[["⬆️ Na sever",1],["⬇️ Na jih",0],["➡️ Na východ",0]],hint:"Nahoře na mapě je sever."},
-   {q:"A tahle šipka?",visual:compass("→"),
-    opts:[["➡️ Na východ",1],["⬅️ Na západ",0],["⬆️ Na sever",0]],hint:"Vpravo na mapě je východ, tam vychází slunce."},
-   {q:"A tahle šipka?",visual:compass("↓"),
-    opts:[["⬇️ Na jih",1],["⬆️ Na sever",0],["⬅️ Na západ",0]],hint:"Dole na mapě je jih."},
-   {q:"A tahle šipka?",visual:compass("↗"),
-    opts:[["↗️ Na severovýchod",1],["↙️ Na jihozápad",0],["↘️ Na jihovýchod",0]],
-    hint:"Mezi severem a východem je severovýchod."}];
-  roundsTask(g===3?all.slice(0,2):(g===4?all.slice(0,3):all));
- }
- if(i===1){
-  var legend='<div class="signs"><span class="signboard">🏪 obchod</span><span class="signboard">💧 voda</span><span class="signboard">🌳 strom</span><span class="signboard">🕳️ tunel</span></div>';
-  var rounds=[
-   {q:"Na mapě je značka 💧. Co to znamená?",visual:legend,
-    opts:[["💧 Rybník nebo potok",1],["🏪 Obchod",0],["🌳 Les",0]],hint:"Kapka znamená vodu."},
-   {q:"Na mapě je značka 🕳️. Co to znamená?",visual:legend,
-    opts:[["🕳️ Vchod do tunelu",1],["💧 Rybník",0],["🏪 Obchod",0]],hint:"Díra v zemi je tunel."}];
-  if(g>=4)rounds.push({q:"Na mapě je značka 🌳 vedle cesty. Co tam najdeš?",visual:legend,
-    opts:[["🌳 Starý strom",1],["💧 Rybník",0],["🕳️ Tunel",0]],hint:"Strom na mapě znamená strom ve skutečnosti."});
-  if(g>=5)rounds.push({q:"Tunel vede na východ a pak na jih. Kam se dostaneš, když vyjdeš?",
-    opts:[["↘️ Na jihovýchod od začátku",1],["↖️ Na severozápad od začátku",0],["⬆️ Přímo na sever",0]],
-    hint:"Východ je vpravo, jih je dolů. Dohromady vpravo dolů."});
-  roundsTask(rounds);
- }
- if(i===2){
-  /* guide the parcel on a grid, avoid water and rock */
-  var obstacles=g===3?[[2,2]]:(g===4?[[2,2],[2,1],[4,2]]:[[1,1],[2,2],[3,1],[3,3]]);
-  var pos={x:0,y:3},goal={x:4,y:0},steps=0,done=false;
+/* Zeměpis — tunely: kompas, značky na mapě, cesta balíčku, směry */
+function compassHtml(arrow){
+ return '<div class="compass"><span class="n">S</span><span class="s">J</span><span class="v">V</span><span class="z">Z</span><span class="arr">'+arrow+'</span></div>';}
+function compassRound(arrow,correct,wrongs,hint){
+ return {q:"Kam ukazuje šipka na kompasu?",visual:compassHtml(arrow),
+  opts:[[correct,1]].concat(wrongs.map(function(w){return [w,0];})),hint:hint};}
+var COMPASS={
+ n:compassRound("↑","⬆️ Na sever",["⬇️ Na jih","➡️ Na východ"],"Nahoře na mapě je sever."),
+ v:compassRound("→","➡️ Na východ",["⬅️ Na západ","⬆️ Na sever"],"Vpravo na mapě je východ, tam vychází slunce."),
+ j:compassRound("↓","⬇️ Na jih",["⬆️ Na sever","⬅️ Na západ"],"Dole na mapě je jih."),
+ z:compassRound("←","⬅️ Na západ",["➡️ Na východ","⬇️ Na jih"],"Vlevo na mapě je západ, tam slunce zapadá."),
+ sv:compassRound("↗","↗️ Na severovýchod",["↙️ Na jihozápad","↘️ Na jihovýchod"],"Mezi severem a východem je severovýchod."),
+ jv:compassRound("↘","↘️ Na jihovýchod",["↖️ Na severozápad","↗️ Na severovýchod"],"Mezi jihem a východem je jihovýchod."),
+ jz:compassRound("↙","↙️ Na jihozápad",["↗️ Na severovýchod","↘️ Na jihovýchod"],"Mezi jihem a západem je jihozápad."),
+ sz:compassRound("↖","↖️ Na severozápad",["↘️ Na jihovýchod","↙️ Na jihozápad"],"Mezi severem a západem je severozápad.")};
+function gridV(id,grades,obstacles,start,goal){
+ return V(id,grades,function(){
+  var pos={x:start[0],y:start[1]},steps=0,done=false;
   setQ("📦 Veď balíček tunelem k Zajdě 🐰. Klikej na šipky a vyhni se vodě 💧 i kameni 🪨.");
   var grid=document.createElement("div");grid.className="gridmap";$("task-body").appendChild(grid);
   var info=document.createElement("div");info.className="receipt";$("task-body").appendChild(info);
-  function isObs(x,y){return obstacles.some(function(o){return o[0]===x&&o[1]===y});}
+  function isObs(x,y){return obstacles.some(function(o){return o[0]===x&&o[1]===y;});}
   function draw(){
    grid.innerHTML="";
    for(var y=0;y<4;y++)for(var x=0;x<5;x++){
     var cell=document.createElement("i");
     if(x===pos.x&&y===pos.y)cell.textContent="📦";
-    else if(x===goal.x&&y===goal.y){cell.textContent="🐰";cell.className="goal";}
+    else if(x===goal[0]&&y===goal[1]){cell.textContent="🐰";cell.className="goal";}
     else if(isObs(x,y)){cell.textContent=(x+y)%2?"💧":"🪨";cell.className=(x+y)%2?"water":"rock";}
     grid.appendChild(cell);
    }
@@ -17949,50 +18204,88 @@ BUILDERS.zemepis=function(i){
     if(nx<0||nx>4||ny<0||ny>3){wrong("Tudy tunel nevede, je tam stěna.");return;}
     if(isObs(nx,ny)){wrong("Pozor, tam je voda nebo kámen! Zkus jinou cestu.");return;}
     pos={x:nx,y:ny};steps++;sfx("pop");draw();
-    if(pos.x===goal.x&&pos.y===goal.y){done=true;
-     pad.querySelectorAll("button").forEach(function(x){x.disabled=true});
+    if(pos.x===goal[0]&&pos.y===goal[1]){done=true;
+     pad.querySelectorAll("button").forEach(function(x){x.disabled=true;});
      award(nextLabel(),nextTaskFn());}
    };
    pad.appendChild(b);});
- }
- if(i===3){
-  if(g===3)choiceTask("Zajda čeká u rybníka, který je na východě. Kterým východem půjdeš?",
+ },{kind:"grid",obstacles:obstacles,start:start,goal:goal});
+}
+var LEGEND_HTML='<div class="signs"><span class="signboard">🏪 obchod</span><span class="signboard">💧 voda</span><span class="signboard">🌳 strom</span><span class="signboard">🕳️ tunel</span><span class="signboard">🏫 škola</span><span class="signboard">🌉 most</span></div>';
+function legendRound(sign,correct,wrongs,hint){
+ return {q:"Na mapě je značka "+sign+". Co to znamená?",visual:LEGEND_HTML,
+  opts:[[correct,1]].concat(wrongs.map(function(w){return [w,0];})),hint:hint};}
+POOLS.zemepis=[
+ [roundU("z0-n",[3,4,5],COMPASS.n),roundU("z0-v",[3,4,5],COMPASS.v),
+  roundU("z0-j",[3,4,5],COMPASS.j),roundU("z0-z",[3,4,5],COMPASS.z),
+  roundU("z0-sv",[4,5],COMPASS.sv),roundU("z0-jv",[4,5],COMPASS.jv),
+  roundU("z0-jz",[4,5],COMPASS.jz),roundU("z0-sz",[4,5],COMPASS.sz),
+  roundU("z0-slunce",[3,4,5],{q:"☀️ Slunce ráno vychází… Kterým směrem?",
+   opts:[["➡️ Na východě",1],["⬅️ Na západě",0],["⬆️ Na severu",0]],
+   hint:"Slunce vychází na východě a zapadá na západě."}),
+  roundU("z0-zapad",[3,4,5],{q:"🌇 Slunce večer zapadá… Kterým směrem?",
+   opts:[["⬅️ Na západě",1],["➡️ Na východě",0],["⬇️ Na jihu",0]],
+   hint:"Slunce vychází na východě a zapadá na západě."}),
+  roundU("z0-proti",[4,5],{q:"🧭 Stojíš čelem na sever. Který směr máš za zády?",
+   opts:[["⬇️ Jih",1],["➡️ Východ",0],["⬅️ Západ",0]],
+   hint:"Sever a jih jsou proti sobě."}),
+  roundU("z0-prava",[5],{q:"🧭 Stojíš čelem na východ. Který směr máš po pravé ruce?",
+   opts:[["⬇️ Jih",1],["⬆️ Sever",0],["⬅️ Západ",0]],
+   hint:"Když se díváš na východ, sever je vlevo a jih vpravo."})],
+ [roundU("z1-voda",[3,4,5],legendRound("💧","💧 Rybník nebo potok",["🏪 Obchod","🌳 Les"],"Kapka znamená vodu.")),
+  roundU("z1-tunel",[3,4,5],legendRound("🕳️","🕳️ Vchod do tunelu",["💧 Rybník","🏪 Obchod"],"Díra v zemi je tunel.")),
+  roundU("z1-obchod",[3,4,5],legendRound("🏪","🏪 Obchod",["🌳 Starý strom","💧 Rybník"],"Domeček s nápisem je obchod.")),
+  roundU("z1-strom",[3,4,5],legendRound("🌳","🌳 Starý strom",["🕳️ Tunel","🏫 Škola"],"Strom na mapě znamená strom ve skutečnosti.")),
+  roundU("z1-skola",[3,4,5],legendRound("🏫","🏫 Škola",["🏪 Obchod","🕳️ Tunel"],"Budova s vlajkou je škola.")),
+  roundU("z1-most",[4,5],legendRound("🌉","🌉 Most přes vodu",["🕳️ Tunel","🌳 Les"],"Most vede přes řeku nebo potok.")),
+  roundU("z1-cesta1",[4,5],{q:"Tunel vede na východ a pak na jih. Kam se dostaneš, když vyjdeš?",
+   opts:[["↘️ Na jihovýchod od začátku",1],["↖️ Na severozápad od začátku",0],["⬆️ Přímo na sever",0]],
+   hint:"Východ je vpravo, jih je dolů. Dohromady vpravo dolů."}),
+  roundU("z1-cesta2",[4,5],{q:"Na mapě je obchod severně od rybníka. Kde je obchod?",
+   opts:[["⬆️ Nad rybníkem",1],["⬇️ Pod rybníkem",0],["➡️ Vpravo od rybníka",0]],
+   hint:"Sever je na mapě nahoře."}),
+  roundU("z1-cesta3",[5],{q:"Tunel vede na sever, potom na západ a nakonec na jih. Kde skončíš oproti začátku?",
+   opts:[["⬅️ Na západ od začátku",1],["➡️ Na východ od začátku",0],["⬆️ Na sever od začátku",0]],
+   hint:"Sever a jih se navzájem zruší. Zbude západ."}),
+  roundU("z1-cesta4",[5],{q:"Na mapě je nora jihozápadně od starého stromu. Kde je nora?",
+   opts:[["↙️ Vlevo dole od stromu",1],["↗️ Vpravo nahoře od stromu",0],["↘️ Vpravo dole od stromu",0]],
+   hint:"Jih je dolů, západ je vlevo."})],
+ [gridV("z2-a",[3,4],[[2,2]],[0,3],[4,0]),
+  gridV("z2-b",[3,4],[[1,1],[3,2]],[0,3],[4,0]),
+  gridV("z2-c",[3,4,5],[[2,2],[2,1],[4,2]],[0,3],[4,0]),
+  gridV("z2-d",[4,5],[[1,1],[2,2],[3,1],[3,3]],[0,3],[4,0]),
+  gridV("z2-e",[4,5],[[1,2],[2,0],[3,2],[4,1]],[0,3],[4,0]),
+  gridV("z2-f",[5],[[1,0],[1,2],[3,1],[3,3],[2,2]],[0,3],[4,0])],
+ [choiceV("z3-a",[3,4],"Zajda čeká u rybníka, který je na východě. Kterým východem půjdeš?",
    [["➡️ Východním východem k rybníku",1],["⬅️ Západním východem do lesa",0],["⬆️ Severním východem na kopec",0]],
-   "Rybník je na východě, tedy vpravo na mapě.");
-  else if(g===4)choiceTask("Zajda bydlí jižně od starého stromu a východně od rybníka. Kde ji najdeš?",
+   "Rybník je na východě, tedy vpravo na mapě."),
+  choiceV("z3-b",[3,4],"Slunce ráno vychází na východě. Kterým směrem se díváš, když vidíš východ slunce?",
+   [["➡️ Na východ",1],["⬅️ Na západ",0],["⬆️ Na sever",0]],
+   "Slunce vychází na východě a zapadá na západě."),
+  choiceV("z3-c",[3,4,5],"Zajda bydlí jižně od starého stromu a východně od rybníka. Kde ji najdeš?",
    [["↘️ Vpravo dole od stromu, za rybníkem",1],["↖️ Vlevo nahoře od stromu",0],["⬆️ Přímo na sever od rybníka",0]],
-   "Jih je dolů, východ je vpravo.");
-  else sequenceTask("Poslední kus cesty: jdi na sever, potom na východ, ještě jednou na východ a nakonec na jih. Klikej na směry ve správném pořadí.",
+   "Jih je dolů, východ je vpravo."),
+  seqV("z3-d",[4,5],"Poslední kus cesty: jdi na sever, potom na východ, ještě jednou na východ a nakonec na jih. Klikej na směry ve správném pořadí.",
    ["⬆️ Sever","➡️ Východ","➡️ Východ ","⬇️ Jih"],
-   "Sever, východ, východ, jih.");
- }
-};
+   "Sever, východ, východ, jih."),
+  seqV("z3-e",[4,5],"Poslední kus cesty: jdi na západ, potom na sever, potom na východ a nakonec na sever. Klikej na směry ve správném pořadí.",
+   ["⬅️ Západ","⬆️ Sever","➡️ Východ","⬆️ Sever "],
+   "Západ, sever, východ, sever."),
+  choiceV("z3-f",[5],"Vyjdeš z tunelu a starý strom máš na severozápadě, rybník na jihovýchodě. Kde stojíš?",
+   [["↘️ Jihovýchodně od stromu a severozápadně od rybníka",1],
+    ["↖️ Severozápadně od stromu i od rybníka",0],
+    ["⬆️ Přímo na sever od obou",0]],
+   "Když je strom od tebe na severozápadě, ty jsi od stromu na jihovýchodě.") ]
+];
 
-/* Fyzika — repair the ramp and understand why the scooter rolls */
-BUILDERS.fyzika=function(i){
- var g=S.grade;
- if(i===0){
-  var rounds=[
-   {q:"🔩 Prkno drží uvolněný šroub. Které nářadí potřebujeme?",
-    opts:[["🪛 Šroubovák",1],["🔨 Kladivo na hřebíky",0],["✂️ Nůžky",0]],
-    hint:"Šroub se dotahuje šroubovákem."},
-   {q:"📏 Nové prkno musí být stejně dlouhé jako staré. Čím to změříme?",
-    opts:[["📏 Metrem",1],["⚖️ Váhou",0],["🌡️ Teploměrem",0]],
-    hint:"Délka se měří metrem."}];
-  if(g>=4)rounds.push({q:"🪵 Prkno má třísky. Čím ho uhladíme?",
-   opts:[["🧽 Smirkovým papírem",1],["💧 Vodou",0],["🎨 Barvou",0]],
-   hint:"Smirkový papír dřevo obrousí do hladka."});
-  if(g>=5)rounds.push({q:"📐 Rampa nesmí být nakřivo. Čím zkontrolujeme, že je rovná?",
-   opts:[["🫧 Vodováhou",1],["🔦 Baterkou",0],["🧲 Magnetem",0]],
-   hint:"Bublina ve vodováze ukáže rovinu."});
-  roundsTask(rounds);
- }
- if(i===1){
-  /* experiment: try both ramps, then answer */
-  setQ("🧪 Pokus: pusť míček po obou rampách. Která ho rozjede rychleji?");
+/* Fyzika — rampa: nářadí, pokus se sklonem, tření a brzdění, bezpečnost */
+function rampV(id,grades,cfg){
+ /* cfg: [mildAngle, mildTime, steepAngle, steepTime] */
+ return V(id,grades,function(){
+  setQ("🧪 Pokus: pusť koloběžku po obou rampách. Která ji rozjede rychleji?");
   var demo=document.createElement("div");demo.className="rampdemo";$("task-body").appendChild(demo);
   var tried={};
-  [["Mírná rampa",12,1.7,24],["Strmá rampa",24,0.75,38]].forEach(function(r,idx){
+  [["Mírná rampa",cfg[0],cfg[1],24],["Strmá rampa",cfg[2],cfg[3],38]].forEach(function(r,idx){
    var box=document.createElement("div");box.className="rampbox";
    box.innerHTML='<div style="font-family:\'Baloo 2\';font-weight:800;font-size:19px">'+r[0]+'</div>'+
     '<div class="track"><div class="slope" style="transform:rotate('+r[1]+'deg)"></div>'+
@@ -18004,9 +18297,9 @@ BUILDERS.fyzika=function(i){
     btn.disabled=true;sfx("pop");
     ball.style.transition="left "+r[2]+"s ease-in, bottom "+r[2]+"s ease-in";
     requestAnimationFrame(function(){ball.style.left="calc(100% - 36px)";ball.style.bottom="2px";});
-    ghTimeout(function(){
+    later(function(){
      tried[idx]=true;
-     time.textContent=g>=5?("Čas: "+r[2].toFixed(2).replace(".",",")+" s"):"Dole!";
+     time.textContent=S.grade>=5?("Čas: "+r[2].toFixed(2).replace(".",",")+" s"):"Dole!";
      if(tried[0]&&tried[1])showAnswer();
     },r[2]*1000+80);
    };
@@ -18015,199 +18308,636 @@ BUILDERS.fyzika=function(i){
   var answered=false;
   function showAnswer(){
    if(answered)return;answered=true;
-   $("task-q").textContent=g>=5?"Která rampa rozjela koloběžku rychleji a proč?":"Která rampa rozjela koloběžku rychleji?";
+   $("task-q").textContent=S.grade>=5?"Která rampa rozjela koloběžku rychleji a proč?":"Která rampa rozjela koloběžku rychleji?";
    var wrap=document.createElement("div");wrap.className="opts";$("task-body").appendChild(wrap);
-   var opts=g>=5?
+   var opts=S.grade>=5?
     [["⛰️ Strmá — gravitace ji táhne dolů silněji",1],["🛝 Mírná — má delší čas se rozjet",0],["⚖️ Obě stejně",0]]:
     [["⛰️ Strmá rampa",1],["🛝 Mírná rampa",0],["⚖️ Obě stejně",0]];
    shuffle(opts).forEach(function(o){
     var b=document.createElement("button");b.className="opt";b.textContent=o[0];
     b.onclick=function(){
-     if(o[1]){b.classList.add("good");wrap.querySelectorAll("button").forEach(function(x){x.disabled=true});
+     if(o[1]){b.classList.add("good");wrap.querySelectorAll("button").forEach(function(x){x.disabled=true;});
       award(nextLabel(),nextTaskFn());}
      else{b.classList.add("bad");b.disabled=true;
-      wrong("Vzpomeneš si na pokus? Míček byl dole dřív na strmé rampě.");}
+      wrong("Vzpomeneš si na pokus? Koloběžka byla dole dřív na strmé rampě.");}
     };
     wrap.appendChild(b);});
   }
- }
- if(i===2){
-  var rounds=[
+ },{kind:"ramp",cfg:cfg});
+}
+POOLS.fyzika=[
+ [roundsV("f0-a",[3,4],[
+   {q:"🔩 Prkno drží uvolněný šroub. Které nářadí potřebujeme?",
+    opts:[["🪛 Šroubovák",1],["🔨 Kladivo na hřebíky",0],["✂️ Nůžky",0]],
+    hint:"Šroub se dotahuje šroubovákem."},
+   {q:"📏 Nové prkno musí být stejně dlouhé jako staré. Čím to změříme?",
+    opts:[["📏 Metrem",1],["⚖️ Váhou",0],["🌡️ Teploměrem",0]],
+    hint:"Délka se měří metrem."}]),
+  roundsV("f0-b",[3,4],[
+   {q:"🔨 Hřebík trčí z prkna. Čím ho zatlučeme?",
+    opts:[["🔨 Kladivem",1],["🪛 Šroubovákem",0],["📏 Metrem",0]],
+    hint:"Hřebíky se zatloukají kladivem."},
+   {q:"🪵 Prkno je moc dlouhé. Čím ho zkrátíme?",
+    opts:[["🪚 Pilkou",1],["✂️ Nůžkami na papír",0],["🧽 Houbičkou",0]],
+    hint:"Dřevo se řeže pilkou."}]),
+  roundsV("f0-c",[3,4,5],[
+   {q:"🪵 Prkno má třísky. Čím ho uhladíme?",
+    opts:[["🧽 Smirkovým papírem",1],["💧 Vodou",0],["🎨 Barvou",0]],
+    hint:"Smirkový papír dřevo obrousí do hladka."},
+   {q:"✂️ Drát trčí z prkna a píchá. Čím ho ustřihneme?",
+    opts:[["✂️ Kleštěmi na drát",1],["🪚 Pilkou na dřevo",0],["📏 Metrem",0]],
+    hint:"Drát se stříhá kleštěmi."},
+   {q:"🛹 Rampa klouže. Co na prkna nalepíme?",
+    opts:[["🏖️ Protiskluzové pásky",1],["🧊 Led",0],["💧 Vodu",0]],
+    hint:"Drsné pásky zvětší tření."}]),
+  roundsV("f0-d",[4,5],[
+   {q:"📐 Rampa nesmí být nakřivo. Čím zkontrolujeme, že je rovná?",
+    opts:[["🫧 Vodováhou",1],["🔦 Baterkou",0],["🧲 Magnetem",0]],
+    hint:"Bublina ve vodováze ukáže rovinu."},
+   {q:"🔩 Šroub je rezavý a nejde povolit. Co pomůže?",
+    opts:[["🛢️ Olej na šrouby a chvíli počkat",1],["💧 Polít ho vodou",0],["🔨 Udeřit do něj kladivem",0]],
+    hint:"Olej rez uvolní."},
+   {q:"🔩 Matice na kole je povolená. Čím ji dotáhneme?",
+    opts:[["🔧 Klíčem",1],["🪛 Šroubovákem na křížové šrouby",0],["✂️ Nůžkami",0]],
+    hint:"Matice se dotahují klíčem."}]),
+  roundsV("f0-e",[4,5],[
+   {q:"⏱️ Chceme změřit, jak rychle sjede koloběžka rampu. Čím?",
+    opts:[["⏱️ Stopkami",1],["📏 Metrem",0],["🌡️ Teploměrem",0]],
+    hint:"Čas se měří stopkami."},
+   {q:"🌡️ Venku mrzne a rampa je kluzká. Čím změříme teplotu?",
+    opts:[["🌡️ Teploměrem",1],["📏 Metrem",0],["⚖️ Váhou",0]],
+    hint:"Teplota se měří teploměrem."},
+   {q:"⚖️ Které prkno je těžší? Čím to zjistíme?",
+    opts:[["⚖️ Váhou",1],["📏 Metrem",0],["⏱️ Stopkami",0]],
+    hint:"Hmotnost se měří váhou."}]),
+  roundsV("f0-f",[5],[
+   {q:"📐 Sklon rampy chceme změřit přesně. Co nám pomůže?",
+    opts:[["📐 Úhloměr nebo vodováha s měřením sklonu",1],["⚖️ Váha",0],["🌡️ Teploměr",0]],
+    hint:"Sklon je úhel, měří se ve stupních."},
+   {q:"🧲 Spadl nám šroubek do trávy. Čím ho najdeme nejsnáz?",
+    opts:[["🧲 Magnetem, šroubek je kovový",1],["📏 Metrem",0],["💧 Vodou",0]],
+    hint:"Magnet přitahuje železo a ocel."},
+   {q:"🔦 V noře je tma a hledáme nářadí. Co potřebujeme?",
+    opts:[["🔦 Baterku",1],["🫧 Vodováhu",0],["🧲 Magnet",0]],
+    hint:"Ve tmě pomůže světlo."}])],
+ [rampV("f1-a",[3,4],[12,1.7,24,0.75]),
+  rampV("f1-b",[3,4],[10,1.9,22,0.85]),
+  rampV("f1-c",[3,4,5],[14,1.55,26,0.7]),
+  rampV("f1-d",[4,5],[12,1.7,28,0.65]),
+  rampV("f1-e",[4,5],[16,1.4,30,0.6]),
+  rampV("f1-f",[5],[15,1.45,32,0.55])],
+ [roundsV("f2-a",[3,4],[
    {q:"🛑 Kde koloběžka nejlíp zastaví?",
     opts:[["🛣️ Na suchém asfaltu",1],["🧊 Na ledu",0],["💧 Na mokrém listí",0]],
     hint:"Na ledu to klouže, brzdy skoro nefungují."},
    {q:"👟 Proč mají boty na podrážce vzorek?",
     opts:[["🦶 Aby neklouzaly — větší tření",1],["🎨 Aby byly hezké",0],["🌧️ Aby byly těžší",0]],
-    hint:"Vzorek se zakousne do země, to je tření."}];
-  if(g>=5)rounds.push({q:"❄️ V zimě se na kluzkou cestu sype písek. Proč?",
-   opts:[["🏖️ Písek zvětší tření a neklouže to",1],["☀️ Písek cestu ohřeje",0],["🧊 Písek led rozpustí jako sůl",0]],
-   hint:"Písek udělá povrch drsnější."});
-  roundsTask(rounds);
- }
- if(i===3){
-  if(g===3)sequenceTask("Před jízdou na rampě: klikaj tak, jak to má jít za sebou.",
-   ["⛑️ Nasadit helmu","🛑 Zkontrolovat brzdy","🛴 Jet"],"Nejdřív helma, potom brzdy.");
-  else if(g===4)sequenceTask("Před jízdou na rampě: klikaj tak, jak to má jít za sebou.",
-   ["⛑️ Nasadit helmu","🛑 Zkontrolovat brzdy","👀 Rozhlédnout se","🛴 Jet"],"Helma, brzdy, rozhlédnout se, jet.");
-  else sequenceTask("Před jízdou na rampě: klikaj tak, jak to má jít za sebou.",
+    hint:"Vzorek se zakousne do země, to je tření."}]),
+  roundsV("f2-b",[3,4],[
+   {q:"🛴 Kde pojede koloběžka nejrychleji dolů?",
+    opts:[["⛰️ Po strmé rampě",1],["🛣️ Po rovině",0],["⬆️ Do kopce",0]],
+    hint:"Gravitace táhne koloběžku dolů, na strmé rampě nejsilněji."},
+   {q:"🧊 Proč na ledu snadno uklouzneme?",
+    opts:[["🧊 Led je hladký a málo tře",1],["🧊 Led je moc drsný",0],["🧊 Led je těžký",0]],
+    hint:"Na hladkém ledu je malé tření."}]),
+  roundsV("f2-c",[3,4,5],[
+   {q:"❄️ V zimě se na kluzkou cestu sype písek. Proč?",
+    opts:[["🏖️ Písek zvětší tření a neklouže to",1],["☀️ Písek cestu ohřeje",0],["🧊 Písek led rozpustí jako sůl",0]],
+    hint:"Písek udělá povrch drsnější."},
+   {q:"🛑 Kde koloběžka zastaví nejhůř?",
+    opts:[["🧊 Na ledu",1],["🛣️ Na suchém asfaltu",0],["🏖️ Na písku",0]],
+    hint:"Na ledu je nejmenší tření."}]),
+  roundsV("f2-d",[4,5],[
+   {q:"🚲 Proč mají kola koloběžky gumové pneumatiky?",
+    opts:[["🛞 Guma dobře drží na zemi — větší tření",1],
+          ["🎨 Aby byla hezčí",0],
+          ["💧 Aby plavala na vodě",0]],
+    hint:"Guma se na asfaltu neklouže."},
+   {q:"🌧️ Po dešti je rampa mokrá. Co se změní?",
+    opts:[["💧 Je kluzčí, musíme jet opatrněji",1],
+          ["☀️ Je rychlejší a bezpečnější",0],
+          ["🛑 Brzdy fungují líp než na suchu",0]],
+    hint:"Voda mezi kolem a rampou zmenšuje tření."}]),
+  roundsV("f2-e",[4,5],[
+   {q:"🛴 Koloběžka sjíždí rampu sama, bez odrážení. Co ji táhne dolů?",
+    opts:[["🌍 Gravitace",1],["💨 Vítr",0],["🧲 Magnet v rampě",0]],
+    hint:"Gravitace táhne všechno k zemi."},
+   {q:"🎈 Balónek puštěný z ruky letí nahoru. Proč?",
+    opts:[["🎈 Je plný lehkého plynu, který stoupá",1],
+          ["🌍 Gravitace ho táhne nahoru",0],
+          ["💨 Vítr ho vždycky zvedne",0]],
+    hint:"V balónku je helium, lehčí než vzduch."}]),
+  roundsV("f2-f",[5],[
+   {q:"🛴 Dvě stejné rampy, jedna delší a mírnější. Na které bude koloběžka dole rychlejší, když startuje ze stejné výšky?",
+    opts:[["⚖️ Dole bude rychlost podobná, záleží hlavně na výšce",1],
+          ["⛰️ Na kratší bude vždycky mnohem rychlejší",0],
+          ["🛝 Na delší bude vždycky mnohem rychlejší",0]],
+    hint:"Rychlost dole určuje hlavně výška startu. Strmější rampa jen zrychlí dřív."},
+   {q:"🧊 Proč se na led sype sůl?",
+    opts:[["🧂 Sůl pomáhá ledu tát",1],["🏖️ Sůl funguje jako písek a zvětší tření",0],["☀️ Sůl led ohřeje",0]],
+    hint:"Slaná voda mrzne při nižší teplotě, led proto taje."},
+   {q:"🛑 Brzda koloběžky při brzdění hřeje. Proč?",
+    opts:[["🔥 Tření mění pohyb na teplo",1],["☀️ Slunce ji ohřívá",0],["💧 Voda v brzdě vře",0]],
+    hint:"Tření vždycky trochu hřeje."}])],
+ [seqV("f3-a",[3,4],"Před jízdou na rampě: klikaj tak, jak to má jít za sebou.",
+   ["⛑️ Nasadit helmu","🛑 Zkontrolovat brzdy","🛴 Jet"],"Nejdřív helma, potom brzdy."),
+  seqV("f3-b",[3,4],"Před jízdou na rampě: klikaj tak, jak to má jít za sebou.",
+   ["⛑️ Nasadit helmu","👀 Rozhlédnout se","🛴 Jet"],"Nejdřív helma, potom rozhlédnout se."),
+  seqV("f3-c",[3,4,5],"Před jízdou na rampě: klikaj tak, jak to má jít za sebou.",
+   ["⛑️ Nasadit helmu","🛑 Zkontrolovat brzdy","👀 Rozhlédnout se","🛴 Jet"],
+   "Helma, brzdy, rozhlédnout se, jet."),
+  seqV("f3-d",[4,5],"Před jízdou na rampě: klikaj tak, jak to má jít za sebou.",
    ["⛑️ Nasadit helmu a chrániče","🔧 Zkontrolovat rampu","🛑 Zkontrolovat brzdy","👀 Rozhlédnout se","🛴 Jet"],
-   "Nejdřív ochrana a kontrola, jízda až nakonec.");
- }
-};
+   "Nejdřív ochrana a kontrola, jízda až nakonec."),
+  seqV("f3-e",[4,5],"Opravujeme rampu: klikaj tak, jak to má jít za sebou.",
+   ["👀 Najít uvolněné prkno","🪛 Dotáhnout šrouby","🧽 Obrousit třísky","🛴 Vyzkoušet jízdu"],
+   "Nejdřív najít závadu, potom opravit, nakonec vyzkoušet."),
+  seqV("f3-f",[5],"Děláme pokus s rampou: klikaj tak, jak to má jít za sebou.",
+   ["🧪 Připravit obě rampy","⏱️ Změřit čas na mírné","⏱️ Změřit čas na strmé ","📝 Porovnat časy a říct závěr"],
+   "Nejdřív měříme, závěr děláme až nakonec.")]
+];
 
-/* Logika — open the burrow doors with patterns and riddles */
-BUILDERS.logika=function(i){
- var g=S.grade;
- if(i===0){
-  if(g===3)choiceTask("První dveře. Jaký obrázek patří na konec řady?",
-   [["🥕",1],["🍎",0],["🍐",0]],"Mrkev, jablko, mrkev, jablko… co dál?",
-   '<div class="seqrow">🥕 🍎 🥕 🍎 ❓</div>');
-  else if(g===4)choiceTask("První dveře. Jaký obrázek patří na konec řady?",
-   [["🔺",1],["🔵",0],["🟩",0]],"Trojúhelník a dvě kolečka se opakují.",
-   '<div class="seqrow">🔺 🔵 🔵 🔺 🔵 🔵 ❓</div>');
-  else choiceTask("První dveře. Jaké číslo patří na konec řady?",
-   [["16",1],["15",0],["14",0]],"Přičítá se 2, potom 3, potom 4…",
-   '<div class="seqrow">2 · 4 · 7 · 11 · ❓</div>');
- }
- if(i===1){
-  if(g===3)choiceTask("Druhé dveře. Jedna věc mezi ostatní nepatří. Která?",
+/* Logika — nora: vzory, co sem nepatří, kódy dveří, hádanky s dveřmi */
+function patternV(id,grades,shown,answer,wrongs,hint){
+ return choiceV(id,grades,"První dveře. Co patří na konec řady?",
+  [[answer,1]].concat(wrongs.map(function(w){return [w,0];})),hint,
+  '<div class="seqrow">'+shown+' ❓</div>');
+}
+function doorsHtml(list){
+ return '<div class="doors">'+list.map(function(d){
+  return '<div class="door" style="background:'+d[1]+'">'+d[0]+'</div>';}).join("")+"</div>";}
+POOLS.logika=[
+ [patternV("l0-a",[3,4],"🥕 🍎 🥕 🍎","🥕",["🍎","🍐"],"Mrkev, jablko, mrkev, jablko… co dál?"),
+  patternV("l0-b",[3,4],"⭐ 🌙 ⭐ 🌙","⭐",["🌙","☀️"],"Hvězda a měsíc se střídají."),
+  patternV("l0-c",[3,4,5],"🔺 🔵 🔵 🔺 🔵 🔵","🔺",["🔵","🟩"],"Trojúhelník a dvě kolečka se opakují."),
+  patternV("l0-d",[4,5],"2 · 4 · 6 · 8 ·","10",["9","12"],"Přičítá se vždycky 2."),
+  patternV("l0-e",[4,5],"2 · 4 · 7 · 11 ·","16",["15","14"],"Přičítá se 2, potom 3, potom 4…"),
+  patternV("l0-f",[5],"1 · 2 · 4 · 8 ·","16",["12","10"],"Každé číslo je dvojnásobek předchozího.")],
+ [choiceV("l1-a",[3,4],"Druhé dveře. Jedna věc mezi ostatní nepatří. Která?",
    [["🚗 Auto",1],["🍎 Jablko",0],["🍐 Hruška",0],["🍌 Banán",0]],
-   "Tři věci se dají sníst. Jedna ne.");
-  else if(g===4)choiceTask("Druhé dveře. Jedno číslo mezi ostatní nepatří. Které?",
-   [["7",1],["2",0],["4",0],["8",0]],"Tři čísla jsou sudá. Jedno je liché.");
-  else choiceTask("Druhé dveře. Jedna věc mezi ostatní nepatří. Která?",
+   "Tři věci se dají sníst. Jedna ne."),
+  choiceV("l1-b",[3,4],"Druhé dveře. Jedno zvíře mezi ostatní nepatří. Které?",
+   [["🐟 Ryba",1],["🐰 Králík",0],["🦔 Ježek",0],["🐿️ Veverka",0]],
+   "Tři zvířata žijí na souši. Jedno ve vodě."),
+  choiceV("l1-c",[3,4,5],"Druhé dveře. Jedno číslo mezi ostatní nepatří. Které?",
+   [["7",1],["2",0],["4",0],["8",0]],"Tři čísla jsou sudá. Jedno je liché."),
+  choiceV("l1-d",[4,5],"Druhé dveře. Jedna věc mezi ostatní nepatří. Která?",
    [["🥕 Mrkev",1],["🍎 Jablko",0],["🍐 Hruška",0],["🍑 Švestka",0]],
-   "Tři jsou ovoce. Jedna je zelenina.");
- }
- if(i===2){
-  if(g===3)sequenceTask("Třetí dveře mají kód. První je hvězda, poslední je měsíc a uprostřed je srdce.",
-   ["⭐","❤️","🌙"],"Hvězda, srdce, měsíc.");
-  else if(g===4)sequenceTask("Třetí dveře mají kód. První je čtyřlístek, druhá hvězda, předposlední srdce a poslední měsíc.",
-   ["🍀","⭐","❤️","🌙"],"Čtyřlístek, hvězda, srdce, měsíc.");
-  else sequenceTask("Třetí dveře mají kód. První je slunce, druhá kapka, prostřední hvězda, čtvrté srdce a poslední měsíc.",
-   ["☀️","💧","⭐","❤️","🌙"],"Slunce, kapka, hvězda, srdce, měsíc.");
- }
- if(i===3){
-  function doors(list){return '<div class="doors">'+list.map(function(d){
-   return '<div class="door" style="background:'+d[1]+'">'+d[0]+'</div>';}).join("")+"</div>";}
-  if(g===3)choiceTask("Poslední dveře. Klíč není za červenými dveřmi. Je za dveřmi s hvězdou. Které otevřeš?",
+   "Tři jsou ovoce. Jedna je zelenina."),
+  choiceV("l1-e",[4,5],"Druhé dveře. Jedno číslo mezi ostatní nepatří. Které?",
+   [["9",1],["6",0],["12",0],["18",0]],
+   "Tři čísla jsou sudá. Jedno je liché. Všechna jdou dělit třemi."),
+  choiceV("l1-f",[5],"Druhé dveře. Jedno číslo mezi ostatní nepatří. Které?",
+   [["15",1],["10",0],["20",0],["30",0]],
+   "Tři čísla jsou sudá. Jedno je liché. Všechna končí na 0 nebo 5.")],
+ [seqV("l2-a",[3,4],"Třetí dveře mají kód. První je hvězda, poslední je měsíc a uprostřed je srdce.",
+   ["⭐","❤️","🌙"],"Hvězda, srdce, měsíc."),
+  seqV("l2-b",[3,4],"Třetí dveře mají kód. První je slunce, uprostřed je kapka a poslední je hvězda.",
+   ["☀️","💧","⭐"],"Slunce, kapka, hvězda."),
+  seqV("l2-c",[3,4,5],"Třetí dveře mají kód. První je čtyřlístek, druhá hvězda, předposlední srdce a poslední měsíc.",
+   ["🍀","⭐","❤️","🌙"],"Čtyřlístek, hvězda, srdce, měsíc."),
+  seqV("l2-d",[4,5],"Třetí dveře mají kód. První je slunce, druhá kapka, prostřední hvězda, čtvrté srdce a poslední měsíc.",
+   ["☀️","💧","⭐","❤️","🌙"],"Slunce, kapka, hvězda, srdce, měsíc."),
+  seqV("l2-e",[4,5],"Třetí dveře mají kód. První je měsíc, druhá hvězda, prostřední slunce, čtvrtá kapka a poslední srdce.",
+   ["🌙","⭐","☀️","💧","❤️"],"Měsíc, hvězda, slunce, kapka, srdce."),
+  seqV("l2-f",[5],"Třetí dveře mají kód. První je srdce, druhá měsíc, prostřední čtyřlístek, čtvrtá kapka, pátá hvězda a poslední slunce.",
+   ["❤️","🌙","🍀","💧","⭐","☀️"],"Srdce, měsíc, čtyřlístek, kapka, hvězda, slunce.")],
+ [choiceV("l3-a",[3,4],"Poslední dveře. Klíč není za červenými dveřmi. Je za dveřmi s hvězdou. Které otevřeš?",
    [["🔵 Modré dveře s hvězdou ⭐",1],["🔴 Červené dveře s hvězdou ⭐",0],["🟢 Zelené dveře s měsícem 🌙",0]],
    "Hvězda ano, červená ne.",
-   doors([["⭐","#e8b4ac"],["⭐","#a8d4ec"],["🌙","#bfe3b0"]]));
-  else if(g===4)choiceTask("Poslední dveře. Klíč není za dveřmi s měsícem a není za zelenými dveřmi. Které otevřeš?",
+   doorsHtml([["⭐","#e8b4ac"],["⭐","#a8d4ec"],["🌙","#bfe3b0"]])),
+  choiceV("l3-b",[3,4],"Poslední dveře. Klíč je za zelenými dveřmi. Není za dveřmi s měsícem. Které otevřeš?",
+   [["🟢 Zelené dveře se sluncem ☀️",1],["🟢 Zelené dveře s měsícem 🌙",0],["🔵 Modré dveře se sluncem ☀️",0]],
+   "Zelená ano, měsíc ne.",
+   doorsHtml([["☀️","#bfe3b0"],["🌙","#bfe3b0"],["☀️","#a8d4ec"]])),
+  choiceV("l3-c",[3,4,5],"Poslední dveře. Klíč není za dveřmi s měsícem a není za zelenými dveřmi. Které otevřeš?",
    [["🔴 Červené dveře s hvězdou ⭐",1],["🟢 Zelené dveře s hvězdou ⭐",0],["🔵 Modré dveře s měsícem 🌙",0]],
    "Vyřaď měsíc a vyřaď zelenou. Co zbude?",
-   doors([["⭐","#e8b4ac"],["⭐","#bfe3b0"],["🌙","#a8d4ec"]]));
-  else choiceTask("Poslední dveře. Klíč je za dveřmi se srdcem, ale ne za modrými. Zároveň je za dveřmi, které nejsou zelené. Které otevřeš?",
+   doorsHtml([["⭐","#e8b4ac"],["⭐","#bfe3b0"],["🌙","#a8d4ec"]])),
+  choiceV("l3-d",[4,5],"Poslední dveře. Klíč je za dveřmi se srdcem, ale ne za modrými. Zároveň je za dveřmi, které nejsou zelené. Které otevřeš?",
    [["🔴 Červené dveře se srdcem ❤️",1],["🔵 Modré dveře se srdcem ❤️",0],["🟢 Zelené dveře se srdcem ❤️",0],["🟡 Žluté dveře s hvězdou ⭐",0]],
    "Musí platit obě nápovědy najednou: srdce, ne modrá, ne zelená.",
-   doors([["❤️","#e8b4ac"],["❤️","#a8d4ec"],["❤️","#bfe3b0"],["⭐","#f7e3a1"]]));
- }
-};
+   doorsHtml([["❤️","#e8b4ac"],["❤️","#a8d4ec"],["❤️","#bfe3b0"],["⭐","#f7e3a1"]])),
+  choiceV("l3-e",[4,5],"Poslední dveře. Klíč není za žlutými dveřmi a není za dveřmi s kapkou. Je za dveřmi s hvězdou. Které otevřeš?",
+   [["🔵 Modré dveře s hvězdou ⭐",1],["🟡 Žluté dveře s hvězdou ⭐",0],["🟢 Zelené dveře s kapkou 💧",0],["🔴 Červené dveře s měsícem 🌙",0]],
+   "Hvězda ano, žlutá ne, kapka ne.",
+   doorsHtml([["⭐","#a8d4ec"],["⭐","#f7e3a1"],["💧","#bfe3b0"],["🌙","#e8b4ac"]])),
+  choiceV("l3-f",[5],"Poslední dveře. Klíč je za dveřmi, které nejsou červené ani modré. Není na nich měsíc ani kapka. Je na nich slunce. Které otevřeš?",
+   [["🟢 Zelené dveře se sluncem ☀️",1],["🔴 Červené dveře se sluncem ☀️",0],["🔵 Modré dveře se sluncem ☀️",0],["🟡 Žluté dveře s měsícem 🌙",0]],
+   "Slunce ano, červená a modrá ne, měsíc ne.",
+   doorsHtml([["☀️","#bfe3b0"],["☀️","#e8b4ac"],["☀️","#a8d4ec"],["🌙","#f7e3a1"]]))]
+];
 
-/* Vlastivěda — put the village story together under the old tree */
-BUILDERS.vlastiveda=function(i){
- var g=S.grade;
- if(i===0){
-  if(g===3)sequenceTask("Slož příběh starého stromu. Klikej tak, jak to šlo za sebou.",
+/* Vlastivěda — starý strom: příběh vesnice, dřív a dnes, kronika, zápis */
+POOLS.vlastiveda=[
+ [seqV("v0-a",[3,4],"Slož příběh starého stromu. Klikej tak, jak to šlo za sebou.",
    ["🌱 Semínko","🌿 Malý stromek","🌳 Velký strom","🎉 Slavnost pod stromem"],
-   "Nejdřív semínko, nakonec slavnost.");
-  else if(g===4)sequenceTask("Slož příběh vesnice. Klikej tak, jak to šlo za sebou.",
+   "Nejdřív semínko, nakonec slavnost."),
+  seqV("v0-b",[3,4],"Slož příběh vesnice. Klikej tak, jak to šlo za sebou.",
    ["🌱 Lidé zasadili lípu","🏠 Kolem vyrostly domy","🏫 Postavili školu","🎉 Dnes je slavnost"],
-   "Lípa byla první, slavnost je dnes.");
-  else sequenceTask("Slož příběh vesnice podle letopočtů v kronice.",
+   "Lípa byla první, slavnost je dnes."),
+  seqV("v0-c",[3,4,5],"Slož příběh domu. Klikej tak, jak to šlo za sebou.",
+   ["🧱 Základy","🏠 Zdi a střecha","🪟 Okna a dveře","👨‍👩‍👧 Rodina se nastěhovala"],
+   "Nejdřív základy, nakonec se lidé nastěhují."),
+  seqV("v0-d",[4,5],"Slož příběh vesnice podle letopočtů v kronice.",
    ["1820 · zasazena lípa","1900 · postavena škola","1960 · otevřen obchod","dnes · slavnost pod lípou"],
-   "Nejstarší rok je první.");
- }
- if(i===1){
-  var rounds=[
-   {q:"🕯️ Dřív se svítilo svíčkou. Čím svítíme dnes?",
-    opts:[["💡 Elektrickou lampou",1],["🔥 Ohníčkem v pokoji",0],["🌙 Měsícem",0]],
-    hint:"Dnes máme elektřinu."},
-   {q:"🐴 Dřív lidé jezdili koňským povozem. Čím jezdí dnes?",
-    opts:[["🚗 Autem a autobusem",1],["🚀 Raketou do obchodu",0],["🛶 Loďkou po silnici",0]],
-    hint:"Povoz vystřídala auta."}];
-  if(g>=4)rounds.push({q:"✉️ Dřív zprávy nosil dopis. Jak si lidé píšou dnes?",
+   "Nejstarší rok je první."),
+  seqV("v0-e",[4,5],"Slož příběh dopisu dřív a dnes. Klikej tak, jak to šlo za sebou.",
+   ["✉️ Dopis psaný perem","🐴 Dopis veze koňský povoz","🚂 Dopis veze vlak","📱 Zpráva v telefonu"],
+   "Nejdřív pero a povoz, telefon je nejnovější."),
+  seqV("v0-f",[5],"Slož příběh vesnice podle letopočtů v kronice.",
+   ["1750 · první domy u potoka","1820 · zasazena lípa","1885 · postavena škola","1930 · první autobus","dnes · slavnost pod lípou"],
+   "Řaď od nejstaršího roku po dnešek.")],
+ [roundU("v1-svicka",[3,4,5],{q:"🕯️ Dřív se svítilo svíčkou. Čím svítíme dnes?",
+   opts:[["💡 Elektrickou lampou",1],["🔥 Ohníčkem v pokoji",0],["🌙 Měsícem",0]],
+   hint:"Dnes máme elektřinu."}),
+  roundU("v1-povoz",[3,4,5],{q:"🐴 Dřív lidé jezdili koňským povozem. Čím jezdí dnes?",
+   opts:[["🚗 Autem a autobusem",1],["🚀 Raketou do obchodu",0],["🛶 Loďkou po silnici",0]],
+   hint:"Povoz vystřídala auta."}),
+  roundU("v1-dopis",[3,4,5],{q:"✉️ Dřív zprávy nosil dopis. Jak si lidé píšou dnes?",
    opts:[["📱 Telefonem a zprávami",1],["🕊️ Holubem každý den",0],["📣 Křikem přes vesnici",0]],
-   hint:"Dnes zprávy letí telefonem."});
-  if(g>=5)rounds.push({q:"🪣 Dřív se voda nosila ze studny. Odkud teče dnes?",
+   hint:"Dnes zprávy letí telefonem."}),
+  roundU("v1-studna",[4,5],{q:"🪣 Dřív se voda nosila ze studny. Odkud teče dnes?",
    opts:[["🚰 Z vodovodu do kohoutku",1],["🌧️ Jen když prší",0],["💧 Z rybníka v kýblu",0]],
-   hint:"Vodovod přivede vodu až domů."});
-  roundsTask(rounds);
- }
- if(i===2){
-  if(g===3)choiceTask("Proč lidé zasadili lípu?",
+   hint:"Vodovod přivede vodu až domů."}),
+  roundU("v1-prani",[3,4,5],{q:"🧺 Dřív se prádlo pralo v neckách. Čím pereme dnes?",
+   opts:[["🧺 Pračkou",1],["🌊 V rybníce",0],["🪣 V kýblu deště",0]],
+   hint:"Dnes pere pračka."}),
+  roundU("v1-lednice",[3,4,5],{q:"🧊 Dřív se jídlo uchovávalo ve sklepě. Kam ho dáváme dnes?",
+   opts:[["🧊 Do lednice",1],["☀️ Na slunce",0],["🌳 Na strom",0]],
+   hint:"Lednice jídlo chladí."}),
+  roundU("v1-tabulka",[4,5],{q:"🏫 Dřív děti ve škole psaly na břidlicovou tabulku. Na co píšou dnes?",
+   opts:[["📓 Do sešitu",1],["🪨 Na kámen",0],["🍂 Na listí",0]],
+   hint:"Dnes máme sešity a propisky."}),
+  roundU("v1-obili",[4,5],{q:"🌾 Dřív se obilí mlátilo cepem. Čím se sklízí dnes?",
+   opts:[["🚜 Kombajnem",1],["✂️ Nůžkami",0],["🧹 Koštětem",0]],
+   hint:"Kombajn obilí poseká i vymlátí."}),
+  roundU("v1-topeni",[4,5],{q:"🪵 Dřív se topilo hlavně dřevem v kamnech. Čím topí mnoho domů dnes?",
+   opts:[["🔥 Radiátory s teplou vodou",1],["🧊 Ledem",0],["💡 Lampami",0]],
+   hint:"Teplá voda proudí do radiátorů."}),
+  roundU("v1-foto",[5],{q:"📷 Dřív fotograf vyvolával snímky v temné komoře. Jak fotíme dnes?",
+   opts:[["📱 Telefonem, snímek je hned vidět",1],["🎨 Malujeme každý snímek štětcem",0],["🕯️ Svíčkou na papír",0]],
+   hint:"Dnešní fotoaparáty jsou digitální."}),
+  roundU("v1-mapa",[5],{q:"🗺️ Dřív cestovatelé používali papírové mapy. Co jim pomáhá dnes?",
+   opts:[["📱 Navigace v telefonu",1],["🧭 Jen hvězdy ve dne",0],["🐴 Kůň, který zná cestu",0]],
+   hint:"Navigace ukazuje cestu na obrazovce."}),
+  roundU("v1-kniha",[3,4,5],{q:"📖 Dřív se knihy opisovaly ručně. Jak vznikají dnes?",
+   opts:[["🖨️ Tisknou se v tiskárně",1],["✍️ Každou opisuje jeden člověk",0],["🌳 Rostou na stromech",0]],
+   hint:"Tiskárna vyrobí mnoho knih rychle."})],
+ [choiceV("v2-a",[3,4],"Proč lidé zasadili lípu?",
    [["🌳 Aby měli stín a místo k setkávání",1],["🍎 Aby měli jablka",0],["🪵 Aby měli dřevo na topení",0]],
    "Přečti si, co se v kronice píše o stínu.",
-   '<div class="letter">Před dávnými lety zasadili lidé na návsi lípu. Chtěli mít stín a místo, kde se budou scházet. Lípa roste dodnes.<span class="from">— kronika vesnice</span></div>');
-  else if(g===4)choiceTask("Co se z kroniky dozvíš o škole?",
+   letterHtml("Před dávnými lety zasadili lidé na návsi lípu. Chtěli mít stín a místo, kde se budou scházet. Lípa roste dodnes.","kronika vesnice")),
+  choiceV("v2-b",[3,4],"Co se z kroniky dozvíš o škole?",
    [["🏫 Školu postavili, když vesnice vyrostla",1],["🏫 Škola tu byla dřív než lípa",0],["🏫 Školu nikdy nepostavili",0]],
    "Hledej v textu, kdy školu postavili.",
-   '<div class="letter">Když vesnice vyrostla a dětí přibylo, postavili lidé školu. První učitel bydlel hned vedle ní a učil děti číst i počítat.<span class="from">— kronika vesnice</span></div>');
-  else choiceTask("Jak poznáme, co se ve vesnici opravdu stalo?",
+   letterHtml("Když vesnice vyrostla a dětí přibylo, postavili lidé školu. První učitel bydlel hned vedle ní a učil děti číst i počítat.","kronika vesnice")),
+  choiceV("v2-c",[3,4,5],"Jak poznáme, co se ve vesnici opravdu stalo?",
    [["📖 Z kroniky a starých fotografií",1],["🧚 Z pohádky o vílách",0],["💭 Z toho, co si vymyslíme",0]],
    "Kronika a fotografie jsou důkazy o minulosti.",
-   '<div class="letter">Kronikář zapisuje, co se ve vesnici stalo, a schovává staré fotografie. Díky nim víme, jak vesnice vypadala dřív.<span class="from">— kronika vesnice</span></div>');
- }
- if(i===3){
-  if(g===3)sequenceTask("Napiš do kroniky větu o dnešku. Klikej na slova ve správném pořadí.",
-   ["Dnes","slavíme","pod","lípou."],"Začni slovem Dnes.");
-  else if(g===4)sequenceTask("Napiš do kroniky větu o dnešku. Klikej na slova ve správném pořadí.",
-   ["Drzoun","pomohl","vesnici","a","získal","razítko."],"Kdo pomohl vesnici?");
-  else sequenceTask("Napiš do kroniky větu o dnešku. Klikej na slova ve správném pořadí.",
-   ["Kdo","zná","příběh","své","vesnice,","ví,","kam","patří."],"Začni slovem Kdo.");
- }
-};
+   letterHtml("Kronikář zapisuje, co se ve vesnici stalo, a schovává staré fotografie. Díky nim víme, jak vesnice vypadala dřív.","kronika vesnice")),
+  choiceV("v2-d",[4,5],"Proč lidé postavili most přes potok?",
+   [["🌉 Aby se dostali na druhý břeh i po dešti",1],
+    ["🐟 Aby ryby mohly chodit po mostě",0],
+    ["🌳 Aby potok vyschl",0]],
+   "Co se stalo, když pršelo a potok se rozvodnil?",
+   letterHtml("Když hodně pršelo, potok se rozvodnil a lidé se nedostali na druhý břeh. Proto postavili pevný most, po kterém se chodí dodnes.","kronika vesnice")),
+  choiceV("v2-e",[4,5],"Co dělal dřív ve vesnici kovář?",
+   [["🔨 Vyráběl a opravoval kovové věci a podkovy",1],
+    ["🍞 Pekla chléb pro celou vesnici",0],
+    ["📚 Učil děti ve škole",0]],
+   "Kovář pracoval s kovem a ohněm.",
+   letterHtml("Ve vesnici byla kovárna. Kovář v ohni rozehříval železo a vyráběl podkovy, nářadí i opravoval vozy.","kronika vesnice")),
+  choiceV("v2-f",[5],"Proč kronikář zapisuje i obyčejné věci, ne jen slavnosti?",
+   [["📖 Aby budoucí lidé věděli, jak se dřív žilo",1],
+    ["🎉 Protože slavnosti jsou zakázané",0],
+    ["✍️ Aby měl plnou knihu a mohl ji prodat",0]],
+   "Kronika je paměť vesnice pro další generace.",
+   letterHtml("Kronikář zapisuje slavnosti i obyčejné dny: jaké bylo počasí, co se urodilo a kdo se narodil. Jednou to bude cenná vzpomínka na to, jak se tu žilo.","kronika vesnice"))],
+ [seqV("v3-a",[3,4],"Napiš do kroniky větu o dnešku. Klikej na slova ve správném pořadí.",
+   ["Dnes","slavíme","pod","lípou."],"Začni slovem Dnes."),
+  seqV("v3-b",[3,4],"Napiš do kroniky větu o dnešku. Klikej na slova ve správném pořadí.",
+   ["Lípa","dává","stín","celé","vesnici."],"Kdo dává stín?"),
+  seqV("v3-c",[3,4,5],"Napiš do kroniky větu o dnešku. Klikej na slova ve správném pořadí.",
+   ["Drzoun","pomohl","vesnici","a","získal","razítko."],"Kdo pomohl vesnici?"),
+  seqV("v3-d",[4,5],"Napiš do kroniky větu o dnešku. Klikej na slova ve správném pořadí.",
+   ["Starý","strom","pamatuje","mnoho","příběhů."],"Co pamatuje starý strom?"),
+  seqV("v3-e",[4,5],"Napiš do kroniky větu o dnešku. Klikej na slova ve správném pořadí.",
+   ["Kdo","zná","příběh","své","vesnice,","ví,","kam","patří."],"Začni slovem Kdo."),
+  seqV("v3-f",[5],"Napiš do kroniky větu o dnešku. Klikej na slova ve správném pořadí.",
+   ["Minulost","nás","učí,","jak","žít","dnes."],"Začni slovem Minulost.")]
+];
 
-/* Odpočinek — ramp tricks as a reward */
-BUILDERS.odpocinek=function(i){
- var g=S.grade;
- var tricks=[
-  {name:"výskok",cls:"jump",icon:"⬆️"},
-  {name:"otočka",cls:"spin",icon:"🔄"},
-  {name:"nožka",cls:"jump",icon:"🦶"},
-  {name:"velký skok přes kužely",cls:"big",icon:"🏆"}];
- var t=tricks[i];
- var zoneW=(g===3?30:(g===4?24:18))-i*2;      /* green zone width in % */
- var speed=(g===3?55:(g===4?70:85))+i*10;     /* marker % per second */
- setQ(t.icon+" Trik: "+t.name+". Zmáčkni tlačítko, až bude červená značka v zeleném poli!");
- var stage=document.createElement("div");stage.className="trick-stage";
- stage.innerHTML='<div class="uramp"></div><div id="ds-trick-rider">'+
-  '<img class="rabbit" src="assets/drzounova-skola/kralik-stoj.webp" alt="Drzoun">'+
-  '<img class="scoot" src="assets/drzounova-skola/kolobezka.webp" alt=""></div>';
- $("task-body").appendChild(stage);
- var meter=document.createElement("div");meter.className="meter";
- meter.innerHTML='<div class="zone" style="left:'+(50-zoneW/2)+'%;width:'+zoneW+'%"></div>'+
-  '<div class="zone perfect" style="left:46%;width:8%"></div>'+
-  '<div class="marker"></div>';
- $("task-body").appendChild(meter);
- var marker=meter.querySelector(".marker"),rider=stage.querySelector("#ds-trick-rider");
- var running=true,pos=0,dir=1;
- function tick(){if(!GH_ACTIVE||!running)return;
-  pos+=dir*speed*0.033;
-  if(pos>=100){pos=100;dir=-1;}
-  if(pos<=0){pos=0;dir=1;}
-  marker.style.left=pos+"%";
- }
- marker.style.left="0%";
- trickTimer=setInterval(tick,33);
- var btn=document.createElement("button");btn.className="bigbtn alt";
- btn.textContent="🛴 TRIK!";
- btn.onclick=function(){
-  if(!running)return;
-  var dist=Math.abs(pos-50);
-  if(dist<=zoneW/2){
-   running=false;clearInterval(trickTimer);trickTimer=null;btn.remove();
-   rider.className=t.cls;sfx("fanfare");
-   var pts=dist<=4?300:(dist<=zoneW/4?200:100);
-   ghTimeout(function(){award(nextLabel(),nextTaskFn(),pts);},650);
-  }else{
-   wrong("Skoro! Počkej si, až značka dojede do zeleného pole.");
+/* Odpočinek — rampa se Zajdou: triky na časování, pokaždé jiné */
+function trickV(id,slot,name,icon,cls){
+ return V(id,[3,4,5],function(){
+  var zoneW=(S.grade===3?30:(S.grade===4?24:18))-slot*2;
+  var speed=(S.grade===3?55:(S.grade===4?70:85))+slot*10;
+  setQ(icon+" Trik: "+name+". Zmáčkni tlačítko, až bude červená značka v zeleném poli!");
+  var stage=document.createElement("div");stage.className="trick-stage";
+  stage.innerHTML='<div class="uramp"></div><div id="ds-trick-rider">'+
+   '<img class="rabbit" src="assets/drzounova-skola/kralik-stoj.webp" alt="Drzoun">'+
+   '<img class="scoot" src="assets/drzounova-skola/kolobezka.webp" alt=""></div>';
+  $("task-body").appendChild(stage);
+  var meter=document.createElement("div");meter.className="meter";
+  meter.innerHTML='<div class="zone" style="left:'+(50-zoneW/2)+'%;width:'+zoneW+'%"></div>'+
+   '<div class="zone perfect" style="left:46%;width:8%"></div>'+
+   '<div class="marker"></div>';
+  $("task-body").appendChild(meter);
+  var marker=meter.querySelector(".marker"),rider=stage.querySelector("#ds-trick-rider");
+  var running=true,pos=0,dir=1;
+  function tick(){if(!GH_ACTIVE||!running)return;
+   pos+=dir*speed*0.033;
+   if(pos>=100){pos=100;dir=-1;}
+   if(pos<=0){pos=0;dir=1;}
+   marker.style.left=pos+"%";
   }
- };
- $("task-body").appendChild(document.createElement("br"));
- $("task-body").appendChild(btn);
-};
+  marker.style.left="0%";
+  trickTimer=setInterval(tick,33);
+  var btn=document.createElement("button");btn.className="bigbtn alt";
+  btn.textContent="🛴 TRIK!";
+  btn.onclick=function(){
+   if(!running)return;
+   var dist=Math.abs(pos-50);
+   if(dist<=zoneW/2){
+    running=false;clearInterval(trickTimer);trickTimer=null;btn.remove();
+    rider.className=cls;sfx("fanfare");
+    var pts=dist<=4?300:(dist<=zoneW/4?200:100);
+    later(function(){award(nextLabel(),nextTaskFn(),pts);},650);
+   }else{
+    wrong("Skoro! Počkej si, až značka dojede do zeleného pole.");
+   }
+  };
+  $("task-body").appendChild(document.createElement("br"));
+  $("task-body").appendChild(btn);
+ },{kind:"trick",name:name});
+}
+function trickPool(slot,list){
+ return list.map(function(t,i){
+  return trickV("o"+slot+"-"+(i+1),slot,t[0],t[1],t[2]);});
+}
+POOLS.odpocinek=[
+ trickPool(0,[["výskok","⬆️","jump"],["malý skok","🐰","jump"],
+  ["otočka","🔄","spin"],["nožka","🦶","jump"],["dřep na rampě","⬇️","jump"],
+  ["mávnutí Zajdě","👋","jump"],["skok přes čáru","〰️","jump"],
+  ["zastavení na vrcholu","🏔️","jump"]]),
+ trickPool(1,[["velký výskok","⬆️","big"],["otočka o půl","🔄","spin"],
+  ["nožka vzadu","🦶","jump"],["skok s otočkou","🌀","spin"],
+  ["jízda po zadním kole","🛴","jump"],["skok přes kužel","🚧","big"],
+  ["dotek rukou rampy","✋","jump"],["dvojitý výskok","⬆️","big"]]),
+ trickPool(2,[["celá otočka","🔄","spin"],["skok přes dva kužely","🚧","big"],
+  ["nožka do strany","🦶","jump"],["jízda po zadním kole přes rampu","🛴","big"],
+  ["skok s mávnutím","👋","big"],["otočka ve vzduchu","🌀","spin"],
+  ["skok pozadu","⬅️","jump"],["vrcholová otočka","🏔️","spin"]]),
+ trickPool(3,[["velký skok přes kužely","🏆","big"],["dvojitá otočka","🔄","spin"],
+  ["skok přes celou rampu","🌈","big"],["otočka a nožka","🌀","spin"],
+  ["nejvyšší výskok","🚀","big"],["skok s dotekem","✋","big"],
+  ["otočka pozadu","⬅️","spin"],["závěrečný trik pro Zajdu","🎉","big"]])
+];
+
+/* ---- rozšíření zásoby: přes 200 úkolů pro každý ročník ---- */
+function shopUnit(slot,grade,fn,cfg,id){
+ return V(id,[grade],function(){fn(cfg);},{kind:"shop",slot:slot,cfg:cfg});}
+(function(){
+ var crates={3:[[12,3,"🍎","jablek"],[16,4,"🥕","mrkví"],[15,5,"🍐","hrušek"],[21,3,"🥔","brambor"]],
+  4:[[32,8,"🍎","jablek"],[35,7,"🥕","mrkví"],[48,8,"🍐","hrušek"],[54,9,"🥔","brambor"]],
+  5:[[64,8,"🍎","jablek"],[72,9,"🥕","mrkví"],[70,10,"🍐","hrušek"],[66,11,"🥔","brambor"]]};
+ var baskets={
+  3:[[["🍞","Chléb",22],["🧀","Sýr",31],["🥛","Mléko",17]],
+     [["🍎","Jablka",26],["🍯","Med",38],["🥚","Vejce",23]],
+     [["🥕","Mrkev",19],["🍞","Chléb",28],["🧀","Sýr",34]],
+     [["🥛","Mléko",21],["🍎","Jablka",24],["🍯","Med",36]]],
+  4:[[["🍞","Chléb",35],["🧀","Sýr",49],["🥛","Mléko",26]],
+     [["🍎","Jablka",42],["🍯","Med",68],["🥚","Vejce",39]],
+     [["🥕","Mrkev",33],["🍞","Chléb",38],["🧀","Sýr",54]],
+     [["🥛","Mléko",29],["🍎","Jablka",46],["🍯","Med",72]]],
+  5:[[["🍞","Chléb",51],["🧀","Sýr",78],["🥛","Mléko",44]],
+     [["🍎","Jablka",69],["🍯","Med",94],["🥚","Vejce",61]],
+     [["🥕","Mrkev",47],["🍞","Chléb",56],["🧀","Sýr",83]],
+     [["🥛","Mléko",42],["🍎","Jablka",73],["🍯","Med",97]]]};
+ var changes={3:[[100,58],[100,71],[100,39],[100,92]],
+  4:[[200,118],[200,173],[500,289],[200,64]],
+  5:[[500,317],[500,458],[1000,724],[500,186]]};
+ var shelves={3:[[3,12,"🍶","jogurtů"],[4,24,"🍮","pudinků"],[6,30,"🧀","sýrů"],[3,21,"🍶","jogurtů"]],
+  4:[[7,49,"🍶","jogurtů"],[6,54,"🍮","pudinků"],[8,64,"🧀","sýrů"],[5,35,"🍶","jogurtů"]],
+  5:[[8,64,"🍶","jogurtů"],[9,72,"🍮","pudinků"],[7,56,"🧀","sýrů"],[8,56,"🍶","jogurtů"]]};
+ [3,4,5].forEach(function(g){
+  crates[g].forEach(function(cfg,i){
+   POOLS.matematika[0].push(shopUnit(0,g,shopCrates,cfg,"m0-g"+g+"-x"+(i+1)));});
+  baskets[g].forEach(function(cfg,i){
+   POOLS.matematika[1].push(shopUnit(1,g,shopBasket,cfg,"m1-g"+g+"-x"+(i+1)));});
+  changes[g].forEach(function(cfg,i){
+   POOLS.matematika[2].push(shopUnit(2,g,shopChange,cfg,"m2-g"+g+"-x"+(i+1)));});
+  shelves[g].forEach(function(cfg,i){
+   POOLS.matematika[3].push(shopUnit(3,g,shopShelf,cfg,"m3-g"+g+"-x"+(i+1)));});
+ });
+})();
+
+POOLS.cestina[0].push(
+ choiceV("c0-g3-a",[3],"Přečti dopis. Kam má Drzoun jít?",
+  [["🌲 Do lesa",1],["🏪 Do obchodu",0],["💧 K rybníku",0]],
+  "Sova Rozárka čeká v lese.",
+  letterHtml("Ahoj Drzoune! Čekám na tebe v lese u starého dubu. Přijď prosím brzy.","sova Rozárka")+SIGNS_HTML),
+ choiceV("c0-g3-b",[3],"Přečti dopis. Kam má Drzoun jít?",
+  [["🚪 Do nory",1],["🌲 Do lesa",0],["🏪 Do obchodu",0]],
+  "Ježek Tonda bydlí v noře.",
+  letterHtml("Ahoj Drzoune! Přijď ke mně do nory, ukážu ti nový tunel.","ježek Tonda")+SIGNS_HTML),
+ choiceV("c0-g3-c",[3],"Přečti dopis. Kam má Drzoun jít?",
+  [["💧 K rybníku",1],["🚪 Do nory",0],["🌲 Do lesa",0]],
+  "U rybníka čeká Zajda s loďkou.",
+  letterHtml("Drzoune, u rybníka mám loďku. Přijď se svézt po vodě!","Zajda")+SIGNS_HTML),
+ choiceV("c0-g5-a",[5],"Přečti dopis a cedule. Kam má Drzoun jít jako první?",
+  [["🏪 Do obchodu",1],["🌲 Do lesa",0],["💧 K rybníku",0]],
+  "Nejdřív musí koupit provázek, teprve potom může do lesa.",
+  letterHtml("Drzoune, než půjdeš do lesa pro šišky, kup prosím v obchodě provázek. K rybníku dnes nechoď, voda je studená.","sova Rozárka")+SIGNS_HTML));
+POOLS.cestina[1].push(
+ choiceV("c1-g3-a",[3],"Co má Drzoun přinést?",
+  [["🍞 Chléb",1],["🥕 Mrkev",0],["🧀 Sýr",0]],
+  "V dopise je napsané, co došlo.",
+  letterHtml("Ahoj Drzoune! Došel mi chléb. Přines mi prosím jeden chléb z obchodu.","Zajda")),
+ choiceV("c1-g3-b",[3],"Kde se mají sejít?",
+  [["🌳 Pod starým stromem",1],["🏪 V obchodě",0],["💧 U rybníka",0]],
+  "Hledej v dopise místo setkání.",
+  letterHtml("Ahoj Drzoune! Sejdeme se pod starým stromem. Budu tam čekat po obědě.","Zajda")),
+ choiceV("c1-g3-c",[3],"Proč Zajda píše Drzounovi?",
+  [["🎉 Zve ho na slavnost",1],["🛴 Chce jeho koloběžku",0],["🍞 Chce chléb",0]],
+  "Co se bude pod stromem dít?",
+  letterHtml("Ahoj Drzoune! Pod starým stromem bude slavnost. Přijď taky, bude hudba a tanec!","Zajda")),
+ choiceV("c1-g5-a",[5],"Co z dopisu vyplývá?",
+  [["📦 Balíček ještě není u Zajdy",1],
+   ["📦 Balíček už Zajda dostala",0],
+   ["📦 Balíček se ztratil v obchodě",0]],
+  "Krtek teprve hledá cestu tunelem.",
+  letterHtml("Drzoune, balíček pro Zajdu mám pořád u sebe. Tunely se mi pletou a cestu teprve hledám. Pomůžeš mi?","krtek Vilda")));
+POOLS.cestina[2].push(
+ roundU("c2-g3-a",[3],{q:"Která cedule je napsaná správně?",
+  opts:[["ŠKOLA",1],["SKOLA",0],["ŠKOLLA",0]],hint:"Škola začíná písmenem Š."}),
+ roundU("c2-g3-b",[3],{q:"Která cedule je napsaná správně?",
+  opts:[["KNIHA",1],["KŇIHA",0],["KNIHHA",0]],hint:"Kniha se píše s N."}),
+ roundU("c2-g3-c",[3],{q:"Která cedule je napsaná správně?",
+  opts:[["PTÁK",1],["PTAK",0],["PTÁG",0]],hint:"Pták má dlouhé Á a na konci K."}),
+ roundU("c2-g3-d",[3],{q:"Která cedule je napsaná správně?",
+  opts:[["ZAHRADA",1],["ZAHRADDA",0],["SAHRADA",0]],hint:"Zahrada začíná písmenem Z."}),
+ roundU("c2-g5-a",[5],{q:"Která cedule je napsaná správně?",
+  opts:[["CHRÁNĚNÉ ÚZEMÍ",1],["CHRÁNĚNÉ ÚZEMÝ",0],["HRÁNĚNÉ ÚZEMÍ",0]],
+  hint:"Chráněné začíná CH, území má na konci Í."}));
+POOLS.cestina[3].push(
+ seqV("c3-g3-a",[3],"Slož větu na pohlednici. Klikej na slova ve správném pořadí.",
+  ["Sova","sedí","na","stromě."],"Kdo sedí na stromě?"),
+ seqV("c3-g3-b",[3],"Slož větu na pohlednici. Klikej na slova ve správném pořadí.",
+  ["Ryba","plave","v","rybníce."],"Kdo plave v rybníce?"),
+ seqV("c3-g5-a",[5],"Slož větu na pohlednici. Klikej na slova ve správném pořadí.",
+  ["Dobrá","zpráva","potěší","každého","přítele."],"Začni slovy Dobrá zpráva."));
+
+POOLS.prirodoveda[0].push(
+ roundU("p0-g3-a",[3],{q:"🦢 Labuť na rybníce potřebuje…",
+  opts:[["💧 Čistou vodu a klid",1],["🍞 Chléb každý den",0],["🏠 Boudu na stromě",0]],
+  hint:"Chléb vodním ptákům škodí."}),
+ roundU("p0-g3-b",[3],{q:"🐞 Beruška na louce hledá…",
+  opts:[["🌿 Mšice na rostlinách",1],["🍯 Med v obchodě",0],["💧 Rybník",0]],
+  hint:"Beruška jí mšice a pomáhá rostlinám."}),
+ roundU("p0-g3-c",[3],{q:"🦗 Kobylka na louce potřebuje…",
+  opts:[["🌿 Trávu a květy",1],["🧊 Led",0],["🏜️ Písek bez rostlin",0]],
+  hint:"Kobylka jí rostliny."}));
+POOLS.prirodoveda[1].push(
+ pickV("p1-g3-a",[3],"Na louce je nepořádek. Klepni na věci, které do přírody nepatří, a ukliď je.",
+  [["🥤 Kelímek",1],["🧴 Plastová láhev",1],
+   ["🌼 Květina",0],["🌿 Tráva",0],["🪨 Kámen",0]],
+  "Květina, tráva a kámen na louku patří."),
+ pickV("p1-g3-b",[3],"U potoka je nepořádek. Klepni na věci, které do přírody nepatří, a ukliď je.",
+  [["🥫 Plechovka",1],["🛍️ Igelitový sáček",1],
+   ["🍂 List",0],["🪨 Kámen",0],["🌿 Kapradí",0]],
+  "List, kámen a kapradí k potoku patří."));
+POOLS.prirodoveda[2].push(
+ seqV("p2-g3-a",[3],"Slož příběh kuřete. Klikej tak, jak jdou za sebou.",
+  ["🥚 Vajíčko","🐣 Kuřátko","🐔 Slepice"],"Nejdřív je vajíčko."),
+ seqV("p2-g3-b",[3],"Slož příběh jabloně. Klikej tak, jak jdou za sebou.",
+  ["🌰 Semínko","🌱 Malý stromek","🌸 Květ","🍎 Jablko"],
+  "Nejdřív semínko, nakonec jablko."));
+POOLS.prirodoveda[3].push(
+ roundU("p3-g3-a",[3],{q:"🐝 Včela vletěla do pokoje. Co uděláme?",
+  opts:[["🪟 Otevřeme okno a necháme ji vyletět",1],
+        ["🤲 Chytíme ji do ruky",0],
+        ["🧹 Zaženeme ji koštětem",0]],
+  hint:"Včela hledá cestu ven. Rukou ji nechytáme, mohla by bodnout."}),
+ roundU("p3-g3-b",[3],{q:"🌱 Zasadili jsme stromek a je sucho. Co potřebuje?",
+  opts:[["💧 Zalít vodou",1],["🧊 Led",0],["🌑 Tmu",0]],
+  hint:"Mladý stromek potřebuje vodu."}),
+ roundU("p3-g3-c",[3],{q:"🗑️ Na louce leží obal od bonbonu. Co uděláme?",
+  opts:[["🧹 Odneseme ho do popelnice",1],["🌿 Schováme ho do trávy",0],["💧 Hodíme ho do potoka",0]],
+  hint:"Odpadky patří do popelnice."}));
+
+POOLS.zemepis[1].push(
+ roundU("z1-g3-a",[3],{q:"Na mapě je značka 🏪. Co to znamená?",
+  opts:[["🏪 Obchod",1],["🏫 Škola",0],["🌳 Les",0]],hint:"Domeček s nápisem je obchod."}),
+ roundU("z1-g3-b",[3],{q:"Na mapě je značka 🌳. Co to znamená?",
+  opts:[["🌳 Strom",1],["💧 Rybník",0],["🕳️ Tunel",0]],hint:"Strom na mapě znamená strom."}));
+POOLS.zemepis[2].push(
+ gridV("z2-g3-a",[3],[[2,1]],[0,3],[4,0]),
+ gridV("z2-g3-b",[3],[[1,2],[3,1]],[0,3],[4,0]),
+ gridV("z2-g3-c",[3],[[2,3],[2,1]],[0,3],[4,0]));
+POOLS.zemepis[3].push(
+ choiceV("z3-g3-a",[3],"Na mapě je sever nahoře. Kde je na mapě jih?",
+  [["⬇️ Dole",1],["⬆️ Nahoře",0],["➡️ Vpravo",0]],"Jih je proti severu."),
+ choiceV("z3-g3-b",[3],"Na mapě je východ vpravo. Kde je na mapě západ?",
+  [["⬅️ Vlevo",1],["➡️ Vpravo",0],["⬇️ Dole",0]],"Západ je proti východu."),
+ choiceV("z3-g3-c",[3],"Zajda čeká na severu. Kterým východem půjdeš?",
+  [["⬆️ Severním východem",1],["⬇️ Jižním východem",0],["⬅️ Západním východem",0]],
+  "Sever je na mapě nahoře."));
+
+POOLS.fyzika[0].push(
+ roundU("f0-g3-a",[3],{q:"🧲 Kovový šroubek spadl do trávy. Čím ho najdeme?",
+  opts:[["🧲 Magnetem",1],["📏 Metrem",0],["💧 Vodou",0]],
+  hint:"Magnet přitahuje kov."}),
+ roundU("f0-g3-b",[3],{q:"🔦 V noře je tma. Co potřebujeme?",
+  opts:[["🔦 Baterku",1],["🫧 Vodováhu",0],["📏 Metr",0]],hint:"Ve tmě pomůže světlo."}),
+ roundU("f0-g3-c",[3],{q:"📐 Chceme nakreslit rovnou čáru. Co použijeme?",
+  opts:[["📐 Pravítko",1],["🧽 Houbičku",0],["🔨 Kladivo",0]],
+  hint:"Pravítko vede tužku rovně."}));
+POOLS.fyzika[1].push(rampV("f1-g3-a",[3],[11,1.8,23,0.8]));
+POOLS.fyzika[2].push(
+ roundU("f2-g3-a",[3],{q:"⛸️ Proč brusle na ledu dobře kloužou?",
+  opts:[["🧊 Led je hladký a málo tře",1],["🧊 Led je drsný",0],["⛸️ Brusle jsou těžké",0]],
+  hint:"Na hladkém ledu je malé tření."}),
+ roundU("f2-g3-b",[3],{q:"👟 Proč na kluzké podlaze pomáhají boty s podrážkou?",
+  opts:[["🦶 Podrážka víc tře a neklouže",1],["🎨 Boty jsou hezčí",0],["💧 Boty podlahu vysuší",0]],
+  hint:"Drsná podrážka zvětší tření."}));
+POOLS.fyzika[3].push(
+ seqV("f3-g3-a",[3],"Před jízdou na rampě: klikaj tak, jak to má jít za sebou.",
+  ["⛑️ Nasadit helmu","👀 Rozhlédnout se","🛴 Jet"],"Nejdřív helma."),
+ seqV("f3-g3-b",[3],"Před jízdou na rampě: nejdřív zkontroluj brzdy, potom si nasaď helmu a nakonec jeď. Klikej ve správném pořadí.",
+  ["🛑 Zkontrolovat brzdy","⛑️ Nasadit helmu","🛴 Jet"],
+  "Brzdy a helma před jízdou."));
+
+POOLS.vlastiveda[0].push(
+ seqV("v0-g3-a",[3],"Slož příběh lípy. Klikej tak, jak to šlo za sebou.",
+  ["🌱 Malá lípa","🌿 Rostoucí lípa","🌳 Velká lípa","🎉 Slavnost pod lípou"],
+  "Lípa roste pomalu, slavnost je dnes."),
+ seqV("v0-g3-b",[3],"Slož příběh školy. Klikej tak, jak to šlo za sebou.",
+  ["🧱 Stavba školy","🏫 Nová škola","👧 Děti se učí","🎉 Slavnost ve škole"],
+  "Nejdřív se škola postaví, potom se v ní učí."));
+POOLS.vlastiveda[1].push(
+ roundU("v1-g3-a",[3],{q:"✍️ Dřív se psalo husím brkem. Čím píšeme dnes?",
+  opts:[["🖊️ Propiskou",1],["🪶 Brkem každý den",0],["🌿 Klackem",0]],
+  hint:"Dnes máme propisky a tužky."}),
+ roundU("v1-g3-b",[3],{q:"🌉 Dřív lidé přecházeli potok brodem. Kudy chodí dnes?",
+  opts:[["🌉 Po mostě",1],["💧 Vodou",0],["🌳 Po stromě",0]],
+  hint:"Most vede přes vodu suchou nohou."}));
+POOLS.vlastiveda[2].push(
+ choiceV("v2-g3-a",[3],"Proč lidé zasadili u školy květiny?",
+  [["🌸 Aby to u školy bylo hezké a včely měly květy",1],
+   ["🍎 Aby měli jablka",0],
+   ["🪵 Aby měli dřevo",0]],
+  "Květiny zdobí a pomáhají včelám.",
+  letterHtml("Děti zasadily u školy květiny. Na jaře rozkvetly, včely na ně létaly a u školy bylo veselo.","kronika vesnice")),
+ choiceV("v2-g3-b",[3],"Proč lidé postavili pod lípou lavičku?",
+  [["🪑 Aby si mohli sednout do stínu a povídat si",1],
+   ["🌳 Aby lípa nemohla růst",0],
+   ["🐟 Aby ryby měly kde sedět",0]],
+  "Lavička pod stromem je na odpočinek.",
+  letterHtml("Pod lípou postavili lidé lavičku. Sedávají na ní ve stínu a vyprávějí si příběhy.","kronika vesnice")));
+POOLS.vlastiveda[3].push(
+ seqV("v3-g3-a",[3],"Napiš do kroniky větu o dnešku. Klikej na slova ve správném pořadí.",
+  ["Děti","si","hrají","pod","lípou."],"Kdo si hraje pod lípou?"),
+ seqV("v3-g3-b",[3],"Napiš do kroniky větu o dnešku. Klikej na slova ve správném pořadí.",
+  ["Slunce","svítí","na","vesnici."],"Co svítí na vesnici?"));
+
+POOLS.logika[0].push(
+ patternV("l0-g3-a",[3],"🔵 🟢 🔵 🟢","🔵",["🟢","🔴"],"Modrá a zelená se střídají."),
+ patternV("l0-g3-b",[3],"5 · 10 · 15 · 20 ·","25",["21","30"],"Přičítá se vždycky 5."));
+POOLS.logika[1].push(
+ choiceV("l1-g3-a",[3],"Druhé dveře. Jedna věc mezi ostatní nepatří. Která?",
+  [["🚗 Auto",1],["🐶 Pes",0],["🐱 Kočka",0],["🐰 Králík",0]],
+  "Tři jsou zvířata. Jedna věc ne."),
+ choiceV("l1-g3-b",[3],"Druhé dveře. Jedna věc mezi ostatní nepatří. Která?",
+  [["🍎 Jablko",1],["🔵 Kruh",0],["🟩 Čtverec",0],["🔺 Trojúhelník",0]],
+  "Tři jsou tvary. Jedna věc ne."));
+POOLS.logika[2].push(
+ seqV("l2-g3-a",[3],"Třetí dveře mají kód. První je slunce, uprostřed je hvězda a poslední je srdce.",
+  ["☀️","⭐","❤️"],"Slunce, hvězda, srdce."),
+ seqV("l2-g3-b",[3],"Třetí dveře mají kód. První je kapka, uprostřed je měsíc a poslední je čtyřlístek.",
+  ["💧","🌙","🍀"],"Kapka, měsíc, čtyřlístek."));
+POOLS.logika[3].push(
+ choiceV("l3-g3-a",[3],"Poslední dveře. Klíč je za modrými dveřmi se sluncem. Které otevřeš?",
+  [["🔵 Modré dveře se sluncem ☀️",1],["🔴 Červené dveře se sluncem ☀️",0],["🔵 Modré dveře s měsícem 🌙",0]],
+  "Modrá a slunce.",
+  doorsHtml([["☀️","#a8d4ec"],["☀️","#e8b4ac"],["🌙","#a8d4ec"]])),
+ choiceV("l3-g3-b",[3],"Poslední dveře. Klíč není za zelenými dveřmi. Je za dveřmi s měsícem. Které otevřeš?",
+  [["🔵 Modré dveře s měsícem 🌙",1],["🟢 Zelené dveře s měsícem 🌙",0],["🔴 Červené dveře s hvězdou ⭐",0]],
+  "Měsíc ano, zelená ne.",
+  doorsHtml([["🌙","#a8d4ec"],["🌙","#bfe3b0"],["⭐","#e8b4ac"]])));
+
+/* flatten round groups into single tracked questions */
+Object.keys(POOLS).forEach(function(placeId){
+ POOLS[placeId]=POOLS[placeId].map(function(slotUnits){
+  var out=[];
+  slotUnits.forEach(function(u){
+   if(Array.isArray(u))out=out.concat(u);else out.push(u);
+  });
+  return out;
+ });
+});
+/* POOL-DATA-END */
 
 /* ---------- final: the guard gives the licence ---------- */
 function goFinal(){
@@ -18241,7 +18971,7 @@ function showLicense(){
 $("btn-ride").onclick=function(){
  $("license-overlay").classList.remove("on");sfx("fanfare");
  $("ride-wrap").classList.add("riding");
- ghTimeout(goMap,4000);
+ later(goMap,4000);
 };
 $("btn-license-map").onclick=function(){$("license-overlay").classList.remove("on");sfx("pop");goMap();};
 /* ---------- notebook / hud buttons ---------- */
