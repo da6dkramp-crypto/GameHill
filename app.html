@@ -2633,7 +2633,8 @@
   height:100%;
   padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 #play-povolani h1, #play-povolani h2, #play-povolani h3, #play-povolani .pv-baloo{font-family:"Baloo 2","Nunito",sans-serif}
-#play-povolani button{font-family:inherit; cursor:pointer; border:none; color:inherit}
+#play-povolani button{font-family:inherit; cursor:pointer; border:none; color:inherit; touch-action:manipulation; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none}
+#play-povolani button img{pointer-events:none; -webkit-user-drag:none}
 #play-povolani button:focus-visible{outline:3px solid var(--pv-teal); outline-offset:2px}
 #play-povolani .pv-wrap{max-width:1020px;margin:0 auto;padding:10px 14px 28px}
 #play-povolani .pv-topbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0 10px}
@@ -20449,19 +20450,26 @@ const hard = () => prog.diff==="hard";
 const optCount = () => hard()?4:3;
 
 /* ---------- ZVUK ---------- */
-let voiceEl = new Audio();
+const voiceEl = new Audio(); voiceEl.preload = "auto";
+document.addEventListener("pointerdown", ()=>{
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state === "suspended") actx.resume();
+  }catch(e){}
+}, {passive:true});
 let pvToken = 0;
 function delayedVoice(id){ const t = pvToken;
   setTimeout(()=>{ if(GH_ACTIVE && t===pvToken) voice(id); }, 900); }
 function voice(id){
   if(!GH_ACTIVE || prog.muted || !id) return;
-  try{ voiceEl.pause(); voiceEl = new Audio("assets/povolani/audio/"+id+".mp3"); voiceEl.play().catch(()=>{}); }catch(e){}
+  try{ voiceEl.pause(); voiceEl.src = "assets/povolani/audio/"+id+".mp3"; voiceEl.play().catch(()=>{}); }catch(e){}
 }
 let actx = null;
 function sfx(good){
   if(!GH_ACTIVE || prog.muted) return;
   try{
     actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state === "suspended") actx.resume();
     const t = actx.currentTime;
     (good?[523,659,784]:[220,185]).forEach((f,i)=>{
       const o=actx.createOscillator(), g=actx.createGain();
@@ -20575,6 +20583,7 @@ function buildQuestions(n){
 
 /* ---------- HERNÍ KOLO ---------- */
 let round = null;
+let tapLockUntil = 0;
 function startStation(n){
   if(!GH_ACTIVE) return; pvToken++;
   const s = STATIONS[n-1];
@@ -20618,8 +20627,10 @@ function renderQuestion(){
   delayedVoice(q.audio);
 }
 function answer(btn,q){
+  if(Date.now() < tapLockUntil || btn.disabled) return;
   const opt = q.options[+btn.dataset.i];
   if(opt.correct){
+    tapLockUntil = Date.now() + 450;
     GH_ROOT.querySelectorAll("#pv-options .pv-opt").forEach(b=>b.disabled=true);
     btn.classList.add("pv-good");
     const gained = round.mistakes===0 ? 200 : 100;
@@ -20635,7 +20646,7 @@ function answer(btn,q){
         <div><p class="pv-fbtitle">🎉 Správně! +${gained} bodů</p><p>${q.fact}</p></div>
       </div>
       <button class="pv-nextbtn" id="pv-nextBtn">${round.idx+1<round.total?"Další otázka →":"Hotovo! 🏁"}</button>`;
-    $("#pv-nextBtn").onclick = nextQuestion;
+    $("#pv-nextBtn").onclick = ()=>{ if(Date.now() >= tapLockUntil) nextQuestion(); };
     fb.scrollIntoView({behavior:"smooth",block:"nearest"});
   } else {
     round.mistakes++;
@@ -20658,7 +20669,7 @@ function startCrafts(s){
 function renderCraft(){
   const craft = round.crafts[round.idx];
   const person = profById(craft.id);
-  round.slot = 0; round.mistakes = 0; round.slotMistakes = 0;
+  round.slotIdx = 0; round.mistakes = 0; round.slotMistakes = 0;
   setProgress(round.idx, round.crafts.length); setRoundPoints();
   const slotLabels = ["Materiál","Nástroj","Výrobek"];
   $("#pv-playBody").innerHTML = `
@@ -20668,6 +20679,7 @@ function renderCraft(){
         <div class="pv-qtext">
           <p class="pv-prompt">Sestav řemeslo: ${person.name}</p>
           <div class="pv-cluechips"><span>1️⃣ materiál</span><span>2️⃣ nástroj</span><span>3️⃣ výrobek</span></div>
+          <p style="margin:8px 0 0;font-weight:800;color:var(--pv-muted)">Ťukni dole na správný obrázek.</p>
           <button class="pv-speakbtn" id="pv-speakBtn">🔊 Poslechnout zadání</button>
         </div>
       </div>
@@ -20684,10 +20696,10 @@ function renderCraft(){
 function renderCraftChoices(){
   const craft = round.crafts[round.idx];
   const keys = ["mat","tool","prod"];
-  const key = keys[round.slot];
+  const key = keys[round.slotIdx];
   GH_ROOT.querySelectorAll("#pv-slots .pv-slot").forEach((el,i)=>{
-    el.classList.toggle("pv-active", i===round.slot);
-    el.classList.toggle("pv-done", i<round.slot);
+    el.classList.toggle("pv-active", i===round.slotIdx);
+    el.classList.toggle("pv-done", i<round.slotIdx);
   });
   const correct = craft[key];
   const wrongPool = CRAFTS.filter(c=>c.id!==craft.id).map(c=>c[key]);
@@ -20695,14 +20707,16 @@ function renderCraftChoices(){
   $("#pv-options").innerHTML = choices.map(c=>
     `<button class="pv-opt" data-icon="${c[0]}"><img src="assets/povolani/ikona-${c[0]}.webp" alt=""><span>${c[1]}</span></button>`).join("");
   GH_ROOT.querySelectorAll("#pv-options .pv-opt").forEach(b=>b.onclick=()=>{
+    if(Date.now() < tapLockUntil || b.disabled) return;
     if(b.dataset.icon === correct[0]){
+      tapLockUntil = Date.now() + 450;
       if(round.slotMistakes===0) round.firstTry++;
       round.points += 100; setRoundPoints(); sfx(true);
-      const slotEl = GH_ROOT.querySelector(`#pv-slots .pv-slot[data-slot="${round.pv-slot}"]`);
-      slotEl.innerHTML = `<span class="pv-lab">${["Materiál","Nástroj","Výrobek"][round.slot]}</span>
+      const slotEl = GH_ROOT.querySelector(`#pv-slots .pv-slot[data-slot="${round.slotIdx}"]`);
+      slotEl.innerHTML = `<span class="pv-lab">${["Materiál","Nástroj","Výrobek"][round.slotIdx]}</span>
         <img src="assets/povolani/ikona-${correct[0]}.webp" alt=""><span class="pv-val">${correct[1]}</span>`;
-      round.slot++; round.slotMistakes = 0;
-      if(round.slot < 3){ renderCraftChoices(); }
+      round.slotIdx++; round.slotMistakes = 0;
+      if(round.slotIdx < 3){ renderCraftChoices(); }
       else {
         GH_ROOT.querySelectorAll("#pv-slots .pv-slot").forEach(el=>{el.classList.remove("pv-active");el.classList.add("pv-done");});
         $("#pv-options").innerHTML = "";
@@ -20712,6 +20726,7 @@ function renderCraftChoices(){
         fb.innerHTML = `<p class="pv-fbtitle">🎉 Řemeslo je sestavené!</p><p>${craft.fact}</p>
           <button class="pv-nextbtn" id="pv-nextBtn">${round.idx+1<round.crafts.length?"Další řemeslo →":"Hotovo! 🏁"}</button>`;
         $("#pv-nextBtn").onclick = ()=>{
+          if(Date.now() < tapLockUntil) return;
           round.idx++;
           if(round.idx < round.crafts.length) renderCraft();
           else finishStation(2, round.points, round.firstTry, round.total);
