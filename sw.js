@@ -1,9 +1,9 @@
-// GameHill service worker v4: soubory her se vydávají z balíčků na vyžádání.
+// GameHill service worker v5: soubory her se vydávají z balíčků na vyžádání.
 // Nic se nestahuje předem celé (77 MB se na starší iPhony do mezipaměti nevešlo
 // a obrázky pak chyběly všude). Obrázky/písma/skripty se po prvním použití
 // uloží do mezipaměti, zvuky se vydávají rovnou z balíčku s podporou Range,
 // aby hrály i v iOS Safari.
-const CACHE = 'gamehill-v2';
+const CACHE = 'gamehill-v3';
 const TYPES = {png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',mp3:'audio/mpeg',m4a:'audio/mp4',woff2:'font/woff2',svg:'image/svg+xml',json:'application/json',txt:'text/plain',js:'text/javascript',css:'text/css',html:'text/html',wav:'audio/wav',ogg:'audio/ogg'};
 
 function b64ToBytes(b64){
