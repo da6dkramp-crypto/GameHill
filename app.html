@@ -291,6 +291,13 @@ if (/(^|\.)github\.io$/.test(location.hostname) && "serviceWorker" in navigator)
   .st-edit{ margin-top:18px; border-top:3px dashed rgba(18,58,109,.3); padding-top:12px; text-align:center; }
   .st-edit summary{ cursor:pointer; font-weight:800; color:var(--navy); font-size:1.05rem;
     padding:8px; list-style-position:inside; }
+  .reset-box{ margin-top:18px; border-top:3px dashed rgba(18,58,109,.3);
+    padding-top:14px; text-align:center; }
+  .reset-box h3{ margin:0 0 4px; font-size:1.25rem; color:var(--navy); }
+  .reset-box p{ margin:0 auto; max-width:520px; }
+  #gamehillResetOverlay{ z-index:30; }
+  .dialog.reset-dialog{ max-width:460px; }
+  .dialog.reset-dialog .btn:disabled{ opacity:.55; cursor:wait; }
   @media (max-width:639px){
     .dialog.wide{ padding:16px 14px; }
     .st-rec-row{ flex-direction:column; align-items:stretch; }
@@ -4746,8 +4753,28 @@ if (/(^|\.)github\.io$/.test(location.hostname) && "serviceWorker" in navigator)
         <button class="btn danger" id="deleteProfile" type="button">Smazat profil</button>
       </div>
     </details>
+    <section class="reset-box" aria-labelledby="resetTitle">
+      <h3 id="resetTitle">Reset</h3>
+      <p>Smaže na tomto zařízení profil, hvězdy, razítka, rekordy i statistiky
+        ze všech her. GameHill se pak bude chovat jako při prvním otevření.
+        Ostatních zařízení se nedotkne.</p>
+      <button class="btn danger" id="resetGameHill" type="button">Reset</button>
+    </section>
     <div class="row">
       <button class="btn" id="statsClose" type="button">Zavřít</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="gamehillResetOverlay" role="alertdialog" aria-modal="true"
+  aria-labelledby="resetConfirmTitle" aria-describedby="resetConfirmText">
+  <div class="dialog reset-dialog">
+    <h2 id="resetConfirmTitle">Opravdu resetovat GameHill?</h2>
+    <p id="resetConfirmText"></p>
+    <p class="form-error" id="resetError" role="alert"></p>
+    <div class="row">
+      <button class="btn ghost" id="resetCancel" type="button">Zrušit</button>
+      <button class="btn danger" id="resetConfirm" type="button">Pokračovat</button>
     </div>
   </div>
 </div>
@@ -6184,9 +6211,93 @@ if (/(^|\.)github\.io$/.test(location.hostname) && "serviceWorker" in navigator)
     $("profileOverlay").classList.remove("show");
     renderProfile();
   });
+  /* ---------- reset celého GameHillu na tomto zařízení ----------
+     Mažou se jen známé klíče GameHillu a her (plus fyzlab-*), ne celá
+     paměť prohlížeče: na GitHub Pages sdílí jeden origin více stránek. */
+  var RESET_KEYS = [
+    "gamehill-profil", "gamehill-rodice", "gamehill-aktivita",
+    "gamehill-tyden", "doom_unlocked_v1", "obrazkove-hadanky-v1",
+    "logicke-ulohy-v1", "veterinar-v1", "vyprava-do-prirody-v1",
+    "zemepisna-vyprava-v1", "cestina-hrou", "zemepisny-kviz",
+    "vlastivedny-kviz", "prirodovedny-kviz", "fyzikalni-kviz",
+    "yxo-vlastiveda-v1", "drzoun-rampa-downhill", "zmrzlina-progress-v1",
+    "drzounova-skola", "kaleidoskop-mandaly-v1", "predskolaky-progress",
+    "povolani-kolem-nas-v1", "abeceda-postup", "uceni-hodin-v1",
+    "mrzne-az-prasti-v1", "hodnota-penez-v1", "zachran-svet-v1",
+    "zdravotni-kviz-v1"
+  ];
+  var resetStep = 0;
+  function closeReset(){
+    resetStep = 0;
+    $("gamehillResetOverlay").classList.remove("show");
+    $("resetError").textContent = "";
+    $("resetCancel").disabled = false;
+    $("resetConfirm").disabled = false;
+    if ($("profileOverlay").classList.contains("show"))
+      $("resetGameHill").focus({ preventScroll:true });
+  }
+  function openReset(step){
+    resetStep = step;
+    $("resetError").textContent = "";
+    if (step === 1){
+      $("resetConfirmTitle").textContent = "Opravdu resetovat GameHill?";
+      $("resetConfirmText").textContent =
+        "Na tomto zařízení se smaže profil, hvězdy, razítka, rekordy " +
+        "i statistiky ze všech her. Ostatních zařízení se reset nedotkne.";
+      $("resetConfirm").textContent = "Pokračovat";
+    } else {
+      $("resetConfirmTitle").textContent = "Ještě jednou pro jistotu";
+      $("resetConfirmText").textContent =
+        "Všechno uložené v GameHillu na tomto zařízení se smaže a nepůjde " +
+        "to vrátit. GameHill se pak bude chovat jako při prvním otevření.";
+      $("resetConfirm").textContent = "Ano, smazat všechno";
+    }
+    $("gamehillResetOverlay").classList.add("show");
+    $("resetCancel").focus({ preventScroll:true });
+  }
+  function performReset(){
+    $("resetCancel").disabled = true;
+    $("resetConfirm").disabled = true;
+    $("resetError").textContent = "";
+    try {
+      var keys = RESET_KEYS.slice();
+      for (var i = 0; i < localStorage.length; i++){
+        var k = localStorage.key(i);
+        if (k && k.indexOf("fyzlab-") === 0 && keys.indexOf(k) < 0)
+          keys.push(k);
+      }
+      keys.forEach(function(k){ localStorage.removeItem(k); });
+      var left = keys.filter(function(k){
+        return localStorage.getItem(k) !== null;
+      });
+      if (left.length) throw new Error("reset incomplete");
+    } catch(e){
+      $("resetCancel").disabled = false;
+      $("resetConfirm").disabled = false;
+      $("resetError").textContent =
+        "Reset se nepodařil. Zkuste to prosím ještě jednou.";
+      return;
+    }
+    profile = null;
+    $("resetConfirmText").textContent = "Hotovo. GameHill se znovu načítá…";
+    location.reload();
+  }
+  $("resetGameHill").addEventListener("click", function(){ openReset(1); });
+  $("resetCancel").addEventListener("click", closeReset);
+  $("resetConfirm").addEventListener("click", function(){
+    if (resetStep === 1) openReset(2);
+    else if (resetStep === 2) performReset();
+  });
+  $("gamehillResetOverlay").addEventListener("click", function(e){
+    if (e.target === this && resetStep) closeReset();
+  });
   $("profileOverlay").addEventListener("click", function(e){ if (e.target === this) this.classList.remove("show"); });
   document.addEventListener("keydown", function(e){
     if (e.key === "Escape"){
+      if ($("gamehillResetOverlay").classList.contains("show")){
+        closeReset();
+        return;
+      }
       $("gameOverlay").classList.remove("show");
       $("profileOverlay").classList.remove("show");
       $("parentOverlay").classList.remove("show");
