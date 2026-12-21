@@ -8,6 +8,18 @@
   const reg=await navigator.serviceWorker.register('sw.js');
   try{await reg.update();}catch(e){}
   await navigator.serviceWorker.ready;
+  if(navigator.serviceWorker.controller&&(reg.installing||reg.waiting)){
+   // Aktualizace: počkat, až se nový service worker aktivuje a dostahuje nové soubory.
+   document.getElementById('msg').textContent='Aktualizuji hry… chvíli prosím počkejte.';
+   await new Promise(res=>{
+    const sw=reg.installing||reg.waiting;
+    const done=()=>res();
+    if(!sw||sw.state==='activated'){res();return;}
+    sw.addEventListener('statechange',()=>{if(sw.state==='activated'||sw.state==='redundant')done();});
+    navigator.serviceWorker.addEventListener('controllerchange',done,{once:true});
+    setTimeout(res,20000);
+   });
+  }
   if(!navigator.serviceWorker.controller){
    document.getElementById('msg').textContent='Stahuji hry a zvuky… chvíli prosím počkejte.';
    await new Promise(res=>{

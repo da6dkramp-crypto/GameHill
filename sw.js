@@ -1,4 +1,4 @@
-// GameHill service worker v2: Range podpora pro zvuky na iOS Safari
+// GameHill service worker v3: Range podpora pro zvuky na iOS Safari + přírůstkové stahování nových souborů (manifest.added)
 const CACHE='gamehill-v1';
 const TYPES={webp:'image/webp',mp3:'audio/mpeg',m4a:'audio/mp4',woff2:'font/woff2',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',svg:'image/svg+xml',json:'application/json',txt:'text/plain',js:'text/javascript',css:'text/css',html:'text/html',wav:'audio/wav',ogg:'audio/ogg'};
 function b64ToBytes(b64){const bin=atob(b64);const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return bytes;}
@@ -10,7 +10,16 @@ function populate(){
   const man=await (await fetch('packs/manifest.json',{cache:'no-cache'})).json();
   const existing=new Set((await cache.keys()).map(r=>r.url));
   if(existing.size>=man.files)return;
-  for(let i=0;i<man.packs;i++){
+  // Když zařízení už má vše kromě nově přidaných souborů, stáhnout jen jejich balíčky.
+  const added=man.added||{};
+  const missingAdded=Object.keys(added).filter(p=>!existing.has(new URL(p,self.registration.scope).href));
+  let packIdx;
+  if(missingAdded.length&&existing.size>=man.files-missingAdded.length){
+   packIdx=[...new Set(missingAdded.map(p=>added[p]))];
+  }else{
+   packIdx=Array.from({length:man.packs},(_,i)=>i);
+  }
+  for(const i of packIdx){
    const text=await (await fetch('packs/pack-'+String(i).padStart(2,'0')+'.txt')).text();
    for(const line of text.split('\n')){
     if(!line)continue;
