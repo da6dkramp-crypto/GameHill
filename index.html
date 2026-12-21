@@ -1,33 +1,36 @@
 <!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GameHill</title>
 <style>body{font-family:system-ui,sans-serif;background:#7ec850;color:#123;text-align:center;padding:15vh 20px}h1{font-size:42px}p{font-size:20px}</style></head>
-<body><h1>🏰 GameHill</h1><p id="msg">Načítám hry… poprvé to může chvíli trvat.</p>
+<body><h1>🏰 GameHill</h1><p id="msg">Načítám hry…</p>
 <script>
 (async()=>{
- if(!('serviceWorker' in navigator)){location.replace('app.html');return;}
+ var msg=document.getElementById('msg');
+ if(!('serviceWorker' in navigator)){
+  msg.textContent='Tento prohlížeč neumí hry načíst. Zkuste prosím Safari nebo Chrome.';
+  return;
+ }
  try{
-  const reg=await navigator.serviceWorker.register('sw.js');
+  var reg=await navigator.serviceWorker.register('sw.js');
   try{await reg.update();}catch(e){}
-  await navigator.serviceWorker.ready;
-  if(navigator.serviceWorker.controller&&(reg.installing||reg.waiting)){
-   // Aktualizace: počkat, až se nový service worker aktivuje a dostahuje nové soubory.
-   document.getElementById('msg').textContent='Aktualizuji hry… chvíli prosím počkejte.';
-   await new Promise(res=>{
-    const sw=reg.installing||reg.waiting;
-    const done=()=>res();
-    if(!sw||sw.state==='activated'){res();return;}
-    sw.addEventListener('statechange',()=>{if(sw.state==='activated'||sw.state==='redundant')done();});
+  // Počkat, až stránku převezme aktuální service worker (nový se aktivuje hned).
+  // Soubory her se pak stahují až podle potřeby, ne všechny najednou.
+  var deadline=Date.now()+20000;
+  while(Date.now()<deadline){
+   var pending=reg.installing||reg.waiting;
+   if(navigator.serviceWorker.controller&&!pending)break;
+   if(pending)msg.textContent='Aktualizuji hry… chvíli prosím počkejte.';
+   await new Promise(function(res){
+    var done=function(){res();};
     navigator.serviceWorker.addEventListener('controllerchange',done,{once:true});
-    setTimeout(res,20000);
+    if(pending)pending.addEventListener('statechange',function(){
+     if(pending.state==='activated'||pending.state==='redundant')done();
+    });
+    setTimeout(done,1000);
    });
-  }
-  if(!navigator.serviceWorker.controller){
-   document.getElementById('msg').textContent='Stahuji hry a zvuky… chvíli prosím počkejte.';
-   await new Promise(res=>{
-    navigator.serviceWorker.addEventListener('controllerchange',res,{once:true});
-    setTimeout(res,180000);
-   });
+   try{reg=await navigator.serviceWorker.getRegistration()||reg;}catch(e){}
   }
   location.replace('app.html');
- }catch(e){document.getElementById('msg').textContent='Načítání se nezdařilo, zkuste prosím obnovit stránku.';}
+ }catch(e){
+  msg.textContent='Načítání se nezdařilo, zkuste prosím obnovit stránku.';
+ }
 })();
 </script></body></html>

@@ -6,6 +6,24 @@
 <meta name="color-scheme" content="light" />
 <link rel="icon" href="data:," />
 <title>GameHill – Hraj • Uč se • Objevuj</title>
+<script>
+/* Na GitHub Pages jsou soubory her v balíčcích a vydává je service worker.
+   Při přímém otevření app.html ho zapneme a po převzetí stránky jednou obnovíme,
+   aby se obrázky a zvuky načetly i na starších iPhonech. */
+if (/(^|\.)github\.io$/.test(location.hostname) && "serviceWorker" in navigator) {
+  navigator.serviceWorker.addEventListener("controllerchange", function () {
+    try {
+      if (!sessionStorage.getItem("gh-sw-reloaded")) {
+        sessionStorage.setItem("gh-sw-reloaded", "1");
+        location.reload();
+      }
+    } catch (e) {}
+  });
+  navigator.serviceWorker.register("sw.js").then(function (reg) {
+    if (reg.update) reg.update().catch(function () {});
+  }).catch(function () {});
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -36,7 +54,7 @@
   /* Ústřižky a mandala jen jako jemná textura pod postavami */
   .texture{ position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
   .texture::before{ content:""; position:absolute; inset:-80px;
-    background-image:url(assets/mandala.webp); background-size:300px 300px;
+    background-image:url(assets/mandala.jpg); background-size:300px 300px;
     opacity:.10; transform:rotate(-8deg); }
   .snippet{ position:absolute; width:124px; aspect-ratio:1/1; object-fit:cover;
     border:5px solid #fff; border-radius:14px; opacity:.16;
@@ -1366,7 +1384,7 @@
 #play-zemepis{--ink:#fff8ec;--dim:#e8dfc8;--panel:rgba(24,42,32,.88);--panel2:rgba(35,58,42,.92);--accent:#ffc94d;--good:#57d977;--bad:#ff8a7a;--radius:20px}
 #play-zemepis, #play-zemepis *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 #play-zemepis, #play-zemepis{margin:0;padding:0;color:var(--ink);font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-#play-zemepis{background:#1d3325 url(assets/zemepis/rybnik.webp) center/cover fixed no-repeat}
+#play-zemepis{background:#1d3325 url(assets/zemepis/rybnik.jpg) center/cover fixed no-repeat}
 #play-zemepis::before{content:"";position:fixed;inset:0;background:linear-gradient(rgba(16,32,24,.45),rgba(16,32,24,.72));pointer-events:none}
 #play-zemepis #zm-app{position:relative;max-width:1020px;margin:0 auto;padding:10px 14px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 #play-zemepis button{font-family:inherit;cursor:pointer;border:none;color:inherit}
@@ -1404,7 +1422,7 @@
 #play-zemepis .stampSlot{width:58px;height:58px;border-radius:50%;border:3px dashed rgba(255,255,255,.45);display:flex;align-items:center;justify-content:center;font-size:28px;opacity:.45}
 #play-zemepis .stampSlot.got{opacity:1;background:rgba(255,248,236,.94);border-color:#c0392b;transform:rotate(-8deg)}
 #play-zemepis .galleryBtn{width:100%;margin-top:12px;text-align:left;border-radius:var(--radius);overflow:hidden;padding:0;background:var(--panel2);border:3px solid rgba(255,201,77,.65);color:var(--ink)}
-#play-zemepis .galleryBtn .thumb{height:110px;background:url(assets/zemepis/louky.webp) center 60%/cover}
+#play-zemepis .galleryBtn .thumb{height:110px;background:url(assets/zemepis/louky.jpg) center 60%/cover}
 #play-zemepis .galleryBtn .body{padding:10px 16px 14px}
 #play-zemepis .galleryBtn h2{margin:0;font-size:22px}
 #play-zemepis .galleryBtn p{margin:2px 0 0;color:var(--dim);font-weight:600}
@@ -2059,10 +2077,10 @@
 #play-drzoun #ds-app{position:absolute;inset:0;height:100dvh}
 #play-drzoun .scene{position:absolute;inset:0;display:none;background-size:cover;background-position:center 60%}
 #play-drzoun .scene.on{display:block}
-#play-drzoun #ds-scene-intro{background-image:url(assets/drzounova-skola/plaz.webp)}
-#play-drzoun #ds-scene-village{background-image:url(assets/drzounova-skola/vesnice.webp);background-position:74% 60%}
-#play-drzoun #ds-scene-shop{background-image:url(assets/drzounova-skola/obchod.webp)}
-#play-drzoun #ds-scene-final{background-image:url(assets/drzounova-skola/plaz-prukaz.webp)}
+#play-drzoun #ds-scene-intro{background-image:url(assets/drzounova-skola/plaz.jpg)}
+#play-drzoun #ds-scene-village{background-image:url(assets/drzounova-skola/vesnice.jpg);background-position:74% 60%}
+#play-drzoun #ds-scene-shop{background-image:url(assets/drzounova-skola/obchod.jpg)}
+#play-drzoun #ds-scene-final{background-image:url(assets/drzounova-skola/plaz-prukaz.jpg)}
 #play-drzoun #ds-scene-map{background:linear-gradient(#bfe3f2,#e8f3d8 55%,#cfe6b8)}
 #play-drzoun #ds-hud{position:absolute;top:0;left:0;right:0;z-index:40;display:flex;gap:8px;align-items:center;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px;pointer-events:none}
 #play-drzoun #ds-hud>*{pointer-events:auto}
@@ -2106,7 +2124,7 @@
 #play-drzoun .bigbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #38661f}
 #play-drzoun .bigbtn.alt{background:#f2a03d;border-color:#a8661a;box-shadow:0 4px 0 #a8661a}
 #play-drzoun #ds-dlg-next{float:right}
-#play-drzoun #ds-start{position:absolute;inset:0;z-index:60;display:grid;place-items:center;background:url(assets/drzounova-skola/plaz.webp) center 60%/cover}
+#play-drzoun #ds-start{position:absolute;inset:0;z-index:60;display:grid;place-items:center;background:url(assets/drzounova-skola/plaz.jpg) center 60%/cover}
 #play-drzoun #ds-start-card{background:rgba(255,250,235,.97);border:4px solid #5b4028;border-radius:26px;padding:22px 26px;text-align:center;width:min(480px,92vw);box-shadow:0 10px 0 rgba(0,0,0,.25)}
 #play-drzoun #ds-start-card h1{font-family:"Baloo 2";font-size:clamp(34px,7vw,48px);margin:0;color:#38661f;line-height:1.05}
 #play-drzoun #ds-start-card p{font-size:17px;font-weight:700;margin:10px 0}
@@ -2835,56 +2853,56 @@
 </head>
 <body>
 <div class="texture" aria-hidden="true">
-  <img class="snippet s1" src="assets/zmrzlina.webp" alt="" />
-  <img class="snippet s2" src="assets/ovladac.webp" alt="" />
-  <img class="snippet s3" src="assets/mandala.webp" alt="" />
-  <img class="snippet s4" src="assets/auto.webp" alt="" />
-  <img class="snippet s5" src="assets/strasak.webp" alt="" />
-  <img class="snippet s6" src="assets/skate.webp" alt="" />
+  <img class="snippet s1" src="assets/zmrzlina.jpg" alt="" />
+  <img class="snippet s2" src="assets/ovladac.jpg" alt="" />
+  <img class="snippet s3" src="assets/mandala.jpg" alt="" />
+  <img class="snippet s4" src="assets/auto.jpg" alt="" />
+  <img class="snippet s5" src="assets/strasak.jpg" alt="" />
+  <img class="snippet s6" src="assets/skate.jpg" alt="" />
 </div>
 
 <div class="frame" aria-hidden="true">
   <div class="col left">
-    <img src="assets/kolobezka.webp" alt="" />
-    <img class="pic" src="assets/priserka.webp" alt="" />
-    <img src="assets/sova.webp" alt="" />
-    <img src="assets/astronaut.webp" alt="" />
-    <img src="assets/dyne.webp" alt="" />
-    <img src="assets/kocka.webp" alt="" />
-    <img class="pic" src="assets/strasak.webp" alt="" />
+    <img src="assets/kolobezka.png" alt="" />
+    <img class="pic" src="assets/priserka.jpg" alt="" />
+    <img src="assets/sova.png" alt="" />
+    <img src="assets/astronaut.png" alt="" />
+    <img src="assets/dyne.png" alt="" />
+    <img src="assets/kocka.png" alt="" />
+    <img class="pic" src="assets/strasak.jpg" alt="" />
   </div>
   <div class="col right">
-    <img src="assets/robot.webp" alt="" />
-    <img class="pic" src="assets/mimozemstan.webp" alt="" />
-    <img src="assets/piratka.webp" alt="" />
-    <img src="assets/tucnak.webp" alt="" />
-    <img src="assets/liska.webp" alt="" />
-    <img src="assets/priserka-fialova.webp" alt="" />
-    <img class="pic" src="assets/skate.webp" alt="" />
+    <img src="assets/robot.png" alt="" />
+    <img class="pic" src="assets/mimozemstan.jpg" alt="" />
+    <img src="assets/piratka.png" alt="" />
+    <img src="assets/tucnak.png" alt="" />
+    <img src="assets/liska.png" alt="" />
+    <img src="assets/priserka-fialova.png" alt="" />
+    <img class="pic" src="assets/skate.jpg" alt="" />
   </div>
   <div class="brow">
-    <img src="assets/zaba.webp" alt="" />
-    <img class="opt1" src="assets/pes.webp" alt="" />
-    <img class="opt2" src="assets/dracek.webp" alt="" />
-    <img class="pic" src="assets/auto.webp" alt="" />
-    <img src="assets/houba.webp" alt="" />
-    <img class="opt1" src="assets/opicka.webp" alt="" />
-    <img class="opt2" src="assets/dinosaurus.webp" alt="" />
-    <img src="assets/mimozemstanka.webp" alt="" />
+    <img src="assets/zaba.png" alt="" />
+    <img class="opt1" src="assets/pes.png" alt="" />
+    <img class="opt2" src="assets/dracek.png" alt="" />
+    <img class="pic" src="assets/auto.jpg" alt="" />
+    <img src="assets/houba.png" alt="" />
+    <img class="opt1" src="assets/opicka.png" alt="" />
+    <img class="opt2" src="assets/dinosaurus.png" alt="" />
+    <img src="assets/mimozemstanka.png" alt="" />
   </div>
 </div>
 
 <main>
   <div class="topbar">
     <button class="profile-chip" id="profileChip" type="button" aria-label="Můj profil a statistika">
-      <img id="profileAvatar" src="assets/priserka.webp" alt="" />
+      <img id="profileAvatar" src="assets/priserka.jpg" alt="" />
       <span id="profileName"></span>
       <span class="st-badge-chip" id="profileBadge" style="display:none"></span>
     </button>
   </div>
 
   <header>
-    <img class="logo" src="assets/logo.webp" alt="GameHill – Hraj, uč se, objevuj" draggable="false" />
+    <img class="logo" src="assets/logo.jpg" alt="GameHill – Hraj, uč se, objevuj" draggable="false" />
     <div><span class="tagline">Vyber si kazetu a hraj!</span></div>
   </header>
 
@@ -2903,7 +2921,7 @@
     <div class="cartridges" id="cartridges"></div>
     <h2 class="section featured-head">Velká hra napříč předměty</h2>
     <button class="featured-game" id="drzounCard" type="button" aria-label="Hrát Drzounovu školu">
-      <span class="featured-thumb"><img src="assets/nahled-drzounova-skola.webp" alt="Náhled hry Drzounova škola" /></span>
+      <span class="featured-thumb"><img src="assets/nahled-drzounova-skola.jpg" alt="Náhled hry Drzounova škola" /></span>
       <span class="featured-body">
         <span class="featured-title">Drzounova škola</span>
         <span class="featured-desc">Pomoz Drzounovi na osmi místech – matematika, čeština, přírodověda, zeměpis, fyzika, logika, vlastivěda i odpočinek. Za každou pomoc dostaneš razítko a na konci průkaz na koloběžku!</span>
@@ -2947,9 +2965,9 @@
 
   <!-- INTRO -->
   <section class="scene" id="ds-scene-intro">
-    <div class="char" id="ds-intro-drzoun" data-name="Drzoun"><div class="body"><img src="assets/drzounova-skola/kralik-stoj.webp" alt="Drzoun"><span class="mouth mouth-rabbit"></span></div></div>
-    <img class="scooter" src="assets/drzounova-skola/kolobezka.webp" alt="">
-    <div class="char" id="ds-intro-hlidac" data-name="Hlídač"><div class="body flip"><img src="assets/drzounova-skola/hlidac.webp" alt="Hlídač"><span class="mouth mouth-hlidac"></span></div></div>
+    <div class="char" id="ds-intro-drzoun" data-name="Drzoun"><div class="body"><img src="assets/drzounova-skola/kralik-stoj.png" alt="Drzoun"><span class="mouth mouth-rabbit"></span></div></div>
+    <img class="scooter" src="assets/drzounova-skola/kolobezka.png" alt="">
+    <div class="char" id="ds-intro-hlidac" data-name="Hlídač"><div class="body flip"><img src="assets/drzounova-skola/hlidac.png" alt="Hlídač"><span class="mouth mouth-hlidac"></span></div></div>
   </section>
 
   <!-- MAP -->
@@ -2971,31 +2989,31 @@
   <section class="scene" id="ds-scene-village">
     <div id="ds-village-hint">Dojdi k obchodu →</div>
     <button id="ds-shop-sign" type="button">OBCHOD</button>
-    <div class="char" id="ds-walk-guide" data-name="" style="display:none"><div class="body flip"><img id="ds-walk-guide-img" src="assets/drzounova-skola/postacka.webp" alt=""><span class="mouth" id="ds-walk-guide-mouth"></span></div></div>
-    <div class="char" id="ds-walk-drzoun" data-name="Drzoun"><div class="body" id="ds-walk-body"><img id="ds-walk-img" src="assets/drzounova-skola/kralik-stoj.webp" alt="Drzoun"></div></div>
+    <div class="char" id="ds-walk-guide" data-name="" style="display:none"><div class="body flip"><img id="ds-walk-guide-img" src="assets/drzounova-skola/postacka.png" alt=""><span class="mouth" id="ds-walk-guide-mouth"></span></div></div>
+    <div class="char" id="ds-walk-drzoun" data-name="Drzoun"><div class="body" id="ds-walk-body"><img id="ds-walk-img" src="assets/drzounova-skola/kralik-stoj.png" alt="Drzoun"></div></div>
     <button class="bigbtn" id="ds-enter-btn">Vejít do obchodu 🚪</button>
     <div id="ds-joy" aria-label="Joystick"><div id="ds-joy-knob"></div></div>
   </section>
 
   <!-- SHOP -->
   <section class="scene" id="ds-scene-shop">
-    <div class="char" id="ds-shop-drzoun" data-name="Drzoun"><div class="body"><img src="assets/drzounova-skola/kralik-stoj.webp" alt="Drzoun"><span class="mouth mouth-rabbit"></span></div></div>
-    <div class="char" id="ds-shop-prodavacka" data-name="Paní prodavačka"><div class="body flip"><img src="assets/drzounova-skola/prodavacka.webp" alt="Paní prodavačka"><span class="mouth mouth-prodavacka"></span></div></div>
+    <div class="char" id="ds-shop-drzoun" data-name="Drzoun"><div class="body"><img src="assets/drzounova-skola/kralik-stoj.png" alt="Drzoun"><span class="mouth mouth-rabbit"></span></div></div>
+    <div class="char" id="ds-shop-prodavacka" data-name="Paní prodavačka"><div class="body flip"><img src="assets/drzounova-skola/prodavacka.png" alt="Paní prodavačka"><span class="mouth mouth-prodavacka"></span></div></div>
   </section>
 
   <!-- PLACE -->
   <section class="scene" id="ds-scene-place">
-    <div class="char" id="ds-place-drzoun" data-name="Drzoun"><div class="body"><img src="assets/drzounova-skola/kralik-stoj.webp" alt="Drzoun"><span class="mouth mouth-rabbit"></span></div></div>
-    <div class="char" id="ds-place-guide" data-name=""><div class="body flip"><img id="ds-place-guide-img" src="assets/drzounova-skola/postacka.webp" alt=""><span class="mouth" id="ds-place-guide-mouth"></span></div></div>
+    <div class="char" id="ds-place-drzoun" data-name="Drzoun"><div class="body"><img src="assets/drzounova-skola/kralik-stoj.png" alt="Drzoun"><span class="mouth mouth-rabbit"></span></div></div>
+    <div class="char" id="ds-place-guide" data-name=""><div class="body flip"><img id="ds-place-guide-img" src="assets/drzounova-skola/postacka.png" alt=""><span class="mouth" id="ds-place-guide-mouth"></span></div></div>
   </section>
 
   <!-- FINAL -->
   <section class="scene" id="ds-scene-final">
     <div id="ds-ride-wrap"><div id="ds-ride-inner" style="position:relative;height:100%">
-      <div class="char" id="ds-ride-drzoun" data-name="Drzoun"><div class="body"><img src="assets/drzounova-skola/kralik-stoj.webp" alt="Drzoun"><span class="mouth mouth-rabbit"></span></div></div>
-      <img id="ds-ride-scooter" src="assets/drzounova-skola/kolobezka.webp" alt="Koloběžka">
+      <div class="char" id="ds-ride-drzoun" data-name="Drzoun"><div class="body"><img src="assets/drzounova-skola/kralik-stoj.png" alt="Drzoun"><span class="mouth mouth-rabbit"></span></div></div>
+      <img id="ds-ride-scooter" src="assets/drzounova-skola/kolobezka.png" alt="Koloběžka">
     </div></div>
-    <div class="char" id="ds-final-hlidac" data-name="Hlídač"><div class="body flip"><img src="assets/drzounova-skola/hlidac.webp" alt="Hlídač"><span class="mouth mouth-hlidac"></span></div></div>
+    <div class="char" id="ds-final-hlidac" data-name="Hlídač"><div class="body flip"><img src="assets/drzounova-skola/hlidac.png" alt="Hlídač"><span class="mouth mouth-hlidac"></span></div></div>
   </section>
 
   <!-- TASK PANEL -->
@@ -3017,7 +3035,7 @@
   <!-- START -->
   <div id="ds-start">
     <div id="ds-start-card">
-      <img src="assets/drzounova-skola/kralik-stoj.webp" alt="Drzoun">
+      <img src="assets/drzounova-skola/kralik-stoj.png" alt="Drzoun">
       <h1>Drzounova škola</h1>
       <p>Drzoun chce průkaz na koloběžku do vesnice.<br>Pomoz mu nasbírat 8 razítek!</p>
       <div class="grades" id="ds-grades">
@@ -3045,7 +3063,7 @@
     <div id="ds-license-card">
       <h2>🛴 Průkaz na koloběžku</h2>
       <div class="sub">do vesnice • pláž • les • tunely • rampa</div>
-      <img id="ds-license-photo" src="assets/drzounova-skola/kralik-stoj.webp" alt="Drzoun">
+      <img id="ds-license-photo" src="assets/drzounova-skola/kralik-stoj.png" alt="Drzoun">
       <div style="font-family:'Baloo 2';font-weight:800;font-size:24px">Drzoun</div>
       <div id="ds-license-stamps"></div>
       <div id="ds-license-points"></div>
@@ -4099,7 +4117,7 @@
   <!-- START -->
   <section class="screen on" id="zk-scrStart">
     <div class="hero">
-      <img class="fox" src="assets/liska.webp" alt="Liška Mapka">
+      <img class="fox" src="assets/liska.png" alt="Liška Mapka">
       <div class="bubble">Ahoj! Jsem liška <b>Mapka</b>. Máš jednu minutu — odpovídej rychle a sbírej body!</div>
     </div>
     <h1>Zeměpisný kvíz</h1>
@@ -4143,7 +4161,7 @@
     </div>
     <div class="card">
       <div class="qtop">
-        <img class="fox" src="assets/liska.webp" alt="">
+        <img class="fox" src="assets/liska.png" alt="">
         <div>
           <span class="chip" id="zk-catChip"></span>
           <p id="zk-question"></p>
@@ -4159,7 +4177,7 @@
   <!-- END -->
   <section class="screen" id="zk-scrEnd">
     <div class="card endcard">
-      <img class="fox" src="assets/liska.webp" alt="Liška Mapka">
+      <img class="fox" src="assets/liska.png" alt="Liška Mapka">
       <h2 id="zk-endTitle">Konec!</h2>
       <div id="zk-record">Nový rekord!</div>
       <p id="zk-finalScore">0 <small>bodů</small></p>
@@ -4191,7 +4209,7 @@
 <main class="vk-main">
 <div class="topbar"><button class="tgl" id="vk-tglVoice" aria-pressed="true">Dabing: zap</button><button class="tgl" id="vk-tglSound" aria-pressed="true">Zvuky: zap</button></div>
 <section class="screen on" id="vk-scrStart">
-<div class="hero"><img class="yxo" src="assets/vlastivedny-kviz/yxo.webp" alt="Yxo"><div class="bubble">Ahoj! Jsem <b>Yxo</b>. Máš jednu minutu — a otázky, které ti nešly, ti budu dávat častěji!</div></div>
+<div class="hero"><img class="yxo" src="assets/vlastivedny-kviz/yxo.jpg" alt="Yxo"><div class="bubble">Ahoj! Jsem <b>Yxo</b>. Máš jednu minutu — a otázky, které ti nešly, ti budu dávat častěji!</div></div>
 <h1>Vlastivědný kvíz</h1><p class="sub">60 sekund &bull; 3 možnosti &bull; přes 300 otázek</p>
 <div class="rules">
 <div class="rule"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#c93b1b" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>60 sekund<small>čas běží pořád</small></div>
@@ -4206,12 +4224,12 @@
 <div class="hudbox"><svg width="26" height="26" viewBox="0 0 24 24" fill="#ffb703" stroke="#e08a00" stroke-width="1.4" stroke-linejoin="round"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg><span><span class="num" id="vk-scoreNum">0</span><br><span class="lab">bodů</span></span></div>
 <div class="hudbox" id="vk-streakBox"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fb8500" stroke="#d96c00" stroke-width="1.2" stroke-linejoin="round"><path d="M12 2c1 4-3.5 5.5-3.5 9a3.6 3.6 0 0 0 7.2 0c0-1.2-.5-2.2-1.2-3.2C16.6 9.4 18 11.4 18 14a6 6 0 0 1-12 0c0-5 5-7 6-12z"/></svg><span><span class="num" id="vk-streakNum">0</span><br><span class="lab">série</span></span></div>
 </div>
-<div class="card"><div class="qtop"><img class="yxo" src="assets/vlastivedny-kviz/yxo.webp" alt=""><div><span class="chip" id="vk-catChip"></span><p id="vk-question"></p></div></div>
+<div class="card"><div class="qtop"><img class="yxo" src="assets/vlastivedny-kviz/yxo.jpg" alt=""><div><span class="chip" id="vk-catChip"></span><p id="vk-question"></p></div></div>
 <div id="vk-feedback" aria-live="polite"></div><div class="answers" id="vk-answers"></div></div>
 <p id="vk-qCount"></p>
 </section>
 <section class="screen" id="vk-scrEnd"><div class="card endcard">
-<img class="yxo" src="assets/vlastivedny-kviz/yxo.webp" alt="Yxo"><h2 id="vk-endTitle">Konec!</h2><div id="vk-record">Nový rekord!</div>
+<img class="yxo" src="assets/vlastivedny-kviz/yxo.jpg" alt="Yxo"><h2 id="vk-endTitle">Konec!</h2><div id="vk-record">Nový rekord!</div>
 <p id="vk-finalScore">0 <small>bodů</small></p>
 <div class="stats"><div class="stat"><b id="vk-stOk">0</b><span>správně</span></div><div class="stat"><b id="vk-stBad">0</b><span>špatně</span></div><div class="stat"><b id="vk-stStreak">0</b><span>nejdelší série</span></div><div class="stat"><b id="vk-stBest">0</b><span>rekord</span></div></div>
 <button class="bigbtn" id="vk-btnAgain">HRÁT ZNOVU</button><button class="ghostbtn" id="vk-btnHome">Zpět na začátek</button>
@@ -4245,7 +4263,7 @@
   <!-- START -->
   <section class="screen on" id="pk-scrStart">
     <div class="hero">
-      <img class="owl" src="assets/prirodovedny-kviz/sova.webp" alt="Sova Rozárka">
+      <img class="owl" src="assets/prirodovedny-kviz/sova.png" alt="Sova Rozárka">
       <div class="bubble">Ahoj! Jsem sova <b>Rozárka</b>. Máš jednu minutu — odpovídej rychle a sbírej body!</div>
     </div>
     <h1>Přírodovědný kvíz</h1>
@@ -4289,7 +4307,7 @@
     </div>
     <div class="card">
       <div class="qtop">
-        <img class="owl" src="assets/prirodovedny-kviz/sova.webp" alt="">
+        <img class="owl" src="assets/prirodovedny-kviz/sova.png" alt="">
         <div>
           <span class="chip" id="pk-catChip"></span>
           <p id="pk-question"></p>
@@ -4304,7 +4322,7 @@
   <!-- END -->
   <section class="screen" id="pk-scrEnd">
     <div class="card endcard">
-      <img class="owl" src="assets/prirodovedny-kviz/sova.webp" alt="Sova Rozárka">
+      <img class="owl" src="assets/prirodovedny-kviz/sova.png" alt="Sova Rozárka">
       <h2 id="pk-endTitle">Konec!</h2>
       <div id="pk-record">Nový rekord!</div>
       <p id="pk-finalScore">0 <small>bodů</small></p>
@@ -4509,7 +4527,7 @@
   <!-- HOME -->
   <section id="ps-scr-home" class="ps-screen ps-on">
     <div class="ps-hero">
-      <img class="ps-guide-big" src="assets/priserka.webp" alt="Veselá zelená příšerka, tvůj průvodce hrou">
+      <img class="ps-guide-big" src="assets/priserka.jpg" alt="Veselá zelená příšerka, tvůj průvodce hrou">
       <div>
         <h1>Hrajeme si<br>a učíme se!</h1>
         <p>Poslouchej otázku a ťukni na správný obrázek.</p>
@@ -4530,7 +4548,7 @@
       <button class="ps-icon-btn" id="ps-btn-sound" aria-label="Zapnout nebo vypnout zvuk"></button>
     </div>
     <div class="ps-ask">
-      <img class="ps-guide-sm" id="ps-guide" src="assets/priserka.webp" alt="">
+      <img class="ps-guide-sm" id="ps-guide" src="assets/priserka.jpg" alt="">
       <div class="ps-bubble">
         <div class="ps-prompt-pic" id="ps-prompt-pic" style="display:none"></div>
         <div class="ps-q" id="ps-q-text"></div>
@@ -4543,7 +4561,7 @@
 
   <!-- FINISH -->
   <section id="ps-scr-finish" class="ps-screen ps-finish">
-    <img class="ps-guide-big" src="assets/priserka.webp" alt="Veselá zelená příšerka ti gratuluje">
+    <img class="ps-guide-big" src="assets/priserka.jpg" alt="Veselá zelená příšerka ti gratuluje">
     <h2 id="ps-finish-title">Hurá!</h2>
     <p id="ps-finish-text"></p>
     <div class="ps-finish-stars" id="ps-finish-stars"></div>
@@ -4569,7 +4587,7 @@
     </div>
 
     <div class="pv-hero">
-      <img src="assets/povolani/mesto.webp" alt="Veselé městečko, kde pracují pekařka, pošťačka, zednice, lékař, hasička a další lidé">
+      <img src="assets/povolani/mesto.jpg" alt="Veselé městečko, kde pracují pekařka, pošťačka, zednice, lékař, hasička a další lidé">
       <div class="pv-bubble">
         <p>Ahoj! Pojď poznávat lidi, kteří se starají o naše město. Vyber si stanoviště a sbírej razítka!</p>
         <button class="pv-listen" id="pv-welcomeBtn">🔊 Přečíst znovu</button>
@@ -4709,7 +4727,7 @@
 <div class="overlay" id="profileOverlay" role="dialog" aria-modal="true" aria-labelledby="editTitle">
   <div class="dialog wide">
     <div class="st-head">
-      <img id="statsAvatar" src="assets/priserka.webp" alt="" />
+      <img id="statsAvatar" src="assets/priserka.jpg" alt="" />
       <div>
         <h2 id="editTitle">Můj profil</h2>
         <p id="statsHello">Tvoje hvězdičky, razítka, rekordy, týdenní hodnocení a to, na čem zapracovat.</p>
@@ -4753,118 +4771,118 @@
     { id:"pre", name:"Předškolák", cls:"c-pre", color:"#e56b00", big:true,
       sub:"Pro nejmenší – velké obrázky, milá dáma Vlasta a žádný spěch.",
       games:[
-        { title:"Hra pro předškoláky", desc:"S příšerkou poslouchej milou dámu Vlastu a ťukni na správný obrázek. 133 otázek ve 12 tématech – zvířátka, barvy, tvary, počítání, tělo, jídlo, doprava, počasí, protiklady, rýmy a stíny. Bez času a bez proher.", badge:"Hotová hra", img:"assets/nahled-predskolaky.webp",
+        { title:"Hra pro předškoláky", desc:"S příšerkou poslouchej milou dámu Vlastu a ťukni na správný obrázek. 133 otázek ve 12 tématech – zvířátka, barvy, tvary, počítání, tělo, jídlo, doprava, počasí, protiklady, rýmy a stíny. Bez času a bez proher.", badge:"Hotová hra", img:"assets/nahled-predskolaky.jpg",
           play:"predskolaky" },
-        { title:"Povolání kolem nás", desc:"Poznávej lidi, kteří se starají o naše město. Šest stanovišť – hádej povolání, řemesla, město bez pracovníků, záchranáři, cesta časem a karta povolání. Dabing milé dámy Vlasty, body, hvězdičky a razítka.", badge:"Hotová hra", img:"assets/nahled-povolani.webp",
+        { title:"Povolání kolem nás", desc:"Poznávej lidi, kteří se starají o naše město. Šest stanovišť – hádej povolání, řemesla, město bez pracovníků, záchranáři, cesta časem a karta povolání. Dabing milé dámy Vlasty, body, hvězdičky a razítka.", badge:"Hotová hra", img:"assets/nahled-povolani.jpg",
           play:"povolani" },
-        { title:"Abeceda", desc:"Celá česká abeceda A–Ž i s háčky a čárkami. Opisuj písmena prstem podle šipek, najdi písmeno, doplň slovo a seřaď písmena. Dabing milé dámy Vlasty.", badge:"Hotová hra", img:"assets/nahled-abeceda.webp",
+        { title:"Abeceda", desc:"Celá česká abeceda A–Ž i s háčky a čárkami. Opisuj písmena prstem podle šipek, najdi písmeno, doplň slovo a seřaď písmena. Dabing milé dámy Vlasty.", badge:"Hotová hra", img:"assets/nahled-abeceda.jpg",
           play:"abeceda" },
-        { title:"Učení hodin", desc:"Se sovou Hodinkou poznávej čas na ručičkách, táhni je prstem a uč se „čtvrt na osm“ i „půl osmé“. Čtyři obtížnosti, šest stanovišť a dabing milé dámy Vlasty.", badge:"Hotová hra", img:"assets/nahled-hodiny.webp",
+        { title:"Učení hodin", desc:"Se sovou Hodinkou poznávej čas na ručičkách, táhni je prstem a uč se „čtvrt na osm“ i „půl osmé“. Čtyři obtížnosti, šest stanovišť a dabing milé dámy Vlasty.", badge:"Hotová hra", img:"assets/nahled-hodiny.jpg",
           play:"hodiny" },
-        { title:"Mrzne až praští", desc:"Zimní cesta se sněhulákem Mrazíkem – pranostiky, pokusy s mrazem, třídění do zimy a mrazivé květy. Vlasta vše čte nahlas a zvýrazňuje čtená slova.", badge:"Hotová hra", img:"assets/nahled-mrzne.webp",
+        { title:"Mrzne až praští", desc:"Zimní cesta se sněhulákem Mrazíkem – pranostiky, pokusy s mrazem, třídění do zimy a mrazivé květy. Vlasta vše čte nahlas a zvýrazňuje čtená slova.", badge:"Hotová hra", img:"assets/nahled-mrzne.jpg",
           play:"mrzne" }
       ] },
     { id:"mat", name:"Matematika", cls:"c-mat", color:"#6d28c9", sub:"Počítání, peníze, souboje a dveře plné příkladů.",
       games:[
-        { title:"Duel", desc:"Naše matematická hra pro děti – příklady a souboj o správné odpovědi.", badge:"Hotová hra", img:"assets/nahled-souboj.webp",
+        { title:"Duel", desc:"Naše matematická hra pro děti – příklady a souboj o správné odpovědi.", badge:"Hotová hra", img:"assets/nahled-souboj.jpg",
           play:"duel" },
-        { title:"Dveře", desc:"Procházej dveřmi v chodbě a počítej – za špatnými dveřmi číhá drak!", badge:"Hotová hra", img:"assets/nahled-doom.webp",
+        { title:"Dveře", desc:"Procházej dveřmi v chodbě a počítej – za špatnými dveřmi číhá drak!", badge:"Hotová hra", img:"assets/nahled-doom.jpg",
           play:"dvere" },
-        { title:"Hodnota peněz", desc:"Poznej mince a bankovky, vrať drobné v obchodě, sečítej peníze a objev procenta, úrok i podíl. Šest her, čtení nahlas a hvězdičky za každou správnou odpověď.", badge:"Hotová hra", img:"assets/nahled-penize.webp",
+        { title:"Hodnota peněz", desc:"Poznej mince a bankovky, vrať drobné v obchodě, sečítej peníze a objev procenta, úrok i podíl. Šest her, čtení nahlas a hvězdičky za každou správnou odpověď.", badge:"Hotová hra", img:"assets/nahled-penize.jpg",
           play:"penize" },
-        { title:"Učení hodin", desc:"Se sovou Hodinkou poznávej čas na ručičkách, táhni je prstem a uč se „čtvrt na osm“ i „půl osmé“. Čtyři obtížnosti, šest stanovišť a dabing milé dámy Vlasty.", badge:"Hotová hra", img:"assets/nahled-hodiny.webp",
+        { title:"Učení hodin", desc:"Se sovou Hodinkou poznávej čas na ručičkách, táhni je prstem a uč se „čtvrt na osm“ i „půl osmé“. Čtyři obtížnosti, šest stanovišť a dabing milé dámy Vlasty.", badge:"Hotová hra", img:"assets/nahled-hodiny.jpg",
           play:"hodiny" }
       ] },
     { id:"ces", name:"Čeština", cls:"c-ces", color:"#d6336c", sub:"Písmenka, slova a pravopis.",
       games:[
-        { title:"Obrázkové hádanky", desc:"Obrázek + písmena = slovo. Šedesát hádanek ve třech sadách – města, zvířata a věci.", badge:"Hotová hra", img:"assets/nahled-hadanky.webp",
+        { title:"Obrázkové hádanky", desc:"Obrázek + písmena = slovo. Šedesát hádanek ve třech sadách – města, zvířata a věci.", badge:"Hotová hra", img:"assets/nahled-hadanky.jpg",
           play:"hadanky" },
-        { title:"Čeština hrou", desc:"S kočkou Mickou poznej šest spisovatelů – Čapka, Němcovou, Ladu, Sekoru, Čtvrtka a Wericha. Příběh, otázky, křížovka s tajenkou a razítko do zápisníku.", badge:"Hotová hra", img:"assets/nahled-cestina.webp",
+        { title:"Čeština hrou", desc:"S kočkou Mickou poznej šest spisovatelů – Čapka, Němcovou, Ladu, Sekoru, Čtvrtka a Wericha. Příběh, otázky, křížovka s tajenkou a razítko do zápisníku.", badge:"Hotová hra", img:"assets/nahled-cestina.jpg",
           play:"cestina" },
-        { title:"Abeceda", desc:"Celá česká abeceda A–Ž i s háčky a čárkami. Opisuj písmena prstem podle šipek, najdi písmeno, doplň slovo a seřaď písmena. Dabing milé dámy Vlasty.", badge:"Hotová hra", img:"assets/nahled-abeceda.webp",
+        { title:"Abeceda", desc:"Celá česká abeceda A–Ž i s háčky a čárkami. Opisuj písmena prstem podle šipek, najdi písmeno, doplň slovo a seřaď písmena. Dabing milé dámy Vlasty.", badge:"Hotová hra", img:"assets/nahled-abeceda.jpg",
           play:"abeceda" }
       ] },
     { id:"vla", name:"Vlastivěda", cls:"c-vla", color:"#e56b00", sub:"Naše země, hrady a dávné příběhy.",
       games:[
-        { title:"Yxo – Vlastivěda", desc:"Malý Yxo přiletěl z hvězd a chce pochopit, co se kdysi stalo. Třináct kapitol od Habsburků po sametovou revoluci – rozhovory s namluvenými hlasy, batůžek, minihry a razítka do zápisníku.", badge:"Hotová hra", img:"assets/nahled-yxo.webp",
+        { title:"Yxo – Vlastivěda", desc:"Malý Yxo přiletěl z hvězd a chce pochopit, co se kdysi stalo. Třináct kapitol od Habsburků po sametovou revoluci – rozhovory s namluvenými hlasy, batůžek, minihry a razítka do zápisníku.", badge:"Hotová hra", img:"assets/nahled-yxo.jpg",
           play:"yxo" },
-        { title:"Vlastivědný kvíz", desc:"Jednoduchý kvíz na čas s mimozemšťánkem Yxem – máš 60 sekund a 320 otázek: Habsburkové, Bílá hora, Marie Terezie, národní obrození, Národní divadlo, státní symboly i Praha. Tři možnosti, 100 bodů za správnou, bonus za sérii a chybné otázky se vracejí k zopakování!", badge:"Hotová hra", img:"assets/nahled-vlastivedny-kviz.webp",
+        { title:"Vlastivědný kvíz", desc:"Jednoduchý kvíz na čas s mimozemšťánkem Yxem – máš 60 sekund a 320 otázek: Habsburkové, Bílá hora, Marie Terezie, národní obrození, Národní divadlo, státní symboly i Praha. Tři možnosti, 100 bodů za správnou, bonus za sérii a chybné otázky se vracejí k zopakování!", badge:"Hotová hra", img:"assets/nahled-vlastivedny-kviz.jpg",
           play:"vlastivednykviz" }
       ] },
     { id:"pri", name:"Přírodověda", cls:"c-pri", color:"#2e8b2e", sub:"Zvířata, rostliny a příroda kolem nás.",
       games:[
-        { title:"Veterinář", desc:"Zvířátka pod rentgenem – vyšetři pacienta a vlož mu orgány na správná místa do těla.", badge:"Hotová hra", img:"assets/nahled-veterinar.webp",
+        { title:"Veterinář", desc:"Zvířátka pod rentgenem – vyšetři pacienta a vlož mu orgány na správná místa do těla.", badge:"Hotová hra", img:"assets/nahled-veterinar.jpg",
           play:"veterinar" },
-        { title:"Výprava do přírody", desc:"Se sovou učitelkou projdi les, louku, rybník, zahradu, lidské tělo a vesmír. Úkoly pro 3.–5. třídu a razítka do zápisníku.", badge:"Hotová hra", img:"assets/nahled-vyprava.webp",
+        { title:"Výprava do přírody", desc:"Se sovou učitelkou projdi les, louku, rybník, zahradu, lidské tělo a vesmír. Úkoly pro 3.–5. třídu a razítka do zápisníku.", badge:"Hotová hra", img:"assets/nahled-vyprava.jpg",
           play:"vyprava" },
-        { title:"Přírodovědný kvíz", desc:"Jednoduchý kvíz na čas se sovou Rozárkou – máš 60 sekund a 345 otázek: les, louka, rybník, zvířata, rostliny a houby, lidské tělo, voda i vesmír. Tři možnosti, 100 bodů za správnou, bonus za sérii a chybné otázky se vracejí k zopakování!", badge:"Hotová hra", img:"assets/nahled-prirodovedny-kviz.webp",
+        { title:"Přírodovědný kvíz", desc:"Jednoduchý kvíz na čas se sovou Rozárkou – máš 60 sekund a 345 otázek: les, louka, rybník, zvířata, rostliny a houby, lidské tělo, voda i vesmír. Tři možnosti, 100 bodů za správnou, bonus za sérii a chybné otázky se vracejí k zopakování!", badge:"Hotová hra", img:"assets/nahled-prirodovedny-kviz.jpg",
           play:"prirodovednykviz" },
-        { title:"Mrzne až praští", desc:"Zimní cesta se sněhulákem Mrazíkem – pranostiky, pokusy s mrazem, třídění do zimy a mrazivé květy. Vlasta vše čte nahlas a zvýrazňuje čtená slova.", badge:"Hotová hra", img:"assets/nahled-mrzne.webp",
+        { title:"Mrzne až praští", desc:"Zimní cesta se sněhulákem Mrazíkem – pranostiky, pokusy s mrazem, třídění do zimy a mrazivé květy. Vlasta vše čte nahlas a zvýrazňuje čtená slova.", badge:"Hotová hra", img:"assets/nahled-mrzne.jpg",
           play:"mrzne" }
       ] },
     { id:"log", name:"Logika", cls:"c-log", color:"#0077b6", sub:"Hádanky a hlavolamy pro bystré hlavy.",
       games:[
-        { title:"Logické úlohy", desc:"Čtyřicet úloh ve čtyřech sadách – vzory a řady, co sem nepatří, vážení a rovnice, tvary a mřížky.", badge:"Hotová hra", img:"assets/nahled-logika.webp",
+        { title:"Logické úlohy", desc:"Čtyřicet úloh ve čtyřech sadách – vzory a řady, co sem nepatří, vážení a rovnice, tvary a mřížky.", badge:"Hotová hra", img:"assets/nahled-logika.jpg",
           play:"logika" }
       ] },
     { id:"zem", name:"Zeměpis", cls:"c-zem", color:"#0a8a7d", sub:"Mapy, země a cesta kolem světa.",
       games:[
-        { title:"Zeměpisná výprava", desc:"S liškou Mapkou po malované krajině českých krajinářů – 48 úkolů na klikacích mapách Česka, řek a pohoří, sousedů, Evropy a světa a Galerie krajinářů s 9 malíři. Nejtěžší režim: 🙈 Slepá mapa bez popisků.", badge:"Hotová hra", img:"assets/nahled-zemepis.webp",
+        { title:"Zeměpisná výprava", desc:"S liškou Mapkou po malované krajině českých krajinářů – 48 úkolů na klikacích mapách Česka, řek a pohoří, sousedů, Evropy a světa a Galerie krajinářů s 9 malíři. Nejtěžší režim: 🙈 Slepá mapa bez popisků.", badge:"Hotová hra", img:"assets/nahled-zemepis.jpg",
           play:"zemepis" },
-        { title:"Zeměpisný kvíz", desc:"Jednoduchý kvíz na čas s liškou Mapkou – máš 60 sekund a 580 otázek: hlavní města, vlajky, řeky a pohoří, kraje, kontinenty a světové strany. Tři možnosti, 100 bodů za správnou, bonus za sérii a chybné otázky se vracejí k zopakování!", badge:"Hotová hra", img:"assets/nahled-zemepis-kviz.webp",
+        { title:"Zeměpisný kvíz", desc:"Jednoduchý kvíz na čas s liškou Mapkou – máš 60 sekund a 580 otázek: hlavní města, vlajky, řeky a pohoří, kraje, kontinenty a světové strany. Tři možnosti, 100 bodů za správnou, bonus za sérii a chybné otázky se vracejí k zopakování!", badge:"Hotová hra", img:"assets/nahled-zemepis-kviz.jpg",
           play:"zemepiskviz" }
       ] },
     { id:"fyz", name:"Fyzika", cls:"c-fyz", color:"#2b2d9e", sub:"Jak věci padají, svítí a hýbou se.",
       games:[
-        { title:"Fyzikální laboratoř", desc:"S robotem Šroubkem odhadni, co se stane, a pak pokus spusť. 36 pokusů v 6 laboratořích – gravitace, magnety, elektřina, stroje, voda, světlo a zvuk.", badge:"Hotová hra", img:"assets/nahled-fyzika.webp",
+        { title:"Fyzikální laboratoř", desc:"S robotem Šroubkem odhadni, co se stane, a pak pokus spusť. 36 pokusů v 6 laboratořích – gravitace, magnety, elektřina, stroje, voda, světlo a zvuk.", badge:"Hotová hra", img:"assets/nahled-fyzika.jpg",
           play:"fyzika" },
-        { title:"Fyzikální kvíz", desc:"Jednoduchý kvíz na čas s robotem Šroubkem – máš 60 sekund a 320 otázek: gravitace, tření, magnety, elektřina, páka a kladka, voda a vzduch, světlo i zvuk. Tři možnosti, 100 bodů za správnou, bonus za sérii a chybné otázky se vracejí k zopakování!", badge:"Hotová hra", img:"assets/nahled-fyzikalni-kviz.webp",
+        { title:"Fyzikální kvíz", desc:"Jednoduchý kvíz na čas s robotem Šroubkem – máš 60 sekund a 320 otázek: gravitace, tření, magnety, elektřina, páka a kladka, voda a vzduch, světlo i zvuk. Tři možnosti, 100 bodů za správnou, bonus za sérii a chybné otázky se vracejí k zopakování!", badge:"Hotová hra", img:"assets/nahled-fyzikalni-kviz.jpg",
           play:"fyzikalnikviz" }
       ] },
     { id:"zdr", name:"Zdraví", cls:"c-zdr", color:"#d93a2b", sub:"Tělo, hygiena a záchrana světa před virem.",
       games:[
-        { title:"Zachraň svět", desc:"Virus Smrkulus globálus se šíří po mapě světa. Kupuj opatření, posílej zdravotní týmy, odpovídej na kvízy a dokonči lék dřív, než nemoc zasáhne 75 % světa. Klidná hra s tutoriálem.", badge:"Hotová hra", img:"assets/nahled-zachran-svet.webp",
+        { title:"Zachraň svět", desc:"Virus Smrkulus globálus se šíří po mapě světa. Kupuj opatření, posílej zdravotní týmy, odpovídej na kvízy a dokonči lék dřív, než nemoc zasáhne 75 % světa. Klidná hra s tutoriálem.", badge:"Hotová hra", img:"assets/nahled-zachran-svet.jpg",
           play:"zachran" },
-        { title:"Zdravotní kvíz", desc:"135 otázek v 9 tématech – hygiena, zuby, spánek, pohyb, jídlo, první pomoc, tělo, očkování a bezpečnost. Bez času, s předčítáním nahlas a hvězdičkami.", badge:"Hotová hra", img:"assets/nahled-zdravotni-kviz.webp",
+        { title:"Zdravotní kvíz", desc:"135 otázek v 9 tématech – hygiena, zuby, spánek, pohyb, jídlo, první pomoc, tělo, očkování a bezpečnost. Bez času, s předčítáním nahlas a hvězdičkami.", badge:"Hotová hra", img:"assets/nahled-zdravotni-kviz.jpg",
           play:"zdravotnikviz" }
       ] },
     { id:"odp", name:"Odpočinek", cls:"c-odp", color:"#9b2c8f", sub:"Klidné hry na chvilku oddechu.",
       games:[
-        { title:"qido: U-rampa a downhill", desc:"qido na koloběžce v lese – minuta triků na rampě a sjezd dolů o hvězdičky.", badge:"Hotová hra", img:"assets/nahled-qido.webp",
+        { title:"qido: U-rampa a downhill", desc:"qido na koloběžce v lese – minuta triků na rampě a sjezd dolů o hvězdičky.", badge:"Hotová hra", img:"assets/nahled-qido.jpg",
           play:"qido" },
-        { title:"Zmrzlinové dobrodružství", desc:"Natáhni prak prstem, zamiř a pleskni kopeček zmrzliny lidem na hlavu. Budou se smát – a ty sbíráš body! Dvanáct levelů a šest chutí.", badge:"Hotová hra", img:"assets/nahled-zmrzlina.webp",
+        { title:"Zmrzlinové dobrodružství", desc:"Natáhni prak prstem, zamiř a pleskni kopeček zmrzliny lidem na hlavu. Budou se smát – a ty sbíráš body! Dvanáct levelů a šest chutí.", badge:"Hotová hra", img:"assets/nahled-zmrzlina.jpg",
           play:"zmrzlina" },
-        { title:"Kaleidoskop", desc:"Relaxační malování — tah prstem se zrcadlí do všech stran jako mandala. Barvy, duha, čáry, kruhy, tečky, hvězdy a tvary, tlačítka Zpět a Smazat a galerie tvých mandal.", badge:"Hotová hra", img:"assets/nahled-kaleidoskop.webp",
+        { title:"Kaleidoskop", desc:"Relaxační malování — tah prstem se zrcadlí do všech stran jako mandala. Barvy, duha, čáry, kruhy, tečky, hvězdy a tvary, tlačítka Zpět a Smazat a galerie tvých mandal.", badge:"Hotová hra", img:"assets/nahled-kaleidoskop.jpg",
           play:"kaleidoskop" }
       ] }
   ];
   var AVATARS = [
-    { src:"assets/priserka.webp", label:"Zelená příšerka" },
-    { src:"assets/skate.webp", label:"Kluk se skateboardem" },
-    { src:"assets/mimozemstan.webp", label:"Mimozemšťánek" },
-    { src:"assets/liska.webp", label:"Liška s batůžkem" },
-    { src:"assets/sova.webp", label:"Sova s knihou" },
-    { src:"assets/zaba.webp", label:"Žabka s deštníkem" },
-    { src:"assets/dracek.webp", label:"Dráček" },
-    { src:"assets/robot.webp", label:"Robot" },
-    { src:"assets/kocka.webp", label:"Kočka s brýlemi" },
-    { src:"assets/tucnak.webp", label:"Tučňák" },
-    { src:"assets/opicka.webp", label:"Opička" },
-    { src:"assets/priserka-oranzova.webp", label:"Oranžová příšerka" },
-    { src:"assets/astronaut.webp", label:"Astronaut" },
-    { src:"assets/dinosaurus.webp", label:"Dinosaurus" },
-    { src:"assets/dyne.webp", label:"Dýně" },
-    { src:"assets/houba.webp", label:"Houba" },
-    { src:"assets/kolobezka.webp", label:"Holka na koloběžce" },
-    { src:"assets/mimozemstanka.webp", label:"Modrá mimozemšťanka" },
-    { src:"assets/pes.webp", label:"Pejsek" },
-    { src:"assets/priserka-fialova.webp", label:"Fialová příšerka" },
-    { src:"assets/zajicek.webp", label:"Zajíček" },
-    { src:"assets/medvidek.webp", label:"Medvídek" },
-    { src:"assets/jednorozec.webp", label:"Jednorožec" },
-    { src:"assets/panda.webp", label:"Panda" },
-    { src:"assets/jezek.webp", label:"Ježek" },
-    { src:"assets/kure.webp", label:"Kuřátko" }
+    { src:"assets/priserka.jpg", label:"Zelená příšerka" },
+    { src:"assets/skate.jpg", label:"Kluk se skateboardem" },
+    { src:"assets/mimozemstan.jpg", label:"Mimozemšťánek" },
+    { src:"assets/liska.png", label:"Liška s batůžkem" },
+    { src:"assets/sova.png", label:"Sova s knihou" },
+    { src:"assets/zaba.png", label:"Žabka s deštníkem" },
+    { src:"assets/dracek.png", label:"Dráček" },
+    { src:"assets/robot.png", label:"Robot" },
+    { src:"assets/kocka.png", label:"Kočka s brýlemi" },
+    { src:"assets/tucnak.png", label:"Tučňák" },
+    { src:"assets/opicka.png", label:"Opička" },
+    { src:"assets/priserka-oranzova.png", label:"Oranžová příšerka" },
+    { src:"assets/astronaut.png", label:"Astronaut" },
+    { src:"assets/dinosaurus.png", label:"Dinosaurus" },
+    { src:"assets/dyne.png", label:"Dýně" },
+    { src:"assets/houba.png", label:"Houba" },
+    { src:"assets/kolobezka.png", label:"Holka na koloběžce" },
+    { src:"assets/mimozemstanka.png", label:"Modrá mimozemšťanka" },
+    { src:"assets/pes.png", label:"Pejsek" },
+    { src:"assets/priserka-fialova.png", label:"Fialová příšerka" },
+    { src:"assets/zajicek.jpg", label:"Zajíček" },
+    { src:"assets/medvidek.jpg", label:"Medvídek" },
+    { src:"assets/jednorozec.jpg", label:"Jednorožec" },
+    { src:"assets/panda.jpg", label:"Panda" },
+    { src:"assets/jezek.jpg", label:"Ježek" },
+    { src:"assets/kure.jpg", label:"Kuřátko" }
   ];
   function $(id){ return document.getElementById(id); }
   function esc(s){ return String(s).replace(/[&<>"']/g, function(c){
@@ -4879,7 +4897,7 @@
     b.setAttribute("aria-label", "Kazeta " + g.name + " – otevřít seznam her");
     b.innerHTML = g.big
       ? '<div class="grip"></div>' +
-        '<div class="label"><img class="big-img" src="assets/priserka.webp" alt="" />' +
+        '<div class="label"><img class="big-img" src="assets/priserka.jpg" alt="" />' +
         '<span class="big-text"><span class="name">' + esc(g.name) + '</span>' +
         '<span class="count">' + esc(count) + ' pro nejmenší</span>' +
         '<span class="big-sub">Velké obrázky a dabing milé dámy Vlasty</span></span></div>' +
@@ -9954,7 +9972,7 @@ function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
 function topbar(title,back){return '<div class="topbar">'+(back?'<button class="backBtn" id="backBtn">← Zpět</button>':"")+'<h1>'+esc(title)+'</h1><div class="spacer"></div><span class="pill">⭐ '+totalPoints()+' bodů</span><button class="pill" id="noteBtn">📓 Zápisník</button></div>'}
 function toggles(){return '<div class="gradeRow"><span>Nastavení:</span><button class="chip'+(settings.voice?" sel":"")+'" id="tgVoice">🔊 Dabing</button><button class="chip'+(settings.sound?" sel":"")+'" id="tgSound">🔔 Zvuky</button><button class="chip'+(settings.subs?" sel":"")+'" id="tgSubs">💬 Titulky</button></div>'}
 function bindToggles(rerender){[["tgVoice","voice"],["tgSound","sound"],["tgSubs","subs"]].forEach(function(pair){var el=GH_ROOT.querySelector("#"+pair[0]);if(el)el.onclick=function(){settings[pair[1]]=!settings[pair[1]];store.set("settings",settings);if(pair[1]==="voice"&&!settings.voice)audioEl.pause();sndClick();rerender()}})}
-function subtitleHTML(){return '<div class="subtitle'+(settings.subs?"":" hidden")+'" id="subtitle"><img src="assets/fyzika/robot.webp" alt="Robot Šroubek"><p id="subtitleText"></p></div>'}
+function subtitleHTML(){return '<div class="subtitle'+(settings.subs?"":" hidden")+'" id="subtitle"><img src="assets/fyzika/robot.png" alt="Robot Šroubek"><p id="subtitleText"></p></div>'}
 function bindCommon(backFn){var b=$("#backBtn");if(b)b.onclick=function(){sndClick();audioEl.pause();if(rafId)cancelAnimationFrame(rafId);backFn()};var n=$("#noteBtn");if(n)n.onclick=function(){sndClick();showNotebook()}}
 var INTRO="Ahoj, já jsem Šroubek, robot z GameHillu. Vítej ve fyzikální laboratoři. Vyber si laboratoř, odhadni výsledek pokusu a pak ho spusť. Za správné odhady dostaneš body a razítka do zápisníku.";
 function showHome(speakIntro){
@@ -9964,7 +9982,7 @@ function showHome(speakIntro){
     return '<button class="labCard" data-lab="'+lab.id+'" style="background:linear-gradient(135deg,'+lab.color+','+lab.color+'bb)">'+(labDone(lab.id)?'<span class="stampBadge">🏅</span>':"")+'<div class="ic">'+lab.icon+'</div><h2>'+esc(lab.name)+'</h2><p>'+done+" z "+exps.length+' pokusů hotových</p><div class="progressBar"><i style="width:'+Math.round(done/exps.length*100)+'%"></i></div></button>';
   }).join("");
   app.innerHTML=topbar("🔬 Fyzikální laboratoř",false)
-    +'<div class="hero"><img src="assets/fyzika/robot.webp" alt="Robot Šroubek"><p>Ahoj, já jsem <b>Šroubek</b>! Nejdřív <b>odhadni</b>, co se stane, pak pokus <b>spusť</b> a zjisti proč. Správný odhad = <b>300 bodů</b>, dokončená laboratoř = <b>razítko</b> do zápisníku.</p></div>'
+    +'<div class="hero"><img src="assets/fyzika/robot.png" alt="Robot Šroubek"><p>Ahoj, já jsem <b>Šroubek</b>! Nejdřív <b>odhadni</b>, co se stane, pak pokus <b>spusť</b> a zjisti proč. Správný odhad = <b>300 bodů</b>, dokončená laboratoř = <b>razítko</b> do zápisníku.</p></div>'
     +'<div class="gradeRow"><span>Obtížnost:</span>'+gradeChips+'</div>'
     +'<div class="labs">'+cards+'</div>'
     +subtitleHTML()+toggles()
@@ -10883,7 +10901,7 @@ function starsHtml(n){var h="";for(var i=0;i<3;i++)h+=i<n?"★":"☆";return h;}
 function showHome(){
  stopVoice();cur.area=null;cur.painter=null;
  var h=topbar();
- h+='<div class="hero"><img class="fox" src="assets/zemepis/liska.webp" alt="Liška Mapka s batohem"><div>'
+ h+='<div class="hero"><img class="fox" src="assets/zemepis/liska.png" alt="Liška Mapka s batohem"><div>'
    +'<p>Ahoj! Já jsem <b>liška Mapka</b> a provedu tě po mapách — od plánku městečka až po celý svět. Krajina kolem nás je malovaná jako od českých krajinářů. Vyber si výpravu a sbírej razítka do cestovního zápisníku!</p>'
    +'<button class="bigBtn" id="playIntro">▶ Poslechni Mapku</button></div></div>';
  h+='<div class="gradeRow"><span>Obtížnost:</span>';
@@ -10893,7 +10911,7 @@ function showHome(){
  h+='<div class="areas">';
  AREAS.forEach(function(a){
    var st=save.areas[a.id]||{};
-   h+='<button class="areaCard" data-area="'+a.id+'"><div class="thumb" style="background-image:url(assets/zemepis/'+AREA_IMG[a.id]+'.webp)"><span class="ic">'+a.icon+'</span>'
+   h+='<button class="areaCard" data-area="'+a.id+'"><div class="thumb" style="background-image:url(assets/zemepis/'+AREA_IMG[a.id]+'.jpg)"><span class="ic">'+a.icon+'</span>'
      +(st.done?'<span class="stampBadge">'+a.stamp+'</span>':"")+'</div>'
      +'<div class="body"><h2>'+esc(a.name)+'</h2><p>'+esc(a.desc)+'</p>'
      +'<div class="stars">'+(st.stars?starsHtml(st.stars):"")+(st.blindDone?' <span title="Slepá mapa hotová">🙈</span>':"")+'</div>'
@@ -10934,7 +10952,7 @@ function showTask(first){
  var h=topbar();
  h+='<div class="taskHead"><button class="backBtn" id="backBtn">← Výpravy</button><h2>'+a.icon+' '+esc(a.name)+'</h2><div class="spacer"></div>'+(save.blind?'<span class="pill">🙈 Slepá mapa</span>':"")+'<span class="pill">Úkol '+(cur.idx+1)+' / '+a.tasks.length+'</span></div>';
  h+='<div class="progressBar" style="margin-bottom:12px"><i style="width:'+(cur.idx/a.tasks.length*100)+'%"></i></div>';
- h+='<div class="bubbleRow"><img class="fox" src="assets/zemepis/liska.webp" alt="Liška Mapka"><div class="bubble" id="bubble">'+esc(t.q)
+ h+='<div class="bubbleRow"><img class="fox" src="assets/zemepis/liska.png" alt="Liška Mapka"><div class="bubble" id="bubble">'+esc(t.q)
    +((save.grade===3&&!save.blind)?'<div class="hint">💡 '+esc(t.hint)+'</div>':"")+'</div></div>';
  if(t.type==="choice"||t.type==="flags"){
    h+='<div class="mapWrap" inert style="margin-bottom:12px;pointer-events:none">'+mapFor(a.id,t)+'</div>';
@@ -11035,10 +11053,10 @@ function showGallery(){
  stopVoice();cur.area=null;cur.painter=null;speak("gallery");
  var h=topbar();
  h+='<div class="taskHead"><button class="backBtn" id="backBtn">← Výpravy</button><h2>🎨 Galerie krajinářů</h2></div>';
- h+='<div class="bubbleRow"><img class="fox" src="assets/zemepis/liska.webp" alt="Liška Mapka"><div class="bubble">Tady jsou zastávky u českých malířů krajiny. Obrázky jsou malované v jejich duchu — rybníky s lekníny, louky, stromy a kopce. U každého malíře najdi na mapě kraj, který maloval.</div></div>';
+ h+='<div class="bubbleRow"><img class="fox" src="assets/zemepis/liska.png" alt="Liška Mapka"><div class="bubble">Tady jsou zastávky u českých malířů krajiny. Obrázky jsou malované v jejich duchu — rybníky s lekníny, louky, stromy a kopce. U každého malíře najdi na mapě kraj, který maloval.</div></div>';
  h+='<div class="painters">';
  PAINTERS.forEach(function(p){
-   h+='<div class="painterCard"><div class="thumb" style="background-image:url(assets/zemepis/'+p.img+'.webp);background-position:'+p.pos+'"></div>'
+   h+='<div class="painterCard"><div class="thumb" style="background-image:url(assets/zemepis/'+p.img+'.jpg);background-position:'+p.pos+'"></div>'
      +'<div class="body"><h3>'+esc(p.name)+' <span class="years">'+esc(p.years)+'</span></h3>'
      +'<p>'+esc(p.bio)+'</p><p class="region">🗺️ Kraj: <b>'+esc(p.region)+'</b> · zastávka u výpravy '+esc(p.area)+'</p>'
      +(save.painters[p.id]?'<p class="doneTag">✓ Úkol splněn</p>':"")
@@ -11056,7 +11074,7 @@ function showPainterTask(id){
  stopVoice();speak("painter-"+id);
  var h=topbar();
  h+='<div class="taskHead"><button class="backBtn" id="backBtn">← Galerie</button><h2>🎨 '+esc(p.name)+' <span style="color:var(--accent)">'+esc(p.years)+'</span></h2>'+(save.blind?'<div class="spacer"></div><span class="pill">🙈 Slepá mapa</span>':"")+'</div>';
- h+='<div class="bubbleRow"><img class="fox" src="assets/zemepis/liska.webp" alt="Liška Mapka"><div class="bubble" id="bubble">'+esc(p.q)+'</div></div>';
+ h+='<div class="bubbleRow"><img class="fox" src="assets/zemepis/liska.png" alt="Liška Mapka"><div class="bubble" id="bubble">'+esc(p.q)+'</div></div>';
  h+='<div class="mapWrap">'+mapRegiony()+'</div><div class="feedback" id="feedback"></div>';
  app.innerHTML=h;bindChrome();
  GH_ROOT.querySelector("#backBtn").onclick=showGallery;
@@ -11264,7 +11282,7 @@ function bindHeader(){
  $("#ch-tglVoice").onclick=function(){S.voice=!S.voice;save();if(!S.voice&&audio)audio.pause();render(false)};
  $("#ch-tglSfx").onclick=function(){S.sfx=!S.sfx;save();render(false);beep(true)};
 }
-function mickaHTML(text){return '<div class="micka"><img src="assets/kocka.webp" alt="Kočka Micka s brýlemi a knihou"><div class="bubble">'+text+'</div></div>'}
+function mickaHTML(text){return '<div class="micka"><img src="assets/kocka.png" alt="Kočka Micka s brýlemi a knihou"><div class="bubble">'+text+'</div></div>'}
 function addPts(n){levelPts+=n;S.pts+=n;save()}
 function home(){
  cur=null;
@@ -13904,7 +13922,7 @@ const partEls={};
 for(const [n,l,t,w,h,org] of PARTS){
   const d=document.createElement("div"); d.className="part";
   d.style.cssText=`left:${l}%;top:${t}%;width:${w}%;height:${h}%;transform-origin:${org}`;
-  d.innerHTML=`<img src="assets/yxo/yxo-${n}.webp" alt="">`;
+  d.innerHTML=`<img src="assets/yxo/yxo-${n}.png" alt="">`;
   if(n==="head"){const m=document.createElement("div");m.id="yx-mouth";d.appendChild(m);}
   yxoInner.appendChild(d); partEls[n]=d;
 }
@@ -14087,7 +14105,7 @@ function addNpc(id){
   const d=NPC_DEF[id],el=document.createElement("button");el.setAttribute("aria-label",NAMES[id]);
   el.className="npc";el.dataset.npc=id;el.dataset.h=d.h;
   el.style.cssText=`left:${d.x}%;top:${d.y}%;height:${d.h}%;width:${d.w}%`;
-  el.innerHTML=`<div class="shadow"></div><img src="assets/yxo/${d.img}.webp" alt="${NAMES[id]}">`;
+  el.innerHTML=`<div class="shadow"></div><img src="assets/yxo/${d.img}.png" alt="${NAMES[id]}">`;
   el.onclick=ev=>{ev.stopPropagation();onNpc(id);};
   actors.appendChild(el);
 }
@@ -14102,7 +14120,7 @@ function addHot(id,x,y,w,h,label,icon){
 }
 function removeHot(id){const el=actors.querySelector('[data-hot="'+id+'"]');if(el)el.remove();}
 function buildHill(){
-  S.scene="hill";S.chapter=0;bg.src="assets/yxo/bg-hill.webp";
+  S.scene="hill";S.chapter=0;bg.src="assets/yxo/bg-hill.jpg";
   $("#yx-chapterName").textContent="🏰 Kapitola 0 · Přistání";
   actors.innerHTML="";
   addNpc("keeper");
@@ -14113,7 +14131,7 @@ function buildHill(){
   renderBag();
 }
 function buildCastle(){
-  S.scene="castle";S.chapter=1;bg.src="assets/yxo/bg-castle.webp";
+  S.scene="castle";S.chapter=1;bg.src="assets/yxo/bg-castle.jpg";
   $("#yx-chapterName").textContent="🏛️ Habsburkové 1526";
   actors.innerHTML="";
   addNpc("herald");addNpc("posel");addNpc("ferdinand");addNpc("lord");
@@ -14489,7 +14507,7 @@ function chapterHint(){
 function buildChapter(n){
   const ch=chData(n),p=chProg(n);
   S.chapter=n;S.scene="ch"+n;S.question=ch.q;
-  bg.src="assets/yxo/"+ch.bg+".webp";
+  bg.src="assets/yxo/"+ch.bg+".jpg";
   $("#yx-chapterName").textContent="📖 Kapitola "+n+" · "+ch.title+" ("+ch.year+")";
   actors.innerHTML="";
   NPC_DEF.guide={img:"npc-keeper",x:11,y:82,h:34,w:12};
@@ -14501,7 +14519,7 @@ function buildChapter(n){
   if(!p.item)addHot("chitem",ch.item.x,ch.item.y,10,16,ch.item.name,emojiIcon(ch.item.emoji));
   addHot("station",ch.game.x,ch.game.y,11,18,ch.game.station,emojiIcon(ch.game.emoji));
   renderBag();chapterHint();setMusicForChapter(n);
-  const nx=chData(n+1);if(nx){const im=new Image();im.src="assets/yxo/"+nx.bg+".webp";}
+  const nx=chData(n+1);if(nx){const im=new Image();im.src="assets/yxo/"+nx.bg+".jpg";}
   save();
 }
 async function enterChapter(n){
@@ -14610,7 +14628,7 @@ let gameCh=null;
 function openGame(ch){
   gameCh=ch;
   const g=ch.game,panel=$("#yx-gamePanel");
-  panel.style.backgroundImage=g.bg?("linear-gradient(rgba(253,246,221,.88),rgba(243,227,184,.92)),url(assets/yxo/"+g.bg+".webp)"):"";
+  panel.style.backgroundImage=g.bg?("linear-gradient(rgba(253,246,221,.88),rgba(243,227,184,.92)),url(assets/yxo/"+g.bg+".jpg)"):"";
   panel.style.backgroundSize="cover";panel.style.backgroundPosition="center";
   $("#yx-gameTitle").textContent=g.emoji+" "+g.title;
   $("#yx-gameHow").textContent=g.how;
@@ -14861,15 +14879,15 @@ function mulberry(seed){var s=seed>>>0;return function(){s=(s+0x6D2B79F5)>>>0;
 
 /* ---------- obrázky: les a qido ---------- */
 function loadImg(src){var i=new Image();i.src=src;return i;}
-var imgLes   = loadImg("assets/qido/les.webp");
-var imgTree  = loadImg("assets/qido/strom.webp");
-var imgPine  = loadImg("assets/qido/smrk2.webp");
-var imgLeafy = loadImg("assets/qido/listnac2.webp");
-var imgBush  = loadImg("assets/qido/ker.webp");
-var imgBush2 = loadImg("assets/qido/ker2.webp");
-var imgFern  = loadImg("assets/qido/kapradi.webp");
-var imgRock  = loadImg("assets/qido/kamen.webp");
-var imgStump = loadImg("assets/qido/parez.webp");
+var imgLes   = loadImg("assets/qido/les.jpg");
+var imgTree  = loadImg("assets/qido/strom.png");
+var imgPine  = loadImg("assets/qido/smrk2.png");
+var imgLeafy = loadImg("assets/qido/listnac2.png");
+var imgBush  = loadImg("assets/qido/ker.png");
+var imgBush2 = loadImg("assets/qido/ker2.png");
+var imgFern  = loadImg("assets/qido/kapradi.png");
+var imgRock  = loadImg("assets/qido/kamen.png");
+var imgStump = loadImg("assets/qido/parez.png");
 
 /* qido: všech 14 animací z jeho archů ze hry Drzý králík
    (buňka 192×192, kotva = střed desky) + dokreslená roznožka
@@ -14887,7 +14905,7 @@ var QIDO_ANIMS={chuze:12,otoceni:12,odraz:8,jizda:6,jizda2:6,
   grind:12,pad:15,vstavani:12,skok:14,roznozka:4,"otoceni-celo":6};
 var imgQido={};
 Object.keys(QIDO_ANIMS).forEach(function(name){
-  imgQido[name]=loadImg("assets/qido/qido-"+name+".webp");
+  imgQido[name]=loadImg("assets/qido/qido-"+name+".png");
 });
 var ANIM_FPS=24, time=0;
 /* Póza přesně 24× za sekundu: mezi tiky se snímek nemění,
@@ -17457,7 +17475,7 @@ function save(){try{localStorage.setItem("drzounova-skola",JSON.stringify(S));}c
 /* ---------- places ---------- */
 var PLACES=[
  {id:"matematika",name:"Obchod",subject:"Matematika",ic:"🏪",x:14,y:78,shop:true,
-  walkBg:"assets/drzounova-skola/vesnice.webp",walkPos:"74% 60%",sign:"OBCHOD",hint:"Dojdi k obchodu → (joystick nebo šipky)",
+  walkBg:"assets/drzounova-skola/vesnice.jpg",walkPos:"74% 60%",sign:"OBCHOD",hint:"Dojdi k obchodu → (joystick nebo šipky)",
   ready:"Tady je obchod! Vejdi dovnitř 🚪",enterText:"Vejít do obchodu 🚪",walkMax:82,threshold:66,
   guide:"Paní prodavačka",prefix:null,
   intro:[["Paní prodavačka","Ahoj, Drzoune! Právě tě potřebuju. Pomůžeš mi v obchodě?","obchod1"],
@@ -17465,49 +17483,49 @@ var PLACES=[
   outro:[["Paní prodavačka","Výborně, Drzoune! Tady máš razítko za matematiku.","hotovo1"],
          ["Drzoun","První razítko je v ledvince! Ještě sedm a průkaz je můj.","hotovo2"]]},
  {id:"cestina",name:"Cedule u cesty",subject:"Čeština",ic:"🪧",x:26,y:54,prefix:"cestina",
-  bg:"assets/drzounova-skola/cedule.webp",char:"assets/drzounova-skola/postacka.webp",guide:"Paní pošťačka",mouth:"mouth-postacka",gh:42,
+  bg:"assets/drzounova-skola/cedule.jpg",char:"assets/drzounova-skola/postacka.png",guide:"Paní pošťačka",mouth:"mouth-postacka",gh:42,
   sign:"CEDULE U CESTY",hint:"Dojdi k paní pošťačce →",ready:"Tady je paní pošťačka! Promluv si s ní 💌",enterText:"Promluvit si 💌",
   intro:[["Paní pošťačka","Ahoj, Drzoune! Vítr shodil cedule a já nesu důležitý dopis. Přečteš se mnou, kudy má jít?","cestina1"],
          ["Drzoun","Jasně! Přečtu cedule i dopis a cestu najdeme.","cestina2"]],
   outro:[["Paní pošťačka","Výborně! Dopis je na správné cestě a cedule zase dávají smysl. Tady máš razítko za češtinu.","cestina-hotovo1"],
          ["Drzoun","Další razítko je v ledvince! Čtení je jako mapa.","cestina-hotovo2"]]},
  {id:"prirodoveda",name:"Lesní zvířata",subject:"Přírodověda",ic:"🦉",x:19,y:29,prefix:"priroda",
-  bg:"assets/drzounova-skola/les.webp",char:"assets/drzounova-skola/sova.webp",guide:"Sova Rozárka",mouth:"mouth-sova",gh:36,
+  bg:"assets/drzounova-skola/les.jpg",char:"assets/drzounova-skola/sova.png",guide:"Sova Rozárka",mouth:"mouth-sova",gh:36,
   sign:"LESNÍ ZVÍŘATA",hint:"Dojdi k sově Rozárce →",ready:"Tady je sova Rozárka! Promluv si s ní 🦉",enterText:"Promluvit si 🦉",
   intro:[["Sova Rozárka","Hú, Drzoune. Lesní zvířata potřebují pomoc a každé potřebuje něco jiného. Pomůžeš mi?","priroda1"],
          ["Drzoun","Pomůžu, sovo Rozárko. Nejdřív zjistím, co kdo potřebuje.","priroda2"]],
   outro:[["Sova Rozárka","Moudře sis poradil, Drzoune. Les ti děkuje a já ti dávám razítko za přírodovědu.","priroda-hotovo1"],
          ["Drzoun","Další razítko je v ledvince! A zvířata mají klid.","priroda-hotovo2"]]},
  {id:"zemepis",name:"Tunely",subject:"Zeměpis",ic:"🕳️",x:47,y:17,prefix:"zeme",
-  bg:"assets/drzounova-skola/tunely.webp",char:"assets/drzounova-skola/krtek.webp",guide:"Krtek Vilda",mouth:"mouth-krtek",gh:38,
+  bg:"assets/drzounova-skola/tunely.jpg",char:"assets/drzounova-skola/krtek.png",guide:"Krtek Vilda",mouth:"mouth-krtek",gh:38,
   sign:"TUNELY",hint:"Dojdi ke krtkovi Vildovi →",ready:"Tady je krtek Vilda! Promluv si s ním 📦",enterText:"Promluvit si 📦",
   intro:[["Krtek Vilda","Nazdar, Drzoune! Mám balíček pro Zajdu, ale tunely se mi pletou. Dovedeš ho podle mapy?","zeme1"],
          ["Drzoun","Dovedu, krtku Vildo. Sever, jih, východ, západ — to zvládnu.","zeme2"]],
   outro:[["Krtek Vilda","Balíček je u Zajdy! Bez tebe bych bloudil do večera. Tady máš razítko za zeměpis.","zeme-hotovo1"],
          ["Drzoun","Další razítko je v ledvince! Tunely už mě nezaskočí.","zeme-hotovo2"]]},
  {id:"fyzika",name:"Rampa",subject:"Fyzika",ic:"🛹",x:63,y:35,prefix:"fyzika",
-  bg:"assets/drzounova-skola/rampa-oprava.webp",char:"assets/drzounova-skola/opravarka.webp",guide:"Opravářka Růžena",mouth:"mouth-opravarka",gh:42,
+  bg:"assets/drzounova-skola/rampa-oprava.jpg",char:"assets/drzounova-skola/opravarka.png",guide:"Opravářka Růžena",mouth:"mouth-opravarka",gh:42,
   sign:"RAMPA",hint:"Dojdi k opravářce Růženě →",ready:"Tady je opravářka Růžena! Promluv si s ní 🔧",enterText:"Promluvit si 🔧",
   intro:[["Opravářka Růžena","Ahoj, Drzoune! Rampa má uvolněné prkno a koloběžka na ní drncá. Opravíme ji spolu?","fyzika1"],
          ["Drzoun","Opravíme! A chci vědět, proč koloběžka z rampy jede sama.","fyzika2"]],
   outro:[["Opravářka Růžena","Rampa je pevná a ty víš, proč to jede. Tady máš razítko za fyziku.","fyzika-hotovo1"],
          ["Drzoun","Další razítko je v ledvince! Gravitace je můj kamarád.","fyzika-hotovo2"]]},
  {id:"logika",name:"Nora",subject:"Logika",ic:"🚪",x:64,y:61,prefix:"logika",
-  bg:"assets/drzounova-skola/nora.webp",char:"assets/drzounova-skola/jezek.webp",guide:"Ježek Tonda",mouth:"mouth-jezek",gh:34,
+  bg:"assets/drzounova-skola/nora.jpg",char:"assets/drzounova-skola/jezek.png",guide:"Ježek Tonda",mouth:"mouth-jezek",gh:34,
   sign:"NORA",hint:"Dojdi k ježkovi Tondovi →",ready:"Tady je ježek Tonda! Promluv si s ním 🚪",enterText:"Promluvit si 🚪",
   intro:[["Ježek Tonda","Ahoj, Drzoune. Dveře v mé noře se otvírají jen na vzory a hádanky. Pomůžeš mi dovnitř?","logika1"],
          ["Drzoun","Pomůžu, ježku Tondo. Vzory mám rád.","logika2"]],
   outro:[["Ježek Tonda","Klik! Všechny dveře jsou otevřené. Tady máš razítko za logiku.","logika-hotovo1"],
          ["Drzoun","Další razítko je v ledvince! Hlava mi pěkně pracuje.","logika-hotovo2"]]},
  {id:"vlastiveda",name:"Starý strom",subject:"Vlastivěda",ic:"🌳",x:85,y:43,prefix:"vlastiveda",
-  bg:"assets/drzounova-skola/strom.webp",char:"assets/drzounova-skola/deda.webp",guide:"Děda kronikář",mouth:"mouth-deda",gh:42,
+  bg:"assets/drzounova-skola/strom.jpg",char:"assets/drzounova-skola/deda.png",guide:"Děda kronikář",mouth:"mouth-deda",gh:42,
   sign:"STARÝ STROM",hint:"Dojdi k dědovi kronikáři →",ready:"Tady je děda kronikář! Promluv si s ním 📖",enterText:"Promluvit si 📖",
   intro:[["Děda kronikář","Vítej pod starým stromem, Drzoune. Píšu kroniku naší vesnice a příběh se mi rozházel. Složíš ho se mnou?","vlastiveda1"],
          ["Drzoun","Složím, dědo. Chci vědět, jak to tu vypadalo dřív.","vlastiveda2"]],
   outro:[["Děda kronikář","Kronika je zase celá a příběh vesnice žije dál. Tady máš razítko za vlastivědu.","vlastiveda-hotovo1"],
          ["Drzoun","Další razítko je v ledvince! Starý strom toho pamatuje hodně.","vlastiveda-hotovo2"]]},
  {id:"odpocinek",name:"Koloběžka",subject:"Odpočinek",ic:"🛴",x:86,y:13,prefix:"odpocinek",
-  bg:"assets/drzounova-skola/rampa.webp",char:"assets/drzounova-skola/zajda.webp",guide:"Zajda",mouth:"mouth-zajda",gh:38,
+  bg:"assets/drzounova-skola/rampa.jpg",char:"assets/drzounova-skola/zajda.png",guide:"Zajda",mouth:"mouth-zajda",gh:38,
   sign:"KOLOBĚŽKA",hint:"Dojdi k Zajdě →",ready:"Tady je Zajda! Promluv si s ní 🛴",enterText:"Promluvit si 🛴",
   intro:[["Zajda","Ahoj, Drzoune! Práce bylo dost. Pojď si odpočinout na rampě a ukaž mi pár triků.","odpocinek1"],
          ["Drzoun","Jupí! Helmu mám, koloběžka je opravená. Jdeme na triky!","odpocinek2"]],
@@ -17595,8 +17613,8 @@ $("map-license").onclick=function(){sfx("pop");goFinal();};
 var dest=PLACES[0];
 var walk={x:12,y:78,dir:1,phase:0,moving:false,keys:{},joy:{x:0,y:0},raf:null,lastT:0,target:null,frame:-1};
 function walkTimer(){if(GH_ACTIVE&&!walk.raf){walk.lastT=Date.now();walk.raf=setInterval(function(){walkLoop(Date.now())},30);}}
-var FRAMES=[1,2,3,4].map(function(n){return "assets/drzounova-skola/kralik-chuze-0"+n+".webp"});
-var IDLE="assets/drzounova-skola/kralik-stoj.webp";
+var FRAMES=[1,2,3,4].map(function(n){return "assets/drzounova-skola/kralik-chuze-0"+n+".png"});
+var IDLE="assets/drzounova-skola/kralik-stoj.png";
 FRAMES.concat([IDLE]).forEach(function(f){var i=new Image();i.src=f;});
 PLACES.forEach(function(p){if(p.char){var i=new Image();i.src=p.char;}if(p.bg){var b=new Image();b.src=p.bg;}});
 function goWalk(p){
@@ -18781,8 +18799,8 @@ function trickV(id,slot,name,icon,cls){
   setQ(icon+" Trik: "+name+". Zmáčkni tlačítko, až bude červená značka v zeleném poli!");
   var stage=document.createElement("div");stage.className="trick-stage";
   stage.innerHTML='<div class="uramp"></div><div id="ds-trick-rider">'+
-   '<img class="rabbit" src="assets/drzounova-skola/kralik-stoj.webp" alt="Drzoun">'+
-   '<img class="scoot" src="assets/drzounova-skola/kolobezka.webp" alt=""></div>';
+   '<img class="rabbit" src="assets/drzounova-skola/kralik-stoj.png" alt="Drzoun">'+
+   '<img class="scoot" src="assets/drzounova-skola/kolobezka.png" alt=""></div>';
   $("task-body").appendChild(stage);
   var meter=document.createElement("div");meter.className="meter";
   meter.innerHTML='<div class="zone" style="left:'+(50-zoneW/2)+'%;width:'+zoneW+'%"></div>'+
@@ -20550,73 +20568,73 @@ var GH_ACTIVE = false;
 "use strict";
 /* ---------- DATA ---------- */
 const PROF = [
- {id:"hasic",name:"hasič / hasička",img:"assets/povolani/postava-hasic.webp",emo:"🚒",icon:"assets/povolani/ikona-hadice.webp",
+ {id:"hasic",name:"hasič / hasička",img:"assets/povolani/postava-hasic.jpg",emo:"🚒",icon:"assets/povolani/ikona-hadice.jpg",
   tool:"hadice a žebřík",place:"hasičská stanice",does:"hasí požáry a zachraňuje lidi i zvířata",
   needs:"hadici, žebřík a ochranný oblek",helps:"lidem v nebezpečí",
   fact:"Hasiči nehasí jen oheň. Pomáhají i při povodních a nehodách.",
   q:"Kdo pracuje s hadicí a žebříkem a vyjíždí z hasičské stanice?",
   qh:"Když hoří dům, přijede s cisternou plnou vody a nebojí se výšek ani kouře. Kdo je to?"},
- {id:"lekar",name:"lékař / lékařka",img:"assets/povolani/postava-lekar.webp",emo:"🩺",icon:"assets/povolani/ikona-stetoskop.webp",
+ {id:"lekar",name:"lékař / lékařka",img:"assets/povolani/postava-lekar.jpg",emo:"🩺",icon:"assets/povolani/ikona-stetoskop.jpg",
   tool:"stetoskop",place:"nemocnice a ordinace",does:"vyšetřuje a léčí nemocné lidi",
   needs:"stetoskop a další přístroje",helps:"nemocným lidem",
   fact:"Stetoskopem lékař poslouchá srdce a plíce.",
   q:"Kdo poslouchá stetoskopem srdce a léčí nemocné?",
   qh:"Pozná nemoc, předepíše lék a někdy i operuje. Kdo je to?"},
- {id:"ucitel",name:"učitel / učitelka",img:"assets/povolani/postava-ucitel.webp",emo:"📚",
+ {id:"ucitel",name:"učitel / učitelka",img:"assets/povolani/postava-ucitel.jpg",emo:"📚",
   tool:"knihy a tabule",place:"škola",does:"učí děti číst, psát a počítat",
   needs:"tabuli, knihy a trpělivost",helps:"dětem, aby se učily nové věci",
   fact:"Učitelé se sami učí celý život.",
   q:"Kdo učí děti ve škole číst, psát a počítat?",
   qh:"Vysvětluje, zkouší, chválí a pomáhá, když něco nejde. Kdo je to?"},
- {id:"kuchar",name:"kuchař / kuchařka",img:"assets/povolani/postava-kuchar.webp",emo:"🍳",
+ {id:"kuchar",name:"kuchař / kuchařka",img:"assets/povolani/postava-kuchar.jpg",emo:"🍳",
   tool:"vařečka a hrnec",place:"kuchyně",does:"vaří jídla pro hosty",
   needs:"hrnce, nože a čerstvé suroviny",helps:"hladovým lidem",
   fact:"Dobrý kuchař ochutnává a koření jako malíř barvami.",
   q:"Kdo vaří v kuchyni s vařečkou a hrncem?",
   qh:"Krájí, míchá, peče a ochutnává, aby všem chutnalo. Kdo je to?"},
- {id:"policista",name:"policista / policistka",img:"assets/povolani/postava-policista.webp",emo:"🚓",
+ {id:"policista",name:"policista / policistka",img:"assets/povolani/postava-policista.jpg",emo:"🚓",
   tool:"odznak a vysílačka",place:"ulice města",does:"chrání lidi a dohlíží na pořádek",
   needs:"odznak, vysílačku a auto",helps:"lidem, kteří potřebují pomoc a bezpečí",
   fact:"Policisté pomáhají i ztraceným dětem najít cestu domů.",
   q:"Kdo nosí odznak a vysílačku a chrání pořádek ve městě?",
   qh:"Řídí dopravu, pátrá po zlodějích a pomáhá při nehodách. Kdo je to?"},
- {id:"ridic",name:"řidič / řidička autobusu",img:"assets/povolani/postava-ridic.webp",emo:"🚌",
+ {id:"ridic",name:"řidič / řidička autobusu",img:"assets/povolani/postava-ridic.jpg",emo:"🚌",
   tool:"volant autobusu",place:"silnice a zastávky",does:"vozí lidi autobusem po městě",
   needs:"autobus a řidičský průkaz",helps:"lidem dostat se do školy a do práce",
   fact:"Řidič autobusu musí být trpělivý a dávat pozor na všechny cestující.",
   q:"Kdo drží volant a vozí lidi autobusem?",
   qh:"Zastavuje na každé zastávce a veze tě do školy i na výlet. Kdo je to?"},
- {id:"popelar",name:"popelář / popelářka",img:"assets/povolani/postava-popelar.webp",emo:"🚛",
+ {id:"popelar",name:"popelář / popelářka",img:"assets/povolani/postava-popelar.jpg",emo:"🚛",
   tool:"popelářské auto a popelnice",place:"ulice města",does:"odváží odpad, aby město bylo čisté",
   needs:"popelářské auto a rukavice",helps:"celému městu, aby bylo čisté a zdravé",
   fact:"Bez popelářů by ulice brzy zaplnily odpadky.",
   q:"Kdo odváží popelnice, aby město zůstalo čisté?",
   qh:"Vstává brzy ráno a jeho auto spolyká všechny odpadky z ulice. Kdo je to?"},
- {id:"kadernik",name:"kadeřník / kadeřnice",img:"assets/povolani/postava-kadernik.webp",emo:"✂️",icon:"assets/povolani/ikona-nuzky.webp",
+ {id:"kadernik",name:"kadeřník / kadeřnice",img:"assets/povolani/postava-kadernik.jpg",emo:"✂️",icon:"assets/povolani/ikona-nuzky.jpg",
   tool:"nůžky a hřeben",place:"kadeřnictví",does:"stříhá a upravuje vlasy",
   needs:"nůžky, hřeben a fén",helps:"lidem, aby se cítili hezky",
   fact:"Kadeřník musí umět poslouchat, jaký účes si přeješ.",
   q:"Kdo stříhá vlasy nůžkami a češe hřebenem?",
   qh:"Z dlouhých vlasů udělá krátké a z rovných kudrnaté. Kdo je to?"},
- {id:"zahradnik",name:"zahradník / zahradnice",img:"assets/povolani/postava-zahradnik.webp",emo:"🌱",
+ {id:"zahradnik",name:"zahradník / zahradnice",img:"assets/povolani/postava-zahradnik.jpg",emo:"🌱",
   tool:"konev a rýč",place:"zahrada a park",does:"sází květiny a stará se o stromy",
   needs:"konev, rýč a semínka",helps:"přírodě i lidem, kteří mají rádi zeleň",
   fact:"Zahradník pozná, kdy rostlina potřebuje vodu.",
   q:"Kdo zalévá květiny konví a sází stromy v parku?",
   qh:"Ví, kdy zasít semínka a kdy sklízet jablka. Kdo je to?"},
- {id:"fotograf",name:"fotograf / fotografka",img:"assets/povolani/postava-fotograf.webp",emo:"📷",icon:"assets/povolani/ikona-fotak.webp",
+ {id:"fotograf",name:"fotograf / fotografka",img:"assets/povolani/postava-fotograf.jpg",emo:"📷",icon:"assets/povolani/ikona-fotak.jpg",
   tool:"fotoaparát",place:"studio i venku",does:"fotí lidi, přírodu a události",
   needs:"fotoaparát a dobré oko",helps:"lidem uchovat vzpomínky",
   fact:"Jedna fotka dokáže vyprávět celý příběh.",
   q:"Kdo fotí fotoaparátem lidi a přírodu?",
   qh:"Jeho práce visí na stěnách a připomíná nám krásné chvíle. Kdo je to?"},
- {id:"zednik",name:"zedník / zednice",img:"assets/povolani/postava-zednik.webp",emo:"🧱",icon:"assets/povolani/ikona-cihly.webp",
+ {id:"zednik",name:"zedník / zednice",img:"assets/povolani/postava-zednik.jpg",emo:"🧱",icon:"assets/povolani/ikona-cihly.jpg",
   tool:"cihly a zednická lžíce",place:"stavba",does:"staví zdi a domy z cihel",
   needs:"cihly, maltu a lžíci",helps:"lidem mít kde bydlet",
   fact:"Zedník musí stavět rovně, jinak by zeď spadla.",
   q:"Kdo staví zdi z cihel a malty?",
   qh:"Cihlu po cihle postaví celý dům. Kdo je to?"},
- {id:"veterinar",name:"veterinář / veterinářka",img:"assets/povolani/postava-veterinar.webp",emo:"🐶",
+ {id:"veterinar",name:"veterinář / veterinářka",img:"assets/povolani/postava-veterinar.jpg",emo:"🐶",
   tool:"léky pro zvířata",place:"veterinární ordinace",does:"léčí nemocná zvířata",
   needs:"léky a jemné ruce",helps:"zvířatům i jejich majitelům",
   fact:"Veterinář léčí pejsky, kočky, ale i koně a papoušky.",
@@ -20624,19 +20642,19 @@ const PROF = [
   qh:"Je to lékař, ale jeho pacienti štěkají, mňoukají a řehtají. Kdo je to?"}
 ];
 const CRAFT_EXTRA = [
- {id:"truhlar",name:"truhlář / truhlářka",img:"assets/povolani/remeslo-truhlar.webp",emo:"🪚",
+ {id:"truhlar",name:"truhlář / truhlářka",img:"assets/povolani/remeslo-truhlar.jpg",emo:"🪚",
   does:"vyrábí nábytek ze dřeva",needs:"pilu, hoblík a dřevo",place:"truhlářská dílna",helps:"lidem mít stůl, židli a skříň"},
- {id:"hrncir",name:"hrnčíř / hrnčířka",img:"assets/povolani/remeslo-hrncir.webp",emo:"🏺",
+ {id:"hrncir",name:"hrnčíř / hrnčířka",img:"assets/povolani/remeslo-hrncir.jpg",emo:"🏺",
   does:"tvaruje z hlíny hrnky a misky",needs:"hlínu, hrnčířský kruh a pec",place:"hrnčířská dílna",helps:"lidem mít krásné nádobí"},
- {id:"sklar",name:"sklář / sklářka",img:"assets/povolani/remeslo-sklar.webp",emo:"🥛",
+ {id:"sklar",name:"sklář / sklářka",img:"assets/povolani/remeslo-sklar.jpg",emo:"🥛",
   does:"fouká ze skloviny sklenice a vázy",needs:"sklářskou píšťalu a pec",place:"sklárna",helps:"lidem mít skleněné věci"},
- {id:"kovar",name:"kovář / kovářka",img:"assets/povolani/remeslo-kovar.webp",emo:"🔨",
+ {id:"kovar",name:"kovář / kovářka",img:"assets/povolani/remeslo-kovar.jpg",emo:"🔨",
   does:"kuje ze železa podkovy a nástroje",needs:"kladivo, kovadlinu a oheň",place:"kovárna",helps:"lidem i koním"},
- {id:"provaznik",name:"provazník / provaznice",img:"assets/povolani/remeslo-provaznik.webp",emo:"🪢",
+ {id:"provaznik",name:"provazník / provaznice",img:"assets/povolani/remeslo-provaznik.jpg",emo:"🪢",
   does:"stáčí vlákna do pevných provazů",needs:"konopná vlákna a kolovrat",place:"provaznická dílna",helps:"lidem svázat a upevnit věci"},
- {id:"krejci",name:"krejčí / krejčová",img:"assets/povolani/remeslo-krejci.webp",emo:"🧵",
+ {id:"krejci",name:"krejčí / krejčová",img:"assets/povolani/remeslo-krejci.jpg",emo:"🧵",
   does:"šije oblečení na míru",needs:"látku, nůžky a šicí stroj",place:"krejčovská dílna",helps:"lidem cítit se v oblečení dobře"},
- {id:"pekar",name:"pekař / pekařka",img:"assets/povolani/remeslo-pekar.webp",emo:"🍞",
+ {id:"pekar",name:"pekař / pekařka",img:"assets/povolani/remeslo-pekar.jpg",emo:"🍞",
   does:"peče chleba a rohlíky",needs:"mouku, vodu a pec",place:"pekárna",helps:"lidem mít čerstvé pečivo"},
  {id:"programator",name:"programátor / programátorka",emo:"💻",
   does:"tvoří hry a aplikace v počítači",needs:"počítač a nápady",place:"kancelář nebo domov",helps:"lidem učit se, hrát si a pracovat"}
@@ -20774,17 +20792,17 @@ const STRENGTHS = [
 
 const STATIONS = [
  {n:1,title:"Hádej povolání",sub:"Poznej povolání podle nástrojů a místa práce",
-  img:"assets/povolani/postava-ucitel.webp",stamp:"HÁDEJ\nPOVOLÁNÍ"},
+  img:"assets/povolani/postava-ucitel.jpg",stamp:"HÁDEJ\nPOVOLÁNÍ"},
  {n:2,title:"Řemesla",sub:"Od materiálu přes nástroj až k výrobku",
-  img:"assets/povolani/remeslo-hrncir.webp",stamp:"ŘEMESLA"},
+  img:"assets/povolani/remeslo-hrncir.jpg",stamp:"ŘEMESLA"},
  {n:3,title:"Město bez pracovníků",sub:"Něco se pokazilo! Koho zavoláš na pomoc?",
-  img:"assets/povolani/postava-popelar.webp",stamp:"MĚSTO\nŽIJE"},
+  img:"assets/povolani/postava-popelar.jpg",stamp:"MĚSTO\nŽIJE"},
  {n:4,title:"Záchranáři",sub:"Kdo pomůže, když jde o zdraví a bezpečí?",
-  img:"assets/povolani/postava-hasic.webp",stamp:"ZÁCHRANÁŘI"},
+  img:"assets/povolani/postava-hasic.jpg",stamp:"ZÁCHRANÁŘI"},
  {n:5,title:"Minulost, současnost, budoucnost",sub:"Kam každé povolání patří?",
-  img:"assets/povolani/ikona-kolovrat.webp",stamp:"CESTA\nČASEM"},
+  img:"assets/povolani/ikona-kolovrat.jpg",stamp:"CESTA\nČASEM"},
  {n:6,title:"Karta povolání",sub:"Tvoje silné stránky a povolání pro tebe",
-  img:"assets/povolani/postava-zahradnik.webp",stamp:"MOJE\nKARTA"}
+  img:"assets/povolani/postava-zahradnik.jpg",stamp:"MOJE\nKARTA"}
 ];
 /* ---------- STAV ---------- */
 const $ = s => GH_ROOT.querySelector(s);
@@ -21304,7 +21322,7 @@ function renderCraftChoices(){
   const choices = shuffle([correct].concat(sample(wrongPool, optCount()-1)));
   round.choices = choices;
   $("#pv-options").innerHTML = choices.map(c=>
-    `<button class="pv-opt lit-target" data-icon="${c[0]}"><img src="assets/povolani/ikona-${c[0]}.webp" alt=""><span class="pv-opt-label">${c[1]}</span></button>`).join("");
+    `<button class="pv-opt lit-target" data-icon="${c[0]}"><img src="assets/povolani/ikona-${c[0]}.jpg" alt=""><span class="pv-opt-label">${c[1]}</span></button>`).join("");
   GH_ROOT.querySelectorAll("#pv-options .pv-opt").forEach(b=>reader.wrapAll(b.querySelector(".pv-opt-label")));
   GH_ROOT.querySelectorAll("#pv-options .pv-opt").forEach(b=>b.onclick=()=>{
     if(Date.now() < tapLockUntil || b.disabled) return;
@@ -21315,7 +21333,7 @@ function renderCraftChoices(){
       round.points += 100; setRoundPoints(); sfx(true);
       const slotEl = GH_ROOT.querySelector(`#pv-slots .pv-slot[data-slot="${round.slotIdx}"]`);
       slotEl.innerHTML = `<span class="pv-lab">${["Materiál","Nástroj","Výrobek"][round.slotIdx]}</span>
-        <img src="assets/povolani/ikona-${correct[0]}.webp" alt=""><span class="pv-val">${correct[1]}</span>`;
+        <img src="assets/povolani/ikona-${correct[0]}.jpg" alt=""><span class="pv-val">${correct[1]}</span>`;
       reader.wrapAll(slotEl);
       round.slotIdx++; round.slotMistakes = 0;
       if(round.slotIdx < 3){ renderCraftChoices(); craftReading(false); }
