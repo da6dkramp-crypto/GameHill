@@ -25055,8 +25055,8 @@ document.getElementById("certOkBtn").addEventListener("click",function(){
 
 /* ============ quiz ============ */
 var quiz=null;
-function praise(){return ["spravne1-d","spravne2-d","spravne3-d"][Math.floor(Math.random()*3)];}
-function oops(){return ["spatne1-d","spatne2-d"][Math.floor(Math.random()*2)];}
+function praise(){return ["spravne1","spravne2","spravne3"][Math.floor(Math.random()*3)];}
+function oops(){return ["spatne1","spatne2"][Math.floor(Math.random()*2)];}
 function startQuiz(stop){
  stopReading();
  quiz={stop:stop,qs:QUIZZES[stop.id],i:0,points:0,mistakes:0,tried:false,intro:true};
