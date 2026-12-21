@@ -10988,7 +10988,7 @@ var store={get:function(){try{return JSON.parse(localStorage.getItem("cestina-hr
 var S=store.get();S.done=S.done||{};S.pts=S.pts||0;S.voice=S.voice!==false;S.sfx=S.sfx!==false;
 function save(){store.set(S)}
 var audio=null,actx=null;
-function say(n){if(!S.voice)return;try{if(audio)audio.pause();audio=new Audio("assets/cestina/hlas2/"+n+".mp3");audio.play().catch(function(){})}catch(e){}}
+function say(n){if(!S.voice)return;try{if(audio)audio.pause();audio=new Audio("assets/cestina/hlas/"+n+".mp3");audio.play().catch(function(){})}catch(e){}}
 function beep(ok){if(!S.sfx)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();
  var o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);
  o.frequency.value=ok?880:220;g.gain.setValueAtTime(.12,actx.currentTime);
@@ -13942,7 +13942,7 @@ function sayRaw(spk,text,lineId,dur){
     skipSay=finish;
     let timer=setTimeout(finish,((dur||2)+0.7)*1000);
     if(lineId&&settings.voice&&voiceEl){
-      voiceEl.src="assets/yxo/"+(spk==="yxo"?"voice2/":"voice/")+lineId+".mp3";
+      voiceEl.src="assets/yxo/"+"voice/"+lineId+".mp3";
       voiceEl.onended=()=>{clearTimeout(timer);timer=setTimeout(finish,350);};
       voiceEl.play().catch(()=>{});
     }
