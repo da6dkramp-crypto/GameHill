@@ -5077,11 +5077,151 @@ if (/(^|\.)github\.io$/.test(location.hostname) && "serviceWorker" in navigator)
   }
   $("drzounCard").addEventListener("click", function(){ launchGame(DRZOUN_GAME); });
   updateDrzounCard();
+  /* Pojistka zastavení her: dokud je hra otevřená, sledujeme její
+     časovače, animace, zvukové kontexty a přehrávače. Při odchodu
+     (Zpět/Ven/Esc) se všechno tvrdě zastaví, i kdyby na to samotná
+     hra zapomněla — nic nesmí hrát ani běžet na pozadí. */
+  var ghTrack = { active:false, everActive:false, graceUntil:0,
+                  timeouts:new Set(), intervals:new Set(),
+                  rafs:new Set(), ctxs:new Set(), media:new Set(),
+                  _setTimeout:null };
+  function ghTracking(){
+    return ghTrack.active || Date.now() < ghTrack.graceUntil;
+  }
+  (function(){
+    var _setTimeout = window.setTimeout, _setInterval = window.setInterval,
+        _dummy = (ghTrack._setTimeout = window.setTimeout.bind(window)),
+        _raf = window.requestAnimationFrame,
+        _clearTimeout = window.clearTimeout,
+        _clearInterval = window.clearInterval,
+        _cancelRaf = window.cancelAnimationFrame;
+    window.setTimeout = function(fn, ms){
+      if (typeof fn !== "function" || !ghTracking())
+        return _setTimeout.apply(window, arguments);
+      var args = Array.prototype.slice.call(arguments, 2);
+      var id = _setTimeout(function(){
+        ghTrack.timeouts.delete(id); fn.apply(window, args);
+      }, ms);
+      ghTrack.timeouts.add(id);
+      return id;
+    };
+    window.setInterval = function(fn, ms){
+      if (typeof fn !== "function" || !ghTracking())
+        return _setInterval.apply(window, arguments);
+      var args = Array.prototype.slice.call(arguments, 2);
+      var id = _setInterval(function(){ fn.apply(window, args); }, ms);
+      ghTrack.intervals.add(id);
+      return id;
+    };
+    window.requestAnimationFrame = function(fn){
+      if (typeof fn !== "function" || !ghTracking())
+        return _raf.call(window, fn);
+      var id = _raf.call(window, function(ts){
+        ghTrack.rafs.delete(id); fn.call(window, ts);
+      });
+      ghTrack.rafs.add(id);
+      return id;
+    };
+    window.clearTimeout = function(id){
+      ghTrack.timeouts.delete(id); return _clearTimeout.call(window, id);
+    };
+    window.clearInterval = function(id){
+      ghTrack.intervals.delete(id); return _clearInterval.call(window, id);
+    };
+    window.cancelAnimationFrame = function(id){
+      ghTrack.rafs.delete(id); return _cancelRaf.call(window, id);
+    };
+    ["AudioContext", "webkitAudioContext"].forEach(function(name){
+      var Orig = window[name];
+      if (!Orig || Orig.__ghTracked) return;
+      function Tracked(){
+        var ctx = new (Function.prototype.bind.apply(
+          Orig, [null].concat(Array.prototype.slice.call(arguments))))();
+        ghTrack.ctxs.add(ctx);
+        /* kontext vzniklý až po odchodu ze hry (opožděné načítání)
+           hned uspíme, aby z něj nic nezaznělo na pozadí */
+        if (!ghTrack.active && ghTrack.everActive){
+          try { ctx.suspend(); } catch(e){}
+        }
+        return ctx;
+      }
+      Tracked.prototype = Orig.prototype;
+      Tracked.__ghTracked = true;
+      window[name] = Tracked;
+    });
+    if (window.HTMLMediaElement){
+      var _play = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = function(){
+        ghTrack.media.add(this);
+        /* po odchodu ze hry už žádné přehrávání nesmí znovu nastartovat */
+        if (!ghTrack.active && ghTrack.everActive)
+          return Promise.resolve();
+        return _play.apply(this, arguments);
+      };
+    }
+    if ("speechSynthesis" in window && window.speechSynthesis.speak){
+      var _speak = window.speechSynthesis.speak.bind(window.speechSynthesis);
+      window.speechSynthesis.speak = function(u){
+        if (!ghTrack.active && ghTrack.everActive) return;
+        return _speak(u);
+      };
+    }
+  })();
+  function ghStopEverything(){
+    ghTrack.active = false;
+    /* krátká ochranná lhůta: i časovače/animace, které by opožděné
+       pokračování hry (načítání, dekódování) vytvořilo až po odchodu,
+       sledujeme a v několika vlnách zastavíme */
+    ghTrack.graceUntil = Date.now() + 6000;
+    [250, 1000, 3000, 5900].forEach(function(ms){
+      ghTrack._setTimeout(function(){
+        if (!ghTrack.active) ghStopEverythingNow();
+      }, ms);
+    });
+    ghStopEverythingNow();
+  }
+  function ghStopEverythingNow(){
+    ghTrack.timeouts.forEach(function(id){ clearTimeout(id); });
+    ghTrack.timeouts.clear();
+    ghTrack.intervals.forEach(function(id){ clearInterval(id); });
+    ghTrack.intervals.clear();
+    ghTrack.rafs.forEach(function(id){ cancelAnimationFrame(id); });
+    ghTrack.rafs.clear();
+    ghTrack.ctxs.forEach(function(ctx){
+      try {
+        if (ctx.state === "closed") ghTrack.ctxs.delete(ctx);
+        else if (ctx.state === "running"){
+          ctx.__ghStopped = true; ctx.suspend();
+        }
+      } catch(e){}
+    });
+    ghTrack.media.forEach(function(m){ try { m.pause(); } catch(e){} });
+    Array.prototype.forEach.call(document.querySelectorAll("audio,video"),
+      function(m){ try { m.pause(); } catch(e){} });
+    try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch(e){}
+  }
+  function ghResumeAudio(){
+    /* probouzíme jen kontexty, které jsme sami uspali při odchodu;
+       kontext vzniklý na pozadí po odchodu zůstává spát */
+    ghTrack.ctxs.forEach(function(ctx){
+      try {
+        if (ctx.state === "closed") ghTrack.ctxs.delete(ctx);
+        else if (ctx.state === "suspended" && ctx.__ghStopped){
+          ctx.__ghStopped = false;
+          var p = ctx.resume(); if (p && p.catch) p.catch(function(){});
+        }
+      } catch(e){}
+    });
+  }
   var currentGame = null, threeState = 0; /* 0 = nenačteno, 1 = načítá se, 2 = hotovo */
   function launchGame(game){
     var g = GAMES[game.play];
     if (!g || currentGame) return;
     currentGame = g;
+    ghTrack.active = true;
+    ghTrack.everActive = true;
+    ghTrack.graceUntil = 0;
+    ghResumeAudio();
     recordActivity(game);
     var overlay = $(g.overlay);
     overlay.classList.add("show");
@@ -5113,12 +5253,10 @@ if (/(^|\.)github\.io$/.test(location.hostname) && "serviceWorker" in navigator)
   }
   function closeGame(){
     if (!currentGame) return;
-    if (currentGame.inst) currentGame.inst.close();
-    /* pojistka: po odchodu ze hry nesmí hrát žádný zvuk ani čtení */
-    try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch(e){}
-    Array.prototype.forEach.call(document.querySelectorAll("audio,video"), function(m){
-      try { m.pause(); } catch(e){}
-    });
+    try { if (currentGame.inst) currentGame.inst.close(); } catch(e){}
+    /* pojistka: po odchodu ze hry nesmí hrát žádný zvuk ani čtení,
+       běžet časovač ani animace — zastavíme úplně všechno */
+    ghStopEverything();
     $(currentGame.overlay).classList.remove("show");
     document.body.classList.remove("playing");
     currentGame = null;
@@ -14122,12 +14260,14 @@ function drawYxo(){
 requestAnimationFrame(drawYxo);
 function walkTo(x,y){
   y=y||yxo.y;
+  if(!GH_ACTIVE)return Promise.resolve();
   return new Promise(res=>{
     const x0=yxo.x,y0=yxo.y,dist=Math.hypot(x-x0,(y-y0)*1.7);
     if(dist<0.6){res();return;}
     yxo.dir=x<x0?-1:1; yxo.walking=true;
     const t0=performance.now(),dur=dist*95;
     (function step(t){
+      if(!GH_ACTIVE){yxo.walking=false;res();return;}
       const k=Math.min(1,(t-t0)/dur), e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
       yxo.x=x0+(x-x0)*e; yxo.y=y0+(y-y0)*e;
       yxo.h=29+(yxo.y-68)*0.62;
@@ -14148,6 +14288,7 @@ function initAudio(){
   if(settings.music)musicEl.play().catch(()=>{});
 }
 function sfx(name,vol){
+  if(!GH_ACTIVE)return;
   const a=new Audio("assets/yxo/"+name+".mp3"); a.volume=vol||0.8; a.play().catch(()=>{});
 }
 function stepSound(){
@@ -14158,7 +14299,7 @@ function stepSound(){
   g.gain.exponentialRampToValueAtTime(0.001,AC.currentTime+0.09);
   o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+0.1);
 }
-setInterval(()=>{if(GH_ACTIVE&&yxo.walking)stepSound();},330);
+let stepTimer=null;
 
 /* state */
 const SAVE_KEY="yxo-vlastiveda-v1";
@@ -14233,6 +14374,7 @@ function say(lineId){
 }
 function sayText(spk,text){return sayRaw(spk,text,null,Math.max(1.6,text.length/13));}
 function sayRaw(spk,text,lineId,dur){
+  if(!GH_ACTIVE)return Promise.resolve();
   return new Promise(res=>{
     const p=speakerPos(spk);
     bubble.querySelector(".who").textContent=NAMES[spk]||spk;
@@ -15005,9 +15147,12 @@ renderBag();
   return {
     open:function(){ if(GH_ACTIVE)return; GH_ACTIVE=true; fit();
       requestAnimationFrame(drawYxo);
+      if(!stepTimer)stepTimer=setInterval(()=>{if(GH_ACTIVE&&yxo.walking)stepSound();},330);
       if(AC&&settings.music)refreshMusic(); },
     close:function(){ if(!GH_ACTIVE)return; GH_ACTIVE=false;
       if(skipSay)skipSay();
+      busy=false; yxo.walking=false;
+      if(stepTimer){clearInterval(stepTimer);stepTimer=null;}
       if(musicEl)musicEl.pause();
       if(voiceEl)voiceEl.pause();
       stopSynth(); save(); }
@@ -15315,7 +15460,7 @@ function musicTrim(buf){
   return {start:a/sr,end:(b+1)/sr};
 }
 function playMusicBuffer(){
-  if(!AC||!musicBuf||musicSrc||soundMuted)return;
+  if(!GH_ACTIVE||!AC||!musicBuf||musicSrc||soundMuted)return;
   if(!musicGain){musicGain=AC.createGain();musicGain.connect(AC.destination);}
   var trim=musicTrim(musicBuf);
   var src=AC.createBufferSource();
@@ -15330,7 +15475,7 @@ function playMusicBuffer(){
   musicSrc=src;
 }
 function startMusic(){
-  if(!AC||soundMuted||musicSrc||musicLoading)return;
+  if(!GH_ACTIVE||!AC||soundMuted||musicSrc||musicLoading)return;
   if(musicBuf){playMusicBuffer();return;}
   if(musicFailed){ /* záloha: obyčejný přehrávač ve smyčce */
     if(!musicEl){musicEl=new Audio("assets/qido/closed-face-loop.m4a");
