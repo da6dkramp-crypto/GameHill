@@ -2583,7 +2583,7 @@ if (/(^|\.)github\.io$/.test(location.hostname) && "serviceWorker" in navigator)
 #play-predskolaky .ps-guide-sm.ps-talking{animation:ps-talk .45s ease-in-out infinite alternate}
 @keyframes ps-talk{from{transform:rotate(-2deg) translateY(0)}to{transform:rotate(2deg) translateY(-5px)}}
 #play-predskolaky .ps-bubble{position:relative;flex:1;background:#fff;border-radius:26px;padding:16px 18px;min-height:84px;
-  display:flex;align-items:center;gap:14px;box-shadow:0 8px 20px rgba(34,80,40,.18)}
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;box-shadow:0 8px 20px rgba(34,80,40,.18)}
 #play-predskolaky .ps-bubble::before{content:"";position:absolute;left:-14px;bottom:26px;border:9px solid transparent;border-right:16px solid #fff;border-left:0}
 #play-predskolaky .ps-bubble .ps-q{flex:1;min-width:0;font-size:clamp(21px,4.8vw,32px);font-weight:800;line-height:1.18;color:#173a5e}
 #play-predskolaky .ps-bubble .ps-prompt-pic{flex:0 0 auto;width:clamp(74px,16vw,112px);height:clamp(74px,16vw,112px)}
@@ -2602,7 +2602,8 @@ if (/(^|\.)github\.io$/.test(location.hostname) && "serviceWorker" in navigator)
 #play-predskolaky .ps-opt:active{transform:scale(.95)}
 #play-predskolaky .ps-opt .ps-pic{width:min(100%,clamp(118px,29vw,224px));aspect-ratio:1;display:grid;place-items:center}
 #play-predskolaky .ps-opt .ps-pic svg{width:100%;height:100%}
-#play-predskolaky .ps-opt .ps-lb{font-size:clamp(16px,3.8vw,23px);font-weight:800;color:#3a4a63;line-height:1.1;text-align:center}
+#play-predskolaky .ps-opt .ps-lb{font-size:clamp(16px,3.8vw,23px);font-weight:800;color:#3a4a63;line-height:1.1;text-align:center;visibility:hidden}
+  #play-predskolaky .ps-opt.ps-good .ps-lb,#play-predskolaky .ps-opt.ps-hint .ps-lb{visibility:visible}
 #play-predskolaky .ps-opt.ps-good{border-color:#58c24a;background:#eefbe9;animation:ps-jump .55s ease}
 #play-predskolaky .ps-opt.ps-dim{opacity:.42}
 #play-predskolaky .ps-opt.ps-hint{animation:ps-hint 0.9s ease-in-out infinite;border-color:#ffb340}
@@ -2658,7 +2659,7 @@ if (/(^|\.)github\.io$/.test(location.hostname) && "serviceWorker" in navigator)
 #play-predskolaky .lit-control{outline:5px solid #ffc93c;outline-offset:4px}
 #play-predskolaky .ps-readbtn{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 auto 16px;background:linear-gradient(180deg,#5ec8e8,#1d7fb8);color:#fff;font-weight:800;font-size:clamp(19px,4.4vw,24px);padding:13px 30px;border-radius:999px;min-height:56px;box-shadow:0 5px 0 #14608c,0 10px 20px rgba(6,40,70,.25)}
 #play-predskolaky .ps-readbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #14608c}
-#play-predskolaky .ps-speak-btn{width:auto;height:auto;min-height:56px;border-radius:999px;padding:10px 18px;display:inline-flex;align-items:center;gap:8px;color:#fff;font-weight:800;font-size:clamp(16px,3.8vw,20px)}
+#play-predskolaky .ps-speak-btn{width:auto;height:auto;min-height:56px;border-radius:999px;padding:10px 18px;display:inline-flex;align-items:center;gap:8px;color:#fff;font-weight:800;font-size:clamp(16px,3.8vw,20px);flex:0 1 auto;min-width:0;max-width:100%;margin-left:auto;text-align:left;line-height:1.1}
 #play-predskolaky .ps-speak-btn svg{width:28px;height:28px;flex:0 0 auto}
 @media(prefers-reduced-motion:reduce){#play-predskolaky .ps-opt.lit,#play-predskolaky .ps-cat.lit{transform:none}}
 @media(prefers-reduced-motion:reduce){#play-predskolaky .ps-cloud, #play-predskolaky .ps-guide-big, #play-predskolaky .ps-guide-sm.ps-talking, #play-predskolaky .ps-opt.ps-hint, #play-predskolaky .ps-speak-btn.ps-pulse{animation:none}}
@@ -5113,6 +5114,11 @@ if (/(^|\.)github\.io$/.test(location.hostname) && "serviceWorker" in navigator)
   function closeGame(){
     if (!currentGame) return;
     if (currentGame.inst) currentGame.inst.close();
+    /* pojistka: po odchodu ze hry nesmí hrát žádný zvuk ani čtení */
+    try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch(e){}
+    Array.prototype.forEach.call(document.querySelectorAll("audio,video"), function(m){
+      try { m.pause(); } catch(e){}
+    });
     $(currentGame.overlay).classList.remove("show");
     document.body.classList.remove("playing");
     currentGame = null;
@@ -11827,12 +11833,12 @@ var Q=[
 ["Kraje","Krajské město Jihočeského kraje je…","České Budějovice","Tábor","Písek"],
 ["Kraje","Krajské město Jihomoravského kraje je…","Brno","Zlín","Olomouc"],
 ["Kraje","Krajské město Moravskoslezského kraje je…","Ostrava","Opava","Frýdek-Místek"],
-["Kraje","Krajské město Plzeňského kraje je…","Plzeň","Klatovy","Cheb"],
-["Kraje","Krajské město Ústeckého kraje je…","Ústí nad Labem","Most","Teplice"],
-["Kraje","Krajské město Libereckého kraje je…","Liberec","Jablonec nad Nisou","Turnov"],
-["Kraje","Krajské město Pardubického kraje je…","Pardubice","Chrudim","Svitavy"],
-["Kraje","Krajské město Olomouckého kraje je…","Olomouc","Prostějov","Přerov"],
-["Kraje","Krajské město Karlovarského kraje je…","Karlovy Vary","Sokolov","Cheb"],
+["Kraje","Krajské město na západě Čech, známé pivem a katedrálou svatého Bartoloměje, je…","Plzeň","Klatovy","Cheb"],
+["Kraje","Krajské město na severu Čech na řece Labi, blízko hranic s Německem, je…","Ústí nad Labem","Most","Teplice"],
+["Kraje","Krajské město pod Ještědem na severu Čech je…","Liberec","Jablonec nad Nisou","Turnov"],
+["Kraje","Krajské město ve východních Čechách, známé perníkem a Velkou pardubickou, je…","Pardubice","Chrudim","Svitavy"],
+["Kraje","Krajské město na Hané na řece Moravě je…","Olomouc","Prostějov","Přerov"],
+["Kraje","Krajské město v západních Čechách, známé lázněmi a horkými prameny, je…","Karlovy Vary","Sokolov","Cheb"],
 ["Kraje","Krajské město Kraje Vysočina je…","Jihlava","Třebíč","Havlíčkův Brod"],
 ["Kraje","Ostrava je krajským městem…","Moravskoslezského kraje","Olomouckého kraje","Zlínského kraje"],
 ["Kraje","Který kraj sousedí se Slovenskem?","Zlínský","Plzeňský","Liberecký"],
@@ -12927,7 +12933,7 @@ var Q=[
 ["Louka","Který savec má na zádech ostny?","Ježek","Krtek","Zajíc"],
 ["Zahrada","Která rostlina má semena v lusku?","Hrách","Pšenice","Slunečnice"],
 ["Pole","Ze slunečnicových semen se vyrábí také…","olej","mouka","cukr"],
-["Pole","Cukrová řepa se pěstuje pro…","cukr","olej","mouku"],
+["Pole","Z které plodiny se v cukrovaru vyrábí cukr?","z cukrové řepy","z brambor","z pšenice"],
 ["Pole","Která plodina má žluté květy a semena na olej?","Řepka","Brambor","Hrách"],
 ["Zahrada","Který strom plodí hrušky?","Hrušeň","Jabloň","Třešeň"],
 ["Zahrada","Které ovoce roste na keři?","Rybíz","Jablko","Hruška"],
@@ -13148,7 +13154,7 @@ var Q=[
 ["Příroda kolem nás","Když zmizí včely, může být problém s…","opylováním rostlin","deštěm","růstem kamenů"],
 ["Příroda kolem nás","Třídění odpadu pomáhá…","recyklovat suroviny","vyrábět více odpadu","znečišťovat vodu"],
 ["Příroda kolem nás","Plast v přírodě se rozkládá…","velmi dlouho","za jeden den","vůbec nevzniká"],
-["Příroda kolem nás","Sklo patří do kontejneru na…","sklo","papír","bioodpad"],
+["Příroda kolem nás","Do zeleného kontejneru patří…","láhve a sklenice","noviny a časopisy","slupky od banánu"],
 ["Příroda kolem nás","Papír se vyrábí hlavně ze…","dřeva","plastu","skla"],
 ["Příroda kolem nás","Bioodpad tvoří například…","slupky od ovoce","plastové lahve","baterie"],
 ["Příroda kolem nás","Baterie nepatří do běžného odpadu, protože…","obsahují škodlivé látky","jsou příliš lehké","rychle se rozloží"],
@@ -13739,7 +13745,7 @@ var Q=[
 ["Světlo a stín","Bílé tričko na slunci oproti černému…","odráží víc světla","pohlcuje víc světla","svítí samo"],
 ["Světlo a stín","Fáze Měsíce vznikají, protože vidíme různě osvětlenou část Měsíce…","Sluncem","baterkou","Zemí jako žárovkou"],
 ["Světlo a stín","Zatměním Slunce nastane, když Měsíc…","zakryje Slunce","zakryje celou Zemi","zhasne"],
-["Světlo a stín","Zatměním Měsíce nastane, když stín Země dopadne na…","Měsíc","Slunce","hvězdy"],
+["Světlo a stín","Zatmění Měsíce nastane, když…","stín Země dopadne na Měsíc","Měsíc zakryje Slunce","hvězdy na chvíli zhasnou"],
 ["Světlo a stín","Stín stromu je v létě v poledne oproti ránu…","kratší","delší","vždy stejný"],
 ["Světlo a stín","Když je zataženo, stíny jsou…","slabé a rozmazané","ostré a černé","barevné"],
 /* zvuk – další */
@@ -20077,14 +20083,14 @@ const CATS = [
 {id:"barvy",name:"Barvy",color:"#e63946",icon:B("#e63946","balonek"),
  intro:"Barvy. Najdi balonek správné barvy.",
  qs:[
-  ["Najdi červený balonek.",B("#e63946","červený"),B("#2f7fe0","modrý"),B("#ffd93b","žlutý")],
-  ["Najdi modrý balonek.",B("#2f7fe0","modrý"),B("#43b02a","zelený"),B("#e63946","červený")],
-  ["Najdi žlutý balonek.",B("#ffd93b","žlutý"),B("#f78fb0","růžový"),B("#2f7fe0","modrý")],
-  ["Najdi zelený balonek.",B("#43b02a","zelený"),B("#ff8a1e","oranžový"),B("#8e5bd6","fialový")],
-  ["Najdi oranžový balonek.",B("#ff8a1e","oranžový"),B("#ffd93b","žlutý"),B("#43b02a","zelený")],
-  ["Najdi růžový balonek.",B("#f78fb0","růžový"),B("#e63946","červený"),B("#ffffff","bílý")],
-  ["Najdi fialový balonek.",B("#8e5bd6","fialový"),B("#2f7fe0","modrý"),B("#f78fb0","růžový")],
-  ["Najdi černý balonek.",B("#33415c","černý"),B("#ffffff","bílý"),B("#9a6a42","hnědý")],
+  ["Který balonek má barvu jako jahoda?",B("#e63946","červený"),B("#2f7fe0","modrý"),B("#ffd93b","žlutý")],
+  ["Který balonek má barvu jako obloha?",B("#2f7fe0","modrý"),B("#43b02a","zelený"),B("#e63946","červený")],
+  ["Který balonek má barvu jako banán?",B("#ffd93b","žlutý"),B("#f78fb0","růžový"),B("#2f7fe0","modrý")],
+  ["Který balonek má barvu jako žabka?",B("#43b02a","zelený"),B("#ff8a1e","oranžový"),B("#8e5bd6","fialový")],
+  ["Který balonek má barvu jako mrkev?",B("#ff8a1e","oranžový"),B("#ffd93b","žlutý"),B("#43b02a","zelený")],
+  ["Který balonek má barvu jako prasátko?",B("#f78fb0","růžový"),B("#e63946","červený"),B("#ffffff","bílý")],
+  ["Který balonek má barvu jako švestka?",B("#8e5bd6","fialový"),B("#2f7fe0","modrý"),B("#f78fb0","růžový")],
+  ["Který balonek má barvu jako noc?",B("#33415c","černý"),B("#ffffff","bílý"),B("#9a6a42","hnědý")],
   ["Jakou barvu má sluníčko?",B("#ffd93b","žlutou"),B("#2f7fe0","modrou"),B("#43b02a","zelenou")],
   ["Jakou barvu má tráva?",B("#43b02a","zelenou"),B("#e63946","červenou"),B("#8e5bd6","fialovou")],
   ["Jakou barvu má sníh?",B("#ffffff","bílou"),B("#33415c","černou"),B("#ff8a1e","oranžovou")]
@@ -20092,44 +20098,44 @@ const CATS = [
 {id:"tvary",name:"Tvary a velikosti",color:"#8e5bd6",icon:{p:"trojuhelnik",c:"#8e5bd6"},
  intro:"Tvary a velikosti. Najdi správný tvar.",
  qs:[
-  ["Najdi kruh.",{p:"kruh",c:"#e63946"},{p:"ctverec",c:"#2f7fe0"},{p:"trojuhelnik",c:"#43b02a"}],
-  ["Najdi čtverec.",{p:"ctverec",c:"#2f7fe0"},{p:"kruh",c:"#ffd93b"},{p:"oval",c:"#f78fb0"}],
-  ["Najdi trojúhelník.",{p:"trojuhelnik",c:"#43b02a"},{p:"obdelnik",c:"#ff8a1e"},{p:"kruh",c:"#8e5bd6"}],
-  ["Najdi obdélník.",{p:"obdelnik",c:"#ff8a1e"},{p:"ctverec",c:"#e63946"},{p:"tvarSrdce",c:"#f78fb0"}],
-  ["Najdi hvězdu.",{p:"tvarHvezda",c:"#ffd93b"},{p:"kruh",c:"#2f7fe0"},{p:"trojuhelnik",c:"#e63946"}],
-  ["Najdi srdce.",{p:"tvarSrdce",c:"#e63946"},{p:"oval",c:"#43b02a"},{p:"ctverec",c:"#ffd93b"}],
+  ["Který tvar je kulatý jako míč?",{p:"kruh",c:"#e63946"},{p:"ctverec",c:"#2f7fe0"},{p:"trojuhelnik",c:"#43b02a"}],
+  ["Který tvar vypadá jako okno?",{p:"ctverec",c:"#2f7fe0"},{p:"kruh",c:"#ffd93b"},{p:"oval",c:"#f78fb0"}],
+  ["Který tvar vypadá jako střecha domu?",{p:"trojuhelnik",c:"#43b02a"},{p:"obdelnik",c:"#ff8a1e"},{p:"kruh",c:"#8e5bd6"}],
+  ["Který tvar vypadá jako dveře?",{p:"obdelnik",c:"#ff8a1e"},{p:"ctverec",c:"#e63946"},{p:"tvarSrdce",c:"#f78fb0"}],
+  ["Který tvar svítí v noci na obloze?",{p:"tvarHvezda",c:"#ffd93b"},{p:"kruh",c:"#2f7fe0"},{p:"trojuhelnik",c:"#e63946"}],
+  ["Který tvar kreslíme, když máme někoho rádi?",{p:"tvarSrdce",c:"#e63946"},{p:"oval",c:"#43b02a"},{p:"ctverec",c:"#ffd93b"}],
   ["Který kruh je největší?",{p:"kruh",c:"#2f7fe0",s:1.3,label:"velký kruh"},{p:"kruh",c:"#2f7fe0",s:0.55,label:"malý kruh"},{p:"kruh",c:"#2f7fe0",s:0.9,label:"kruh"}],
   ["Který čtverec je nejmenší?",{p:"ctverec",c:"#e63946",s:0.5,label:"malý čtverec"},{p:"ctverec",c:"#e63946",s:1.25,label:"velký čtverec"},{p:"ctverec",c:"#e63946",s:0.9,label:"čtverec"}],
-  ["Který trojúhelník je zelený?",{p:"trojuhelnik",c:"#43b02a",label:"zelený"},{p:"trojuhelnik",c:"#e63946",label:"červený"},{p:"trojuhelnik",c:"#ffd93b",label:"žlutý"}],
+  ["Který trojúhelník má barvu jako tráva?",{p:"trojuhelnik",c:"#43b02a",label:"zelený"},{p:"trojuhelnik",c:"#e63946",label:"červený"},{p:"trojuhelnik",c:"#ffd93b",label:"žlutý"}],
   ["Který tvar má tři rohy?",{p:"trojuhelnik",c:"#ff8a1e"},{p:"ctverec",c:"#2f7fe0"},{p:"kruh",c:"#e63946"}],
   ["Který tvar má čtyři rohy?",{p:"ctverec",c:"#8e5bd6"},{p:"trojuhelnik",c:"#43b02a"},{p:"oval",c:"#ffd93b"}]
  ]},
 {id:"pocitani",name:"Počítání",color:"#1e9be0",icon:{n:3,p:"jablko",label:"počítání"},
  intro:"Počítání do deseti. Spočítej obrázky prstíkem.",
  qs:[
-  ["Kolik je jablíček?",{n:3,p:"jablko",label:"3"},{n:2,p:"jablko",label:"2"},{n:4,p:"jablko",label:"4"}],
-  ["Kolik je hvězdiček?",{n:5,p:"hvezda",label:"5"},{n:4,p:"hvezda",label:"4"},{n:6,p:"hvezda",label:"6"}],
-  ["Najdi obrázek, kde jsou dvě rybičky.",{n:2,p:"ryba",label:"2"},{n:1,p:"ryba",label:"1"},{n:3,p:"ryba",label:"3"}],
-  ["Kolik je balonků?",{n:4,p:"balonek",c:"#e5637e",label:"4"},{n:3,p:"balonek",c:"#e5637e",label:"3"},{n:5,p:"balonek",c:"#e5637e",label:"5"}],
-  ["Najdi obrázek, kde je pět jahod.",{n:5,p:"jahoda",label:"5"},{n:6,p:"jahoda",label:"6"},{n:4,p:"jahoda",label:"4"}],
-  ["Kolik je motýlků?",{n:6,p:"motyl",label:"6"},{n:5,p:"motyl",label:"5"},{n:7,p:"motyl",label:"7"}],
+  ["Kolik je jablíček?",{digit:3,label:"3"},{digit:2,label:"2"},{digit:4,label:"4"},{n:3,p:"jablko"}],
+  ["Kolik je hvězdiček?",{digit:5,label:"5"},{digit:4,label:"4"},{digit:6,label:"6"},{n:5,p:"hvezda"}],
+  ["Kolik je rybiček?",{digit:2,label:"2"},{digit:1,label:"1"},{digit:3,label:"3"},{n:2,p:"ryba"}],
+  ["Kolik je balonků?",{digit:4,label:"4"},{digit:3,label:"3"},{digit:5,label:"5"},{n:4,p:"balonek",c:"#e5637e"}],
+  ["Kolik je jahod?",{digit:5,label:"5"},{digit:6,label:"6"},{digit:4,label:"4"},{n:5,p:"jahoda"}],
+  ["Kolik je motýlků?",{digit:6,label:"6"},{digit:5,label:"5"},{digit:7,label:"7"},{n:6,p:"motyl"}],
   ["Najdi číslo tři.",{digit:3,label:"tři"},{digit:5,label:"pět"},{digit:8,label:"osm"}],
   ["Najdi číslo sedm.",{digit:7,label:"sedm"},{digit:2,label:"dva"},{digit:9,label:"devět"}],
-  ["Kolik je vajíček?",{n:8,p:"vejce",label:"8"},{n:7,p:"vejce",label:"7"},{n:9,p:"vejce",label:"9"}],
-  ["Kolik je květin?",{n:9,p:"kvetina",label:"9"},{n:8,p:"kvetina",label:"8"},{n:10,p:"kvetina",label:"10"}],
-  ["Kolik je srdíček?",{n:10,p:"srdce",label:"10"},{n:9,p:"srdce",label:"9"},{n:8,p:"srdce",label:"8"}]
+  ["Kolik je vajíček?",{digit:8,label:"8"},{digit:7,label:"7"},{digit:9,label:"9"},{n:8,p:"vejce"}],
+  ["Kolik je květin?",{digit:9,label:"9"},{digit:8,label:"8"},{digit:10,label:"10"},{n:9,p:"kvetina"}],
+  ["Kolik je srdíček?",{digit:10,label:"10"},{digit:9,label:"9"},{digit:8,label:"8"},{n:10,p:"srdce"}]
  ]},
 {id:"telo",name:"Moje tělo",color:"#f78fb0",icon:"ruka",
  intro:"Moje tělo. Najdi správnou část těla.",
  qs:[
-  ["Najdi oko.","oko","ucho","nos"],
-  ["Najdi ucho.","ucho","pusa","oko"],
-  ["Najdi nos.","nos","zub","ucho"],
-  ["Najdi pusu.","pusa","nos","ruka"],
-  ["Najdi ruku.","ruka","noha","ucho"],
-  ["Najdi nohu.","noha","ruka","zub"],
-  ["Najdi zub.","zub","oko","nos"],
-  ["Najdi vlasy.","vlasy","hlava","ucho"],
+  ["Čím se díváme na obrázky?","oko","ucho","nos"],
+  ["Čím slyšíme, když na nás někdo volá?","ucho","pusa","oko"],
+  ["Čím dýcháme a čicháme vůně?","nos","zub","ucho"],
+  ["Čím jíme a mluvíme?","pusa","nos","ruka"],
+  ["Čím máváme kamarádovi?","ruka","noha","ucho"],
+  ["Čím kopeme do míče?","noha","ruka","zub"],
+  ["Čím koušeme jablko?","zub","oko","nos"],
+  ["Co nám roste na hlavě a češeme si to?","vlasy","hlava","ucho"],
   ["Kde nám v těle tluče srdíčko?","srdce","zub","oko"],
   ["Čím posloucháme písničku?","ucho","oko","nos"],
   ["Čím čicháme kytičku?","nos","pusa","ruka"]
@@ -20137,12 +20143,12 @@ const CATS = [
 {id:"jidlo",name:"Jídlo",color:"#ff8a1e",icon:"jahoda",
  intro:"Jídlo. Najdi správné jídlo.",
  qs:[
-  ["Najdi jablko.","jablko","banan","hruska"],
-  ["Najdi banán.","banan","citron","mrkev"],
-  ["Najdi jahodu.","jahoda","hrozny","pomeranc"],
-  ["Najdi mrkev.","mrkev","brokolice","banan"],
-  ["Najdi sýr.","syr","chleb","vejce"],
-  ["Najdi dort se svíčkou.","dort","zmrzlina","bonbon"],
+  ["Které ovoce roste na jabloni?","jablko","banan","hruska"],
+  ["Které ovoce je žluté a loupe se?","banan","citron","mrkev"],
+  ["Které ovoce je červené a má na sobě malá semínka?","jahoda","hrozny","pomeranc"],
+  ["Kterou zeleninu rádi chroupají králíci?","mrkev","brokolice","banan"],
+  ["Co má díry a ráda to jí myška?","syr","chleb","vejce"],
+  ["Na čem sfoukáváme svíčku o narozeninách?","dort","zmrzlina","bonbon"],
   ["Které jídlo je kyselé?","citron","banan","dort"],
   ["Co ráda pije kočička?","mleko","syr","chleb"],
   ["Které ovoce je červené a kulaté?","jablko","hruska","banan"],
@@ -20152,13 +20158,13 @@ const CATS = [
 {id:"doprava",name:"Doprava",color:"#2f7fe0",icon:"auto",
  intro:"Doprava. Najdi správné vozidlo.",
  qs:[
-  ["Najdi auto.","auto","autobus","traktor"],
-  ["Najdi vlak.","vlak","auto","lod"],
-  ["Najdi letadlo.","letadlo","vrtulnik","raketa"],
-  ["Najdi loď.","lod","auto","kolo"],
-  ["Najdi kolo.","kolo","traktor","autobus"],
-  ["Najdi traktor.","traktor","auto","vlak"],
-  ["Najdi autobus.","autobus","vlak","auto"],
+  ["Které vozidlo je malé, má čtyři kola a vejde se do garáže?","auto","autobus","traktor"],
+  ["Které vozidlo táhne vagony?","vlak","auto","lod"],
+  ["Které vozidlo má křídla a létá vysoko nad mraky?","letadlo","vrtulnik","raketa"],
+  ["Čím plujeme po moři?","lod","auto","kolo"],
+  ["Na čem šlapeme a držíme se řídítek?","kolo","traktor","autobus"],
+  ["Které vozidlo pomáhá na poli a táhne pluh?","traktor","auto","vlak"],
+  ["Které velké vozidlo vozí hodně lidí a zastavuje na zastávkách?","autobus","vlak","auto"],
   ["Co létá po obloze?","letadlo","lod","vlak"],
   ["Co jezdí po kolejích?","vlak","kolo","auto"],
   ["Co pluje po vodě?","lod","traktor","letadlo"],
@@ -20169,11 +20175,11 @@ const CATS = [
  qs:[
   ["Kdy svítí sluníčko a je teplo?","slunce","snih","mesic"],
   ["Co padá z mraku, když prší?","dest","snih","duha"],
-  ["Najdi sněhuláka, kterého stavíme v zimě.","snehulak","kvetina","slunce"],
+  ["Koho stavíme v zimě ze sněhu a dáváme mu mrkev místo nosu?","snehulak","kvetina","slunce"],
   ["Co si vezmeme ven, když prší?","destnik","bryle","bota"],
   ["Co nosíme v zimě na hlavě, aby nám nebyla zima?","cepice","bryle","bota"],
   ["Co nosíme v létě na očích proti sluníčku?","bryle","rukavice","cepice"],
-  ["Kdy kvetou kytičky? Na jaře.","kvetina","list","snehulak"],
+  ["Co kvete na jaře na louce?","kvetina","list","snehulak"],
   ["Který list spadl ze stromu na podzim?","list","kvetina","strom"],
   ["Co zdobíme o Vánocích?","vanocni","strom","kvetina"],
   ["Co svítí v noci na obloze?","mesic","slunce","duha"],
@@ -20188,8 +20194,8 @@ const CATS = [
   ["Co je studené?","led","slunce","svicka"],
   ["Kdy je tma a jdeme spát?",{p:"mesic",label:"noc"},{p:"slunce",label:"den"},{p:"duha",label:"duha"}],
   ["Kdy je světlo a hrajeme si venku?",{p:"slunce",label:"den"},{p:"mesic",label:"noc"},{p:"hvezda",label:"hvězda"}],
-  ["Která sklenice je plná vody?","sklenice","sklenicePrazdna","hrnek"],
-  ["Která sklenice je prázdná?","sklenicePrazdna","sklenice","hrnek"],
+  ["Ve které sklenici je voda až po okraj?","sklenice","sklenicePrazdna","hrnek"],
+  ["Ve které sklenici není žádná voda?","sklenicePrazdna","sklenice","hrnek"],
   ["Který míč je nahoře?",{p:"balon",dy:-52,label:"nahoře"},{p:"balon",dy:52,label:"dole"},{p:"balon",dy:0,label:"uprostřed"}],
   ["Který míč je dole?",{p:"balon",dy:52,label:"dole"},{p:"balon",dy:-52,label:"nahoře"},{p:"balon",dy:0,label:"uprostřed"}],
   ["Který strom je vysoký?",{p:"strom",s:1.3,label:"vysoký strom"},{p:"strom",s:0.55,label:"nízký strom"},{p:"strom",s:0.9,label:"strom"}]
@@ -20287,7 +20293,7 @@ function saveProgress(){ try{ localStorage.setItem("predskolaky-progress", JSON.
 const voice = new Audio(); voice.preload = "auto";
 let audioCtx = null;
 /* ---- čtení nahlas hlasem Vlasta: zvýraznění slova po slově + rozsvícení možností (jako Mrzne až praští) ---- */
-var READ_TIMES = {"home-intro":[[0.1,0.637,0],[0.75,0.637,1],[1.4,0.087,2],[1.525,0.4,3],[1.925,0.113,4],[2.038,0.613,5],[2.675,0.725,6]],"home-note":[[0.1,0.325,0],[0.425,0.188,1],[0.613,0.412,2],[1.075,0.438,3],[1.512,0.15,4],[1.663,0.45,5],[3.1,0.138,6],[3.25,0.438,7],[3.712,0.588,8],[4.35,0.5,9],[4.875,0.512,10],[5.388,0.725,11]],"home-title":[[0.1,0.45,0],[0.55,0.188,1],[0.738,0.087,2],[0.912,0.425,3],[1.337,0.263,4]],"play-mix":[[0.1,0.35,0],[0.475,0.45,1],[0.95,0.688,2]],"tap-answer":[[0.1,0.375,0],[0.475,0.125,1],[0.6,0.588,2],[1.2,0.738,3]],"welcome":[[0.1,0.375,0],[1.462,0.125,1],[1.675,0.237,2],[1.913,0.7,3],[2.625,0.113,4],[2.763,0.35,5],[3.112,0.163,6],[3.275,0.338,7],[3.612,0.487,8],[5.1,0.312,9],[5.412,0.175,10],[5.588,0.438,11],[6.35,0.3,12],[6.65,0.4,13],[7.05,0.15,14],[7.2,0.412,15],[7.638,0.65,16],[8.287,0.5,17]],"cat-zvirata":[[0.1,0.812,0]],"q000":[[0.1,0.375,0],[0.475,0.713,1],[1.188,0.45,2],[1.637,0.362,3],[2.188,0.388,4]],"read-again":[[0.1,0.613,0],[0.738,0.463,1]],"q001":[[0.1,0.362,0],[0.463,0.7,1],[1.163,0.425,2],[1.6,0.512,3]],"finish-cat-zvirata":[[0.1,0.325,0],[0.425,0.75,1],[1.175,0.287,2],[1.462,0.562,3],[3.038,0.65,4],[3.688,0.175,5],[3.913,1.038,6]],"intro-zvirata":[[0.1,0.85,0],[0.963,0.05,1],[1.075,0.263,2],[1.337,0.487,3],[2.8,0.713,4],[3.525,0.087,5],[3.663,0.388,6],[4.05,0.125,7],[4.175,0.613,8],[4.787,0.8,9]],"q002":[[0.1,0.362,0],[0.463,0.7,1],[1.163,0.438,2],[1.613,0.575,3]],"q003":[[0.1,0.375,0],[0.475,0.688,1],[1.163,0.438,2],[1.613,0.3,3],[2.112,0.325,4]],"q004":[[0.1,0.375,0],[0.475,0.7,1],[1.175,0.45,2],[1.637,0.575,3]],"q005":[[0.1,0.362,0],[0.463,0.65,1],[1.113,0.6,2],[1.725,0.075,3],[1.8,0.55,4],[2.362,0.6,5]],"q007":[[0.1,0.35,0],[0.45,0.7,1],[1.15,0.113,2],[1.262,0.375,3],[1.637,0.338,4]],"q008":[[0.1,0.35,0],[0.45,0.7,1],[1.15,0.113,2],[1.262,0.35,3],[1.613,0.512,4]],"q006":[[0.1,0.362,0],[0.463,0.713,1],[1.175,0.113,2],[1.288,0.362,3],[1.65,0.5,4]],"q009":[[0.1,0.35,0],[0.45,0.713,1],[1.163,0.2,2],[1.363,0.425,3],[1.788,0.475,4]],"q010":[[0.1,0.375,0],[0.475,0.65,1],[1.125,0.537,2],[1.663,0.125,3],[1.8,0.225,4],[2.025,0.438,5],[2.538,0.338,6]],"q011":[[0.1,0.375,0],[0.475,0.688,1],[1.163,0.075,2],[1.238,0.275,3],[1.512,0.55,4]],"cat-barvy":[[0.1,0.438,0]],"intro-barvy":[[0.1,0.438,0],[1.5,0.388,1],[1.9,0.463,2],[2.375,0.65,3],[3.038,0.425,4]],"q012":[[0.1,0.375,0],[0.487,0.6,1],[1.1,0.575,2]],"q013":[[0.1,0.425,0],[0.525,0.375,1],[0.912,0.575,2]],"q014":[[0.1,0.412,0],[0.512,0.438,1],[0.963,0.588,2]],"finish-cat-barvy":[[0.1,0.325,0],[0.425,0.375,1],[0.8,0.275,2],[1.075,0.562,3],[2.663,0.65,4],[3.312,0.175,5],[3.538,1.038,6]],"q015":[[0.1,0.412,0],[0.512,0.512,1],[1.038,0.588,2]],"q016":[[0.1,0.4,0],[0.562,0.6,1],[1.175,0.575,2]],"q019":[[0.1,0.375,0],[0.487,0.475,1],[0.975,0.575,2]],"q018":[[0.1,0.388,0],[0.5,0.588,1],[1.1,0.575,2]],"q020":[[0.1,0.362,0],[0.475,0.388,1],[0.863,0.175,2],[1.038,0.738,3]],"q017":[[0.1,0.4,0],[0.512,0.487,1],[1.012,0.575,2]],"q022":[[0.1,0.375,0],[0.487,0.375,1],[0.863,0.188,2],[1.05,0.525,3]],"intro-tvary":[[0.1,0.4,0],[0.525,0.075,1],[0.65,0.688,2],[2.312,0.388,3],[2.712,0.613,4],[3.337,0.35,5]],"cat-tvary":[[0.1,0.4,0],[0.525,0.075,1],[0.65,0.688,2]],"q023":[[0.1,0.388,0],[0.5,0.438,1]],"q026":[[0.1,0.388,0],[0.537,0.8,1]],"q027":[[0.1,0.412,0],[0.512,0.55,1]],"q024":[[0.1,0.375,0],[0.475,0.588,1]],"finish-cat-tvary":[[0.1,0.312,0],[0.412,0.4,1],[0.825,0.087,2],[0.963,0.6,3],[1.562,0.275,4],[1.837,0.562,5],[3.425,0.65,6],[4.075,0.175,7],[4.3,1.038,8]],"q025":[[0.1,0.375,0],[0.487,0.963,1]],"q021":[[0.1,0.362,0],[0.475,0.375,1],[0.85,0.175,2],[1.025,0.512,3]],"q028":[[0.1,0.388,0],[0.487,0.438,1]],"q029":[[0.1,0.35,0],[0.45,0.275,1],[0.725,0.125,2],[0.85,0.675,3]],"q031":[[0.1,0.35,0],[0.463,0.787,1],[1.262,0.125,2],[1.387,0.6,3]],"q030":[[0.1,0.338,0],[0.438,0.512,1],[0.95,0.125,2],[1.075,0.675,3]],"q033":[[0.1,0.362,0],[0.475,0.263,1],[0.75,0.2,2],[0.963,0.438,3],[1.4,0.338,4]],"q032":[[0.1,0.35,0],[0.463,0.275,1],[0.75,0.212,2],[0.963,0.25,3],[1.212,0.325,4]],"cat-pocitani":[[0.1,0.925,0]],"q034":[[0.1,0.338,0],[0.438,0.125,1],[0.562,0.688,2]],"intro-pocitani":[[0.1,0.812,0],[0.912,0.138,1],[1.05,0.537,2],[2.538,0.675,3],[3.237,0.6,4],[3.837,0.812,5]],"q035":[[0.1,0.325,0],[0.438,0.125,1],[0.562,0.75,2]],"q036":[[0.1,0.362,0],[0.487,0.675,1],[1.3,0.237,2],[1.538,0.237,3],[1.8,0.25,4],[2.05,0.525,5]],"q037":[[0.1,0.325,0],[0.425,0.125,1],[0.55,0.637,2]],"q038":[[0.1,0.362,0],[0.487,0.675,1],[1.325,0.275,2],[1.6,0.15,3],[1.75,0.287,4],[2.062,0.45,5]],"q040":[[0.1,0.375,0],[0.487,0.475,1],[0.963,0.3,2]],"finish-cat-pocitani":[[0.1,0.325,0],[0.425,0.838,1],[1.262,0.287,2],[1.55,0.562,3],[3.125,0.65,4],[3.775,0.175,5],[4.0,1.038,6]],"q039":[[0.1,0.325,0],[0.425,0.113,1],[0.537,0.675,2]],"q041":[[0.1,0.4,0],[0.512,0.475,1],[0.988,0.463,2]],"q042":[[0.1,0.325,0],[0.438,0.125,1],[0.562,0.625,2]],"q043":[[0.1,0.325,0],[0.438,0.125,1],[0.562,0.6,2]],"q044":[[0.1,0.312,0],[0.412,0.113,1],[0.525,0.7,2]],"cat-telo":[[0.1,0.287,0],[0.388,0.4,1]],"q045":[[0.1,0.412,0],[0.562,0.362,1]],"q046":[[0.1,0.412,0],[0.588,0.35,1]],"intro-telo":[[0.1,0.287,0],[0.388,0.4,1],[1.775,0.375,2],[2.15,0.575,3],[2.75,0.375,4],[3.15,0.35,5]],"finish-cat-telo":[[0.1,0.35,0],[0.45,0.25,1],[0.7,0.263,2],[0.963,0.287,3],[1.25,0.55,4],[2.812,0.65,5],[3.462,0.175,6],[3.688,1.038,7]],"q047":[[0.1,0.425,0],[0.525,0.35,1]],"q048":[[0.1,0.388,0],[0.487,0.425,1]],"q049":[[0.1,0.412,0],[0.512,0.35,1]],"q050":[[0.1,0.412,0],[0.512,0.338,1]],"q052":[[0.1,0.412,0],[0.512,0.45,1]],"q054":[[0.1,0.225,0],[0.338,0.738,1],[1.075,0.725,2]],"q053":[[0.1,0.2,0],[0.3,0.263,1],[0.562,0.075,2],[0.637,0.25,3],[0.887,0.325,4],[1.212,0.7,5]],"q055":[[0.1,0.237,0],[0.35,0.562,1],[0.912,0.625,2]],"cat-jidlo":[[0.1,0.438,0]],"intro-jidlo":[[0.1,0.438,0],[1.538,0.388,1],[1.938,0.65,2],[2.587,0.438,3]],"q056":[[0.1,0.425,0],[0.525,0.55,1]],"finish-cat-jidlo":[[0.1,0.338,0],[0.438,0.362,1],[0.8,0.287,2],[1.087,0.562,3],[2.663,0.65,4],[3.312,0.175,5],[3.538,1.038,6]],"q058":[[0.1,0.425,0],[0.525,0.487,1]],"q057":[[0.1,0.4,0],[0.512,0.588,1]],"q059":[[0.1,0.4,0],[0.5,0.525,1]],"q060":[[0.1,0.4,0],[0.512,0.375,1]],"q064":[[0.1,0.35,0],[0.512,0.375,1],[0.887,0.113,2],[1.0,0.588,3],[1.6,0.1,4],[1.712,0.613,5]],"q061":[[0.1,0.375,0],[0.475,0.287,1],[0.775,0.15,2],[0.925,0.65,3]],"q063":[[0.1,0.15,0],[0.263,0.325,1],[0.588,0.237,2],[0.825,0.625,3]],"q062":[[0.1,0.412,0],[0.512,0.35,1],[0.863,0.1,2],[0.963,0.6,3]],"q065":[[0.1,0.388,0],[0.487,0.588,1],[1.075,0.113,2],[1.262,0.662,3]],"q066":[[0.1,0.163,0],[0.275,0.125,1],[0.4,0.55,2],[0.95,0.1,3],[1.062,0.588,4],[1.663,0.087,5],[1.775,0.3,6],[2.075,0.15,7],[2.225,0.1,8],[2.325,0.425,9]],"cat-doprava":[[0.1,0.537,0]],"finish-cat-doprava":[[0.1,0.338,0],[0.438,0.45,1],[0.887,0.263,2],[1.15,0.562,3],[2.725,0.65,4],[3.375,0.175,5],[3.6,1.038,6]],"q067":[[0.1,0.4,0],[0.525,0.475,1]],"q068":[[0.1,0.4,0],[0.5,0.362,1]],"q051":[[0.1,0.4,0],[0.5,0.35,1]],"q070":[[0.1,0.425,0],[0.525,0.287,1]],"q071":[[0.1,0.4,0],[0.512,0.375,1]],"q069":[[0.1,0.412,0],[0.512,0.512,1]],"intro-doprava":[[0.1,0.537,0],[1.613,0.388,1],[2.013,0.613,2],[2.638,0.537,3]],"q072":[[0.1,0.388,0],[0.5,0.525,1]],"q073":[[0.1,0.412,0],[0.525,0.688,1]],"q075":[[0.1,0.163,0],[0.275,0.4,1],[0.7,0.138,2],[0.838,0.675,3]],"q074":[[0.1,0.175,0],[0.3,0.375,1],[0.688,0.138,2],[0.875,0.475,3]],"q076":[[0.1,0.113,0],[0.25,0.338,1],[0.588,0.15,2],[0.738,0.35,3]],"q077":[[0.1,0.375,0],[0.475,0.425,1],[0.9,0.35,2],[1.262,0.425,3]],"cat-pocasi":[[0.1,0.625,0],[0.738,0.062,1],[0.863,0.375,2],[1.25,0.625,3]],"q080":[[0.1,0.35,0],[0.45,0.787,1],[1.288,0.537,2],[1.825,0.537,3],[2.362,0.062,4],[2.425,0.438,5]],"q079":[[0.1,0.125,0],[0.25,0.388,1],[0.65,0.113,2],[0.762,0.412,3],[1.212,0.3,4],[1.512,0.438,5]],"q078":[[0.1,0.188,0],[0.287,0.487,1],[0.787,0.662,2],[1.45,0.087,3],[1.55,0.113,4],[1.663,0.438,5]],"intro-pocasi":[[0.1,0.625,0],[0.738,0.062,1],[0.863,0.375,2],[1.25,0.625,3],[2.862,0.738,4],[3.612,0.1,5],[3.763,0.325,6],[4.175,0.675,7]],"q081":[[0.1,0.087,0],[0.212,0.212,1],[0.425,0.438,2],[0.863,0.312,3],[1.312,0.325,4],[1.637,0.438,5]],"finish-cat-pocasi":[[0.1,0.3,0],[0.4,0.613,1],[1.012,0.087,2],[1.15,0.375,3],[1.538,0.512,4],[2.05,0.287,5],[2.337,0.562,6],[3.925,0.65,7],[4.575,0.175,8],[4.8,1.038,9]],"q082":[[0.1,0.138,0],[0.263,0.45,1],[0.713,0.05,2],[0.762,0.338,3],[1.1,0.125,4],[1.225,0.438,5],[1.875,0.263,6],[2.138,0.275,7],[2.413,0.362,8],[2.775,0.388,9]],"q085":[[0.1,0.4,0],[0.5,0.225,1],[0.75,0.35,2],[1.1,0.138,3],[1.238,0.388,4],[1.625,0.113,5],[1.738,0.512,6]],"q084":[[0.1,0.188,0],[0.287,0.375,1],[0.675,0.613,2],[2.237,0.138,3],[2.4,0.362,4]],"q083":[[0.1,0.15,0],[0.275,0.463,1],[0.738,0.062,2],[0.8,0.312,3],[1.113,0.125,4],[1.275,0.375,5],[1.65,0.287,6],[1.938,0.725,7]],"q087":[[0.1,0.087,0],[0.212,0.537,1],[0.762,0.062,2],[0.825,0.3,3],[1.125,0.113,4],[1.288,0.487,5]],"q086":[[0.1,0.113,0],[0.237,0.537,1],[0.825,0.062,2],[0.887,0.787,3]],"cat-protiklady":[[0.1,0.738,0]],"q089":[[0.1,0.325,0],[0.438,0.3,1],[0.738,0.125,2],[0.863,0.525,3]],"q088":[[0.1,0.138,0],[0.25,0.375,1],[0.625,0.175,2],[0.8,0.113,3],[0.975,0.388,4],[1.425,0.425,5],[1.875,0.5,6],[2.413,0.537,7],[3.95,0.188,8],[4.15,0.15,9],[4.3,0.225,10]],"q090":[[0.1,0.362,0],[0.475,0.438,1],[0.912,0.138,2],[1.05,0.4,3]],"intro-protiklady":[[0.1,0.738,0],[1.8,0.537,1],[2.337,0.113,2],[2.475,0.412,3],[3.112,0.512,4],[3.638,0.075,5],[3.763,0.662,6]],"q091":[[0.1,0.175,0],[0.287,0.15,1],[0.438,0.525,2]],"finish-cat-protiklady":[[0.1,0.3,0],[0.4,0.637,1],[1.038,0.275,2],[1.312,0.562,3],[2.888,0.65,4],[3.538,0.175,5],[3.763,1.038,6]],"q093":[[0.1,0.237,0],[0.338,0.113,1],[0.45,0.25,2],[0.713,0.075,3],[0.812,0.275,4],[1.087,0.487,5]],"q092":[[0.1,0.163,0],[0.275,0.125,1],[0.4,0.613,2]],"q097":[[0.1,0.388,0],[0.487,0.263,1],[0.775,0.125,2],[0.9,0.475,3]],"q096":[[0.1,0.338,0],[0.45,0.588,1],[1.038,0.113,2],[1.15,0.688,3]],"q094":[[0.1,0.212,0],[0.312,0.125,1],[0.438,0.475,2],[0.925,0.087,3],[1.025,0.425,4],[1.45,0.188,5],[1.637,0.438,6]],"q095":[[0.1,0.338,0],[0.45,0.588,1],[1.038,0.1,2],[1.137,0.362,3],[1.5,0.35,4]],"q098":[[0.1,0.388,0],[0.487,0.263,1],[0.775,0.125,2],[0.9,0.338,3]],"cat-nepatri":[[0.1,0.087,0],[0.212,0.287,1],[0.5,0.637,2]],"q099":[[0.1,0.338,0],[0.45,0.338,1],[0.787,0.113,2],[0.9,0.588,3]],"finish-cat-nepatri":[[0.1,0.312,0],[0.412,0.138,1],[0.55,0.263,2],[0.812,0.525,3],[1.337,0.287,4],[1.625,0.55,5],[3.188,0.65,6],[3.837,0.175,7],[4.062,1.038,8]],"intro-nepatri":[[0.1,0.1,0],[0.225,0.263,1],[0.487,0.625,2],[2.087,0.375,3],[2.462,0.287,4],[2.775,0.25,5],[3.075,0.537,6],[3.612,0.637,7],[5.263,0.475,8],[5.737,0.15,9]],"q100":[[0.1,0.1,0],[0.225,0.263,1],[0.487,0.625,2],[2.087,0.3,3],[2.538,0.487,4],[3.038,0.087,5],[3.175,0.438,6]],"q101":[[0.1,0.1,0],[0.225,0.263,1],[0.487,0.625,2],[2.087,0.588,3],[2.925,0.588,4],[3.587,0.087,5],[3.7,0.4,6]],"q102":[[0.1,0.1,0],[0.225,0.263,1],[0.487,0.625,2],[2.087,0.4,3],[2.737,0.375,4],[3.188,0.075,5],[3.3,0.475,6]],"q104":[[0.1,0.1,0],[0.225,0.263,1],[0.487,0.625,2],[2.087,0.438,3],[2.825,0.487,4],[3.325,0.113,5],[3.462,0.338,6]],"q103":[[0.1,0.1,0],[0.225,0.263,1],[0.487,0.625,2],[2.087,0.575,3],[2.875,0.562,4],[3.5,0.113,5],[3.625,0.537,6]],"q106":[[0.1,0.1,0],[0.225,0.263,1],[0.487,0.625,2],[2.087,0.362,3],[2.65,0.6,4],[3.312,0.1,5],[3.425,0.388,6]],"q107":[[0.1,0.1,0],[0.225,0.263,1],[0.487,0.625,2],[2.087,0.512,3],[2.85,0.438,4],[3.3,0.15,5],[3.462,0.338,6]],"q105":[[0.1,0.1,0],[0.225,0.263,1],[0.487,0.625,2],[2.087,0.6,3],[2.975,0.425,4],[3.45,0.087,5],[3.562,0.55,6]],"q108":[[0.1,0.1,0],[0.225,0.263,1],[0.487,0.625,2],[2.087,0.35,3],[2.737,0.662,4],[3.45,0.1,5],[3.562,0.688,6]],"cat-rymy":[[0.1,0.438,0],[0.575,0.087,1],[0.688,0.637,2]],"q109":[[0.1,0.1,0],[0.225,0.263,1],[0.487,0.625,2],[2.087,0.613,3],[3.038,0.438,4],[3.538,0.1,5],[3.663,0.425,6]],"q110":[[0.1,0.1,0],[0.225,0.263,1],[0.487,0.625,2],[2.087,0.425,3],[2.688,0.412,4],[3.175,0.087,5],[3.288,0.525,6]],"intro-rymy":[[0.1,0.425,0],[0.537,0.075,1],[0.65,0.375,2],[1.025,0.637,3],[2.638,0.775,4],[3.562,0.2,5],[3.775,0.362,6],[4.138,0.4,7]],"q111":[[0.1,0.1,0],[0.225,0.2,1],[0.425,0.375,2],[0.8,0.125,3],[0.925,0.388,4],[1.312,0.487,5]],"q112":[[0.1,0.1,0],[0.225,0.2,1],[0.425,0.375,2],[0.8,0.125,3],[0.925,0.438,4],[1.363,0.375,5]],"q113":[[0.1,0.1,0],[0.225,0.2,1],[0.425,0.375,2],[0.8,0.125,3],[0.925,0.438,4],[1.363,0.325,5]],"q115":[[0.1,0.113,0],[0.237,0.2,1],[0.438,0.375,2],[0.812,0.125,3],[0.938,0.412,4],[1.35,0.438,5]],"q114":[[0.1,0.1,0],[0.225,0.2,1],[0.425,0.375,2],[0.8,0.125,3],[0.925,0.438,4],[1.363,0.325,5]],"q116":[[0.1,0.1,0],[0.225,0.2,1],[0.425,0.375,2],[0.8,0.125,3],[0.925,0.425,4],[1.35,0.438,5]],"q117":[[0.1,0.1,0],[0.225,0.2,1],[0.425,0.375,2],[0.8,0.125,3],[0.925,0.388,4],[1.312,0.537,5]],"finish-cat-rymy":[[0.1,0.338,0],[0.438,0.375,1],[0.825,0.087,2],[0.938,0.525,3],[1.462,0.287,4],[1.75,0.575,5],[3.35,0.65,6],[4.0,0.175,7],[4.225,1.038,8]],"cat-stiny":[[0.1,0.55,0]],"q118":[[0.1,0.35,0],[0.45,0.338,1],[0.787,0.575,2],[1.363,0.125,3],[1.488,0.562,4],[2.087,0.275,5],[3.388,0.35,6],[3.9,0.35,7],[4.513,0.3,8],[4.812,0.487,9]],"q119":[[0.1,0.35,0],[0.45,0.338,1],[0.787,0.575,2],[1.363,0.113,3],[1.475,0.525,4],[2.0,0.312,5],[3.312,0.425,6],[3.938,0.613,7],[4.838,0.362,8],[5.2,0.3,9]],"q121":[[0.1,0.35,0],[0.45,0.338,1],[0.787,0.575,2],[1.363,0.125,3],[1.488,0.562,4],[2.05,0.15,5],[3.2,0.4,6],[3.875,0.362,7],[4.5,0.312,8],[4.812,0.35,9]],"intro-stiny":[[0.1,0.463,0],[0.562,0.825,1],[2.375,0.637,2],[3.188,0.225,3],[3.413,0.075,4],[3.487,0.138,5],[3.625,0.463,6]],"q122":[[0.1,0.25,0],[0.35,0.075,1],[0.425,0.15,2],[0.575,0.463,3]],"q123":[[0.1,0.25,0],[0.35,0.075,1],[0.425,0.15,2],[0.575,0.463,3]],"finish-cat-stiny":[[0.1,0.3,0],[0.4,0.438,1],[0.838,0.287,2],[1.125,0.55,3],[2.7,0.65,4],[3.35,0.175,5],[3.575,1.038,6]],"q124":[[0.1,0.25,0],[0.35,0.075,1],[0.425,0.15,2],[0.575,0.463,3]],"q125":[[0.1,0.25,0],[0.35,0.075,1],[0.425,0.15,2],[0.575,0.463,3]],"q120":[[0.1,0.325,0],[0.425,0.338,1],[0.762,0.575,2],[1.337,0.113,3],[1.45,0.562,4],[2.025,0.1,5],[3.138,0.338,6],[3.65,0.613,7],[4.575,0.3,8],[4.875,0.412,9]],"q126":[[0.1,0.25,0],[0.35,0.075,1],[0.425,0.15,2],[0.575,0.463,3]],"q127":[[0.1,0.25,0],[0.35,0.075,1],[0.425,0.15,2],[0.575,0.463,3]],"q128":[[0.1,0.25,0],[0.35,0.075,1],[0.425,0.15,2],[0.575,0.463,3]],"q130":[[0.1,0.25,0],[0.35,0.075,1],[0.425,0.15,2],[0.575,0.463,3]],"q129":[[0.1,0.25,0],[0.35,0.075,1],[0.425,0.15,2],[0.575,0.463,3]],"q131":[[0.1,0.25,0],[0.35,0.075,1],[0.425,0.15,2],[0.575,0.463,3]],"q132":[[0.1,0.188,0],[0.3,0.125,1],[0.425,0.138,2],[0.562,0.138,3],[0.7,0.463,4]],"opt-1":[[0.1,0.425,0]],"opt-10":[[0.1,0.487,0]],"opt-3":[[0.1,0.275,0]],"opt-2":[[0.1,0.325,0]],"opt-4":[[0.1,0.438,0]],"opt-5":[[0.1,0.362,0]],"opt-6":[[0.1,0.475,0]],"opt-7":[[0.1,0.45,0]],"opt-8":[[0.1,0.388,0]],"opt-9":[[0.1,0.5,0]],"opt-autobus":[[0.1,0.662,0]],"opt-auto":[[0.1,0.388,0]],"opt-banan":[[0.1,0.6,0]],"opt-bonbon":[[0.1,0.637,0]],"opt-bota":[[0.1,0.375,0]],"opt-brokolice":[[0.1,0.688,0]],"opt-bily":[[0.1,0.5,0]],"opt-bryle":[[0.1,0.487,0]],"opt-bilou":[[0.1,0.475,0]],"opt-chleb":[[0.1,0.463,0]],"opt-devet":[[0.1,0.5,0]],"opt-dole":[[0.1,0.35,0]],"opt-destnik":[[0.1,0.662,0]],"opt-dort":[[0.1,0.362,0]],"opt-citron":[[0.1,0.562,0]],"opt-den":[[0.1,0.325,0]],"opt-duha":[[0.1,0.338,0]],"opt-fialovou":[[0.1,0.725,0]],"opt-fialovy":[[0.1,0.738,0]],"opt-dva":[[0.1,0.263,0]],"opt-dum":[[0.1,0.325,0]],"opt-dest":[[0.1,0.438,0]],"opt-hasicske-auto":[[0.1,0.637,0],[0.775,0.45,1]],"opt-hlava":[[0.1,0.425,0]],"opt-hrnek":[[0.1,0.475,0]],"opt-hrad":[[0.1,0.412,0]],"opt-hroch":[[0.1,0.45,0]],"opt-hnedy":[[0.1,0.537,0]],"opt-hrozny":[[0.1,0.5,0]],"opt-hruska":[[0.1,0.55,0]],"opt-jahoda":[[0.1,0.487,0]],"opt-hvezda":[[0.1,0.562,0]],"opt-jablko":[[0.1,0.55,0]],"opt-hribatko":[[0.1,0.812,0]],"opt-jehnatko":[[0.1,0.762,0]],"opt-kachna":[[0.1,0.463,0]],"opt-kocka":[[0.1,0.463,0]],"opt-kolo":[[0.1,0.338,0]],"opt-klic":[[0.1,0.388,0]],"opt-kotatko":[[0.1,0.688,0]],"opt-kniha":[[0.1,0.412,0]],"opt-kruh":[[0.1,0.4,0]],"opt-kralik":[[0.1,0.637,0]],"opt-krava":[[0.1,0.463,0]],"opt-kvetina":[[0.1,0.6,0]],"opt-kun":[[0.1,0.338,0]],"opt-led":[[0.1,0.338,0]],"opt-kuratko":[[0.1,0.688,0]],"opt-les":[[0.1,0.35,0]],"opt-letadlo":[[0.1,0.55,0]],"opt-liska":[[0.1,0.463,0]],"opt-lod":[[0.1,0.312,0]],"opt-lev":[[0.1,0.375,0]],"opt-maly-kruh":[[0.1,0.35,0],[0.463,0.438,1]],"opt-list":[[0.1,0.438,0]],"opt-maly-pejsek":[[0.1,0.325,0],[0.45,0.575,1]],"opt-maly-slon":[[0.1,0.312,0],[0.425,0.45,1]],"opt-medved":[[0.1,0.575,0]],"opt-mleko":[[0.1,0.525,0]],"opt-maly-ctverec":[[0.1,0.338,0],[0.45,0.575,1]],"opt-modry":[[0.1,0.5,0]],"opt-modrou":[[0.1,0.463,0]],"opt-motyl":[[0.1,0.588,0]],"opt-mrak":[[0.1,0.312,0]],"opt-mys":[[0.1,0.35,0]],"opt-nahore":[[0.1,0.512,0]],"opt-mesic":[[0.1,0.65,0]],"opt-mic":[[0.1,0.338,0]],"opt-mrkev":[[0.1,0.537,0]],"opt-noc":[[0.1,0.312,0]],"opt-nos":[[0.1,0.338,0]],"opt-noha":[[0.1,0.338,0]],"opt-nizky-strom":[[0.1,0.45,0],[0.562,0.475,1]],"opt-obdelnik":[[0.1,0.775,0]],"opt-ohen":[[0.1,0.388,0]],"opt-oko":[[0.1,0.3,0]],"opt-oranzovou":[[0.1,0.662,0]],"opt-oranzovy":[[0.1,0.688,0]],"opt-ovce":[[0.1,0.375,0]],"opt-panda":[[0.1,0.45,0]],"opt-plna-sklenice":[[0.1,0.362,0],[0.475,0.65,1]],"opt-pes":[[0.1,0.312,0]],"opt-oval":[[0.1,0.487,0]],"opt-prase":[[0.1,0.438,0]],"opt-pomeranc":[[0.1,0.613,0]],"opt-pusa":[[0.1,0.425,0]],"opt-prazdna-sklenice":[[0.1,0.613,0],[0.725,0.662,1]],"opt-ptak":[[0.1,0.438,0]],"opt-pet":[[0.1,0.362,0]],"opt-raketa":[[0.1,0.475,0]],"opt-osm":[[0.1,0.388,0]],"opt-ruka":[[0.1,0.338,0]],"opt-ryba":[[0.1,0.325,0]],"opt-rukavice":[[0.1,0.625,0]],"opt-ruzovy":[[0.1,0.6,0]],"opt-sedm":[[0.1,0.45,0]],"opt-slon":[[0.1,0.463,0]],"opt-slepice":[[0.1,0.6,0]],"opt-slunce":[[0.1,0.588,0]],"opt-snehulak":[[0.1,0.812,0]],"opt-sova":[[0.1,0.4,0]],"opt-srdce":[[0.1,0.425,0]],"opt-strom":[[0.1,0.475,0]],"opt-snih":[[0.1,0.537,0]],"opt-syr":[[0.1,0.35,0]],"opt-svicka":[[0.1,0.588,0]],"opt-traktor":[[0.1,0.475,0]],"opt-telatko":[[0.1,0.65,0]],"opt-tri":[[0.1,0.275,0]],"opt-trava":[[0.1,0.463,0]],"opt-trojuhelnik":[[0.1,0.938,0]],"opt-ucho":[[0.1,0.3,0]],"opt-tygr":[[0.1,0.275,0]],"opt-uprostred":[[0.1,0.637,0]],"opt-velky-kruh":[[0.1,0.475,0],[0.588,0.438,1]],"opt-vajicko":[[0.1,0.65,0]],"opt-velky-pes":[[0.1,0.487,0],[0.613,0.362,1]],"opt-velky-ctverec":[[0.1,0.463,0],[0.575,0.6,1]],"opt-veverka":[[0.1,0.575,0]],"opt-velky-slon":[[0.1,0.463,0],[0.575,0.45,1]],"opt-vlak":[[0.1,0.362,0]],"opt-vlasy":[[0.1,0.475,0]],"opt-vlk":[[0.1,0.287,0]],"opt-vlocka":[[0.1,0.537,0]],"opt-vrtulnik":[[0.1,0.787,0]],"opt-vysoky-strom":[[0.1,0.512,0],[0.625,0.475,1]],"opt-zeleny":[[0.1,0.613,0]],"opt-vitr":[[0.1,0.412,0]],"opt-vcela":[[0.1,0.45,0]],"opt-vanocni-stromek":[[0.1,0.65,0],[0.75,0.562,1]],"opt-zmrzlina":[[0.1,0.65,0]],"opt-zelenou":[[0.1,0.562,0]],"opt-zub":[[0.1,0.325,0]],"opt-zvon":[[0.1,0.487,0]],"opt-cepice":[[0.1,0.537,0]],"opt-cerny":[[0.1,0.525,0]],"opt-cerveny":[[0.1,0.637,0]],"opt-cervenou":[[0.1,0.562,0]],"opt-cernou":[[0.1,0.475,0]],"opt-ctverec":[[0.1,0.575,0]],"opt-siska":[[0.1,0.5,0]],"opt-zlutou":[[0.1,0.562,0]],"opt-stenatko":[[0.1,0.738,0]],"opt-zluty":[[0.1,0.575,0]],"opt-zidle":[[0.1,0.45,0]],"opt-zelva":[[0.1,0.487,0]],"opt-zaba":[[0.1,0.463,0]],"praise1":[[0.1,0.425,0],[1.512,0.463,1],[1.975,0.175,2],[2.15,0.138,3],[2.288,0.225,4]],"praise0":[[0.1,0.675,0],[1.738,0.113,1],[1.85,0.125,2],[1.975,0.6,3]],"praise4":[[0.1,0.4,0],[1.462,0.5,1],[1.962,0.35,2]],"praise5":[[0.1,0.688,0],[1.788,0.225,1],[2.038,0.225,2],[2.275,0.388,3]],"praise2":[[0.1,0.55,0],[1.613,0.2,1],[1.812,0.2,2],[2.025,0.65,3]],"praise3":[[0.1,0.588,0],[1.663,0.475,1],[2.15,0.7,2],[2.85,0.125,3],[2.975,0.475,4]],"praise6":[[0.1,0.487,0],[1.587,0.113,1],[1.725,0.237,2],[1.962,0.6,3],[2.638,0.588,4]],"praise7":[[0.1,0.675,0],[0.912,0.738,1],[2.625,0.338,2],[2.962,0.725,3]],"try0":[[0.1,0.45,0],[1.475,0.325,1],[1.8,0.138,2],[1.938,0.325,3],[2.263,0.463,4]],"try1":[[0.1,0.613,0],[0.838,0.35,1],[1.188,0.312,2],[1.525,0.725,3]],"finish0":[[0.1,0.425,0],[1.512,0.613,1],[2.125,0.163,2],[2.288,0.45,3],[2.75,0.7,4],[4.425,0.2,5],[4.625,0.525,6]],"try2":[[0.1,0.65,0],[0.75,0.325,1],[1.075,0.4,2],[1.525,0.05,3],[1.6,0.3,4],[1.9,0.125,5],[2.025,0.438,6]],"finish-title-star":[[0.1,0.2,0],[0.3,0.525,1]],"finish-title-hura":[[0.1,0.425,0]],"btn-topics":[[0.1,0.425,0],[0.55,0.425,1]],"finish-mix":[[0.1,0.65,0],[0.75,0.175,1],[0.975,1.038,2]],"btn-again":[[0.1,0.362,0],[0.487,0.338,1],[0.825,0.463,2]],"finish1":[[0.1,0.588,0],[1.663,0.212,1],[1.887,0.125,2],[2.013,0.537,3],[2.562,0.1,4],[2.675,0.65,5],[3.325,0.2,6],[3.562,0.425,7],[4.975,0.325,8],[5.3,0.35,9],[5.662,0.312,10],[5.975,0.45,11]]};
+var READ_TIMES = {"home-intro":[[0.1,0.637,0],[0.75,0.637,1],[1.4,0.087,2],[1.525,0.4,3],[1.925,0.113,4],[2.038,0.613,5],[2.675,0.725,6]],"home-note":[[0.1,0.325,0],[0.425,0.188,1],[0.613,0.412,2],[1.075,0.438,3],[1.512,0.15,4],[1.663,0.45,5],[3.1,0.138,6],[3.25,0.438,7],[3.712,0.588,8],[4.35,0.5,9],[4.875,0.512,10],[5.388,0.725,11]],"home-title":[[0.1,0.45,0],[0.55,0.188,1],[0.738,0.087,2],[0.912,0.425,3],[1.337,0.263,4]],"play-mix":[[0.1,0.35,0],[0.475,0.45,1],[0.95,0.688,2]],"tap-answer":[[0.1,0.375,0],[0.475,0.125,1],[0.6,0.588,2],[1.2,0.738,3]],"welcome":[[0.1,0.375,0],[1.462,0.125,1],[1.675,0.237,2],[1.913,0.7,3],[2.625,0.113,4],[2.763,0.35,5],[3.112,0.163,6],[3.275,0.338,7],[3.612,0.487,8],[5.1,0.312,9],[5.412,0.175,10],[5.588,0.438,11],[6.35,0.3,12],[6.65,0.4,13],[7.05,0.15,14],[7.2,0.412,15],[7.638,0.65,16],[8.287,0.5,17]],"cat-zvirata":[[0.1,0.812,0]],"q000":[[0.1,0.375,0],[0.475,0.713,1],[1.188,0.45,2],[1.637,0.362,3],[2.188,0.388,4]],"read-again":[[0.1,0.613,0],[0.738,0.463,1]],"q001":[[0.1,0.362,0],[0.463,0.7,1],[1.163,0.425,2],[1.6,0.512,3]],"finish-cat-zvirata":[[0.1,0.325,0],[0.425,0.75,1],[1.175,0.287,2],[1.462,0.562,3],[3.038,0.65,4],[3.688,0.175,5],[3.913,1.038,6]],"intro-zvirata":[[0.1,0.85,0],[0.963,0.05,1],[1.075,0.263,2],[1.337,0.487,3],[2.8,0.713,4],[3.525,0.087,5],[3.663,0.388,6],[4.05,0.125,7],[4.175,0.613,8],[4.787,0.8,9]],"q002":[[0.1,0.362,0],[0.463,0.7,1],[1.163,0.438,2],[1.613,0.575,3]],"q003":[[0.1,0.375,0],[0.475,0.688,1],[1.163,0.438,2],[1.613,0.3,3],[2.112,0.325,4]],"q004":[[0.1,0.375,0],[0.475,0.7,1],[1.175,0.45,2],[1.637,0.575,3]],"q005":[[0.1,0.362,0],[0.463,0.65,1],[1.113,0.6,2],[1.725,0.075,3],[1.8,0.55,4],[2.362,0.6,5]],"q007":[[0.1,0.35,0],[0.45,0.7,1],[1.15,0.113,2],[1.262,0.375,3],[1.637,0.338,4]],"q008":[[0.1,0.35,0],[0.45,0.7,1],[1.15,0.113,2],[1.262,0.35,3],[1.613,0.512,4]],"q006":[[0.1,0.362,0],[0.463,0.713,1],[1.175,0.113,2],[1.288,0.362,3],[1.65,0.5,4]],"q009":[[0.1,0.35,0],[0.45,0.713,1],[1.163,0.2,2],[1.363,0.425,3],[1.788,0.475,4]],"q010":[[0.1,0.375,0],[0.475,0.65,1],[1.125,0.537,2],[1.663,0.125,3],[1.8,0.225,4],[2.025,0.438,5],[2.538,0.338,6]],"q011":[[0.1,0.375,0],[0.475,0.688,1],[1.163,0.075,2],[1.238,0.275,3],[1.512,0.55,4]],"cat-barvy":[[0.1,0.438,0]],"intro-barvy":[[0.1,0.438,0],[1.5,0.388,1],[1.9,0.463,2],[2.375,0.65,3],[3.038,0.425,4]],"q012":[[0.1,0.362,0],[0.475,0.425,1],[0.925,0.212,2],[1.137,0.375,3],[1.512,0.275,4],[1.788,0.463,5]],"q013":[[0.1,0.362,0],[0.475,0.412,1],[0.912,0.212,2],[1.125,0.375,3],[1.5,0.25,4],[1.8,0.463,5]],"q014":[[0.1,0.362,0],[0.475,0.425,1],[0.925,0.212,2],[1.137,0.388,3],[1.525,0.237,4],[1.762,0.613,5]],"finish-cat-barvy":[[0.1,0.325,0],[0.425,0.375,1],[0.8,0.275,2],[1.075,0.562,3],[2.663,0.65,4],[3.312,0.175,5],[3.538,1.038,6]],"q015":[[0.1,0.362,0],[0.475,0.425,1],[0.925,0.212,2],[1.137,0.375,3],[1.512,0.25,4],[1.762,0.5,5]],"q016":[[0.1,0.362,0],[0.475,0.425,1],[0.925,0.212,2],[1.137,0.388,3],[1.525,0.25,4],[1.775,0.5,5]],"q019":[[0.1,0.362,0],[0.475,0.425,1],[0.925,0.212,2],[1.137,0.388,3],[1.525,0.287,4],[1.812,0.312,5]],"q018":[[0.1,0.362,0],[0.475,0.425,1],[0.925,0.212,2],[1.137,0.375,3],[1.512,0.237,4],[1.75,0.575,5]],"q020":[[0.1,0.362,0],[0.475,0.388,1],[0.863,0.175,2],[1.038,0.738,3]],"q017":[[0.1,0.362,0],[0.475,0.425,1],[0.925,0.212,2],[1.137,0.388,3],[1.525,0.237,4],[1.762,0.762,5]],"q022":[[0.1,0.375,0],[0.487,0.375,1],[0.863,0.188,2],[1.05,0.525,3]],"intro-tvary":[[0.1,0.4,0],[0.525,0.075,1],[0.65,0.688,2],[2.312,0.388,3],[2.712,0.613,4],[3.337,0.35,5]],"cat-tvary":[[0.1,0.4,0],[0.525,0.075,1],[0.65,0.688,2]],"q023":[[0.1,0.362,0],[0.475,0.25,1],[0.725,0.125,2],[0.85,0.487,3],[1.337,0.263,4],[1.6,0.338,5]],"q026":[[0.1,0.338,0],[0.45,0.275,1],[0.738,0.5,2],[1.238,0.25,3],[1.488,0.412,4]],"q027":[[0.1,0.35,0],[0.45,0.225,1],[0.675,0.5,2],[1.188,0.062,3],[1.25,0.287,4],[1.538,0.113,5],[1.7,0.487,6]],"q024":[[0.1,0.338,0],[0.45,0.275,1],[0.738,0.512,2],[1.25,0.263,3],[1.562,0.362,4]],"finish-cat-tvary":[[0.1,0.312,0],[0.412,0.4,1],[0.825,0.087,2],[0.963,0.6,3],[1.562,0.275,4],[1.837,0.562,5],[3.425,0.65,6],[4.075,0.175,7],[4.3,1.038,8]],"q025":[[0.1,0.362,0],[0.475,0.275,1],[0.762,0.5,2],[1.262,0.225,3],[1.488,0.438,4],[1.925,0.362,5]],"q021":[[0.1,0.362,0],[0.475,0.375,1],[0.85,0.175,2],[1.025,0.512,3]],"q028":[[0.1,0.35,0],[0.463,0.237,1],[0.713,0.713,2],[1.512,0.338,3],[1.85,0.325,4],[2.175,0.4,5],[2.575,0.438,6]],"q029":[[0.1,0.35,0],[0.45,0.275,1],[0.725,0.125,2],[0.85,0.675,3]],"q031":[[0.1,0.35,0],[0.463,0.812,1],[1.3,0.225,2],[1.538,0.375,3],[1.913,0.25,4],[2.163,0.55,5]],"q030":[[0.1,0.338,0],[0.438,0.512,1],[0.95,0.125,2],[1.075,0.675,3]],"q033":[[0.1,0.362,0],[0.475,0.263,1],[0.75,0.2,2],[0.963,0.438,3],[1.4,0.338,4]],"q032":[[0.1,0.35,0],[0.463,0.275,1],[0.75,0.212,2],[0.963,0.25,3],[1.212,0.325,4]],"cat-pocitani":[[0.1,0.925,0]],"q034":[[0.1,0.338,0],[0.438,0.125,1],[0.562,0.688,2]],"intro-pocitani":[[0.1,0.812,0],[0.912,0.138,1],[1.05,0.537,2],[2.538,0.675,3],[3.237,0.6,4],[3.837,0.812,5]],"q035":[[0.1,0.325,0],[0.438,0.125,1],[0.562,0.75,2]],"q036":[[0.1,0.325,0],[0.438,0.138,1],[0.575,0.562,2]],"q037":[[0.1,0.325,0],[0.425,0.125,1],[0.55,0.637,2]],"q038":[[0.1,0.338,0],[0.45,0.138,1],[0.588,0.425,2]],"q040":[[0.1,0.375,0],[0.487,0.475,1],[0.963,0.3,2]],"finish-cat-pocitani":[[0.1,0.325,0],[0.425,0.838,1],[1.262,0.287,2],[1.55,0.562,3],[3.125,0.65,4],[3.775,0.175,5],[4.0,1.038,6]],"q039":[[0.1,0.325,0],[0.425,0.113,1],[0.537,0.675,2]],"q041":[[0.1,0.4,0],[0.512,0.475,1],[0.988,0.463,2]],"q042":[[0.1,0.325,0],[0.438,0.125,1],[0.562,0.625,2]],"q043":[[0.1,0.325,0],[0.438,0.125,1],[0.562,0.6,2]],"q044":[[0.1,0.312,0],[0.412,0.113,1],[0.525,0.7,2]],"cat-telo":[[0.1,0.287,0],[0.388,0.4,1]],"q045":[[0.1,0.225,0],[0.35,0.188,1],[0.537,0.575,2],[1.113,0.113,3],[1.262,0.688,4]],"q046":[[0.1,0.225,0],[0.35,0.7,1],[1.125,0.35,2],[1.475,0.113,3],[1.587,0.3,4],[1.887,0.312,5],[2.2,0.438,6]],"intro-telo":[[0.1,0.287,0],[0.388,0.4,1],[1.775,0.375,2],[2.15,0.575,3],[2.75,0.375,4],[3.15,0.35,5]],"finish-cat-telo":[[0.1,0.35,0],[0.45,0.25,1],[0.7,0.263,2],[0.963,0.287,3],[1.25,0.55,4],[2.812,0.65,5],[3.462,0.175,6],[3.688,1.038,7]],"q047":[[0.1,0.263,0],[0.375,0.625,1],[1.0,0.062,2],[1.1,0.55,3],[1.65,0.45,4]],"q048":[[0.1,0.263,0],[0.375,0.362,1],[0.762,0.113,2],[0.887,0.588,3]],"q049":[[0.1,0.237,0],[0.35,0.562,1],[0.912,0.812,2]],"q050":[[0.1,0.237,0],[0.35,0.4,1],[0.75,0.138,2],[0.887,0.487,3]],"q052":[[0.1,0.163,0],[0.275,0.3,1],[0.575,0.325,2],[0.9,0.113,3],[1.012,0.4,4],[1.413,0.087,5],[1.525,0.45,6],[1.975,0.175,7],[2.15,0.225,8]],"q054":[[0.1,0.225,0],[0.338,0.738,1],[1.075,0.725,2]],"q053":[[0.1,0.2,0],[0.3,0.263,1],[0.562,0.075,2],[0.637,0.25,3],[0.887,0.325,4],[1.212,0.7,5]],"q055":[[0.1,0.237,0],[0.35,0.562,1],[0.912,0.625,2]],"cat-jidlo":[[0.1,0.438,0]],"intro-jidlo":[[0.1,0.438,0],[1.538,0.388,1],[1.938,0.65,2],[2.587,0.438,3]],"q056":[[0.1,0.35,0],[0.512,0.375,1],[0.887,0.325,2],[1.212,0.113,3],[1.325,0.55,4]],"finish-cat-jidlo":[[0.1,0.338,0],[0.438,0.362,1],[0.8,0.287,2],[1.087,0.562,3],[2.663,0.65,4],[3.312,0.175,5],[3.538,1.038,6]],"q058":[[0.1,0.35,0],[0.5,0.375,1],[0.875,0.113,2],[0.988,0.613,3],[1.613,0.125,4],[1.75,0.237,5],[1.988,0.138,6],[2.125,0.338,7],[2.462,0.263,8],[2.725,0.65,9]],"q057":[[0.1,0.35,0],[0.512,0.375,1],[0.887,0.113,2],[1.0,0.45,3],[1.462,0.125,4],[1.6,0.325,5],[1.925,0.263,6]],"q059":[[0.1,0.338,0],[0.463,0.575,1],[1.038,0.3,2],[1.337,0.562,3],[1.9,0.762,4]],"q060":[[0.1,0.175,0],[0.287,0.25,1],[0.537,0.425,2],[0.988,0.05,3],[1.087,0.35,4],[1.438,0.15,5],[1.587,0.175,6],[1.775,0.475,7]],"q064":[[0.1,0.35,0],[0.512,0.375,1],[0.887,0.113,2],[1.0,0.588,3],[1.6,0.1,4],[1.712,0.613,5]],"q061":[[0.1,0.113,0],[0.237,0.225,1],[0.463,0.8,2],[1.262,0.537,3],[1.825,0.1,4],[1.925,0.912,5]],"q063":[[0.1,0.15,0],[0.263,0.325,1],[0.588,0.237,2],[0.825,0.625,3]],"q062":[[0.1,0.412,0],[0.512,0.35,1],[0.863,0.1,2],[0.963,0.6,3]],"q065":[[0.1,0.388,0],[0.487,0.588,1],[1.075,0.113,2],[1.262,0.662,3]],"q066":[[0.1,0.163,0],[0.275,0.125,1],[0.4,0.55,2],[0.95,0.1,3],[1.062,0.588,4],[1.663,0.087,5],[1.775,0.3,6],[2.075,0.15,7],[2.225,0.1,8],[2.325,0.425,9]],"cat-doprava":[[0.1,0.537,0]],"finish-cat-doprava":[[0.1,0.338,0],[0.438,0.45,1],[0.887,0.263,2],[1.15,0.562,3],[2.725,0.65,4],[3.375,0.175,5],[3.6,1.038,6]],"q067":[[0.1,0.35,0],[0.463,0.45,1],[0.912,0.125,2],[1.038,0.412,3],[1.65,0.2,4],[1.863,0.388,5],[2.25,0.325,6],[2.612,0.087,7],[2.725,0.3,8],[3.025,0.188,9],[3.212,0.113,10],[3.325,0.588,11]],"q068":[[0.1,0.362,0],[0.463,0.4,1],[0.863,0.438,2],[1.3,0.475,3]],"q051":[[0.1,0.225,0],[0.338,0.537,1],[0.875,0.512,2]],"q070":[[0.1,0.225,0],[0.35,0.412,1],[0.762,0.163,2],[0.925,0.388,3]],"q071":[[0.1,0.113,0],[0.237,0.225,1],[0.463,0.537,2],[1.012,0.062,3],[1.125,0.425,4],[1.55,0.188,5],[1.738,0.662,6]],"q069":[[0.1,0.362,0],[0.463,0.438,1],[0.9,0.175,2],[1.075,0.512,3],[1.6,0.125,4],[1.725,0.4,5],[2.138,0.438,6],[2.575,0.188,7],[2.788,0.438,8]],"intro-doprava":[[0.1,0.537,0],[1.613,0.388,1],[2.013,0.613,2],[2.638,0.537,3]],"q072":[[0.1,0.362,0],[0.463,0.4,1],[0.863,0.6,2],[1.462,0.138,3],[1.6,0.312,4],[1.925,0.075,5],[2.038,0.438,6],[2.475,0.425,7]],"q073":[[0.1,0.35,0],[0.45,0.425,1],[0.887,0.425,2],[1.312,0.325,3],[1.637,0.338,4],[1.975,0.438,5],[2.413,0.087,6],[2.538,0.588,7],[3.125,0.125,8],[3.25,1.012,9]],"q075":[[0.1,0.163,0],[0.275,0.4,1],[0.7,0.138,2],[0.838,0.675,3]],"q074":[[0.1,0.175,0],[0.3,0.375,1],[0.688,0.138,2],[0.875,0.475,3]],"q076":[[0.1,0.113,0],[0.25,0.338,1],[0.588,0.15,2],[0.738,0.35,3]],"q077":[[0.1,0.375,0],[0.475,0.425,1],[0.9,0.35,2],[1.262,0.425,3]],"cat-pocasi":[[0.1,0.625,0],[0.738,0.062,1],[0.863,0.375,2],[1.25,0.625,3]],"q080":[[0.1,0.237,0],[0.338,0.512,1],[0.85,0.05,2],[0.9,0.338,3],[1.238,0.113,4],[1.35,0.4,5],[1.788,0.062,6],[1.887,0.613,7],[2.5,0.125,8],[2.625,0.375,9],[3.0,0.388,10],[3.388,0.362,11]],"q079":[[0.1,0.125,0],[0.25,0.388,1],[0.65,0.113,2],[0.762,0.412,3],[1.212,0.3,4],[1.512,0.438,5]],"q078":[[0.1,0.188,0],[0.287,0.487,1],[0.787,0.662,2],[1.45,0.087,3],[1.55,0.113,4],[1.663,0.438,5]],"intro-pocasi":[[0.1,0.625,0],[0.738,0.062,1],[0.863,0.375,2],[1.25,0.625,3],[2.862,0.738,4],[3.612,0.1,5],[3.763,0.325,6],[4.175,0.675,7]],"q081":[[0.1,0.087,0],[0.212,0.212,1],[0.425,0.438,2],[0.863,0.312,3],[1.312,0.325,4],[1.637,0.438,5]],"finish-cat-pocasi":[[0.1,0.3,0],[0.4,0.613,1],[1.012,0.087,2],[1.15,0.375,3],[1.538,0.512,4],[2.05,0.287,5],[2.337,0.562,6],[3.925,0.65,7],[4.575,0.175,8],[4.8,1.038,9]],"q082":[[0.1,0.138,0],[0.263,0.45,1],[0.713,0.05,2],[0.762,0.338,3],[1.1,0.125,4],[1.225,0.438,5],[1.875,0.263,6],[2.138,0.275,7],[2.413,0.362,8],[2.775,0.388,9]],"q085":[[0.1,0.4,0],[0.5,0.225,1],[0.75,0.35,2],[1.1,0.138,3],[1.238,0.388,4],[1.625,0.113,5],[1.738,0.512,6]],"q084":[[0.1,0.125,0],[0.237,0.375,1],[0.613,0.125,2],[0.738,0.3,3],[1.038,0.125,4],[1.163,0.425,5]],"q083":[[0.1,0.15,0],[0.275,0.463,1],[0.738,0.062,2],[0.8,0.312,3],[1.113,0.125,4],[1.275,0.375,5],[1.65,0.287,6],[1.938,0.725,7]],"q087":[[0.1,0.087,0],[0.212,0.537,1],[0.762,0.062,2],[0.825,0.3,3],[1.125,0.113,4],[1.288,0.487,5]],"q086":[[0.1,0.113,0],[0.237,0.537,1],[0.825,0.062,2],[0.887,0.787,3]],"cat-protiklady":[[0.1,0.738,0]],"q089":[[0.1,0.325,0],[0.438,0.3,1],[0.738,0.125,2],[0.863,0.525,3]],"q088":[[0.1,0.138,0],[0.25,0.375,1],[0.625,0.175,2],[0.8,0.113,3],[0.975,0.388,4],[1.425,0.425,5],[1.875,0.5,6],[2.413,0.537,7],[3.95,0.188,8],[4.15,0.15,9],[4.3,0.225,10]],"q090":[[0.1,0.362,0],[0.475,0.438,1],[0.912,0.138,2],[1.05,0.4,3]],"intro-protiklady":[[0.1,0.738,0],[1.8,0.537,1],[2.337,0.113,2],[2.475,0.412,3],[3.112,0.512,4],[3.638,0.075,5],[3.763,0.662,6]],"q091":[[0.1,0.175,0],[0.287,0.15,1],[0.438,0.525,2]],"finish-cat-protiklady":[[0.1,0.3,0],[0.4,0.637,1],[1.038,0.275,2],[1.312,0.562,3],[2.888,0.65,4],[3.538,0.175,5],[3.763,1.038,6]],"q093":[[0.1,0.237,0],[0.338,0.113,1],[0.45,0.25,2],[0.713,0.075,3],[0.812,0.275,4],[1.087,0.487,5]],"q092":[[0.1,0.163,0],[0.275,0.125,1],[0.4,0.613,2]],"q097":[[0.1,0.388,0],[0.487,0.263,1],[0.775,0.125,2],[0.9,0.475,3]],"q096":[[0.1,0.113,0],[0.212,0.35,1],[0.562,0.562,2],[1.125,0.287,3],[1.413,0.525,4],[1.95,0.338,5]],"q094":[[0.1,0.212,0],[0.312,0.125,1],[0.438,0.475,2],[0.925,0.087,3],[1.025,0.425,4],[1.45,0.188,5],[1.637,0.438,6]],"q095":[[0.1,0.113,0],[0.212,0.338,1],[0.55,0.575,2],[1.125,0.125,3],[1.25,0.25,4],[1.5,0.2,5],[1.7,0.138,6],[1.887,0.425,7]],"q098":[[0.1,0.388,0],[0.487,0.263,1],[0.775,0.125,2],[0.9,0.338,3]],"cat-nepatri":[[0.1,0.087,0],[0.212,0.287,1],[0.5,0.637,2]],"q099":[[0.1,0.338,0],[0.45,0.338,1],[0.787,0.113,2],[0.9,0.588,3]],"finish-cat-nepatri":[[0.1,0.312,0],[0.412,0.138,1],[0.55,0.263,2],[0.812,0.525,3],[1.337,0.287,4],[1.625,0.55,5],[3.188,0.65,6],[3.837,0.175,7],[4.062,1.038,8]],"intro-nepatri":[[0.1,0.1,0],[0.225,0.263,1],[0.487,0.625,2],[2.087,0.375,3],[2.462,0.287,4],[2.775,0.25,5],[3.075,0.537,6],[3.612,0.637,7],[5.263,0.475,8],[5.737,0.15,9]],"q100":[[0.1,0.1,0],[0.225,0.263,1],[0.487,0.625,2],[2.087,0.3,3],[2.538,0.487,4],[3.038,0.087,5],[3.175,0.438,6]],"q101":[[0.1,0.1,0],[0.225,0.263,1],[0.487,0.625,2],[2.087,0.588,3],[2.925,0.588,4],[3.587,0.087,5],[3.7,0.4,6]],"q102":[[0.1,0.1,0],[0.225,0.263,1],[0.487,0.625,2],[2.087,0.4,3],[2.737,0.375,4],[3.188,0.075,5],[3.3,0.475,6]],"q104":[[0.1,0.1,0],[0.225,0.263,1],[0.487,0.625,2],[2.087,0.438,3],[2.825,0.487,4],[3.325,0.113,5],[3.462,0.338,6]],"q103":[[0.1,0.1,0],[0.225,0.263,1],[0.487,0.625,2],[2.087,0.575,3],[2.875,0.562,4],[3.5,0.113,5],[3.625,0.537,6]],"q106":[[0.1,0.1,0],[0.225,0.263,1],[0.487,0.625,2],[2.087,0.362,3],[2.65,0.6,4],[3.312,0.1,5],[3.425,0.388,6]],"q107":[[0.1,0.1,0],[0.225,0.263,1],[0.487,0.625,2],[2.087,0.512,3],[2.85,0.438,4],[3.3,0.15,5],[3.462,0.338,6]],"q105":[[0.1,0.1,0],[0.225,0.263,1],[0.487,0.625,2],[2.087,0.6,3],[2.975,0.425,4],[3.45,0.087,5],[3.562,0.55,6]],"q108":[[0.1,0.1,0],[0.225,0.263,1],[0.487,0.625,2],[2.087,0.35,3],[2.737,0.662,4],[3.45,0.1,5],[3.562,0.688,6]],"cat-rymy":[[0.1,0.438,0],[0.575,0.087,1],[0.688,0.637,2]],"q109":[[0.1,0.1,0],[0.225,0.263,1],[0.487,0.625,2],[2.087,0.613,3],[3.038,0.438,4],[3.538,0.1,5],[3.663,0.425,6]],"q110":[[0.1,0.1,0],[0.225,0.263,1],[0.487,0.625,2],[2.087,0.425,3],[2.688,0.412,4],[3.175,0.087,5],[3.288,0.525,6]],"intro-rymy":[[0.1,0.425,0],[0.537,0.075,1],[0.65,0.375,2],[1.025,0.637,3],[2.638,0.775,4],[3.562,0.2,5],[3.775,0.362,6],[4.138,0.4,7]],"q111":[[0.1,0.1,0],[0.225,0.2,1],[0.425,0.375,2],[0.8,0.125,3],[0.925,0.388,4],[1.312,0.487,5]],"q112":[[0.1,0.1,0],[0.225,0.2,1],[0.425,0.375,2],[0.8,0.125,3],[0.925,0.438,4],[1.363,0.375,5]],"q113":[[0.1,0.1,0],[0.225,0.2,1],[0.425,0.375,2],[0.8,0.125,3],[0.925,0.438,4],[1.363,0.325,5]],"q115":[[0.1,0.113,0],[0.237,0.2,1],[0.438,0.375,2],[0.812,0.125,3],[0.938,0.412,4],[1.35,0.438,5]],"q114":[[0.1,0.1,0],[0.225,0.2,1],[0.425,0.375,2],[0.8,0.125,3],[0.925,0.438,4],[1.363,0.325,5]],"q116":[[0.1,0.1,0],[0.225,0.2,1],[0.425,0.375,2],[0.8,0.125,3],[0.925,0.425,4],[1.35,0.438,5]],"q117":[[0.1,0.1,0],[0.225,0.2,1],[0.425,0.375,2],[0.8,0.125,3],[0.925,0.388,4],[1.312,0.537,5]],"finish-cat-rymy":[[0.1,0.338,0],[0.438,0.375,1],[0.825,0.087,2],[0.938,0.525,3],[1.462,0.287,4],[1.75,0.575,5],[3.35,0.65,6],[4.0,0.175,7],[4.225,1.038,8]],"cat-stiny":[[0.1,0.55,0]],"q118":[[0.1,0.35,0],[0.45,0.338,1],[0.787,0.575,2],[1.363,0.125,3],[1.488,0.562,4],[2.087,0.275,5],[3.388,0.35,6],[3.9,0.35,7],[4.513,0.3,8],[4.812,0.487,9]],"q119":[[0.1,0.35,0],[0.45,0.338,1],[0.787,0.575,2],[1.363,0.113,3],[1.475,0.525,4],[2.0,0.312,5],[3.312,0.425,6],[3.938,0.613,7],[4.838,0.362,8],[5.2,0.3,9]],"q121":[[0.1,0.35,0],[0.45,0.338,1],[0.787,0.575,2],[1.363,0.125,3],[1.488,0.562,4],[2.05,0.15,5],[3.2,0.4,6],[3.875,0.362,7],[4.5,0.312,8],[4.812,0.35,9]],"intro-stiny":[[0.1,0.463,0],[0.562,0.825,1],[2.375,0.637,2],[3.188,0.225,3],[3.413,0.075,4],[3.487,0.138,5],[3.625,0.463,6]],"q122":[[0.1,0.25,0],[0.35,0.075,1],[0.425,0.15,2],[0.575,0.463,3]],"q123":[[0.1,0.25,0],[0.35,0.075,1],[0.425,0.15,2],[0.575,0.463,3]],"finish-cat-stiny":[[0.1,0.3,0],[0.4,0.438,1],[0.838,0.287,2],[1.125,0.55,3],[2.7,0.65,4],[3.35,0.175,5],[3.575,1.038,6]],"q124":[[0.1,0.25,0],[0.35,0.075,1],[0.425,0.15,2],[0.575,0.463,3]],"q125":[[0.1,0.25,0],[0.35,0.075,1],[0.425,0.15,2],[0.575,0.463,3]],"q120":[[0.1,0.325,0],[0.425,0.338,1],[0.762,0.575,2],[1.337,0.113,3],[1.45,0.562,4],[2.025,0.1,5],[3.138,0.338,6],[3.65,0.613,7],[4.575,0.3,8],[4.875,0.412,9]],"q126":[[0.1,0.25,0],[0.35,0.075,1],[0.425,0.15,2],[0.575,0.463,3]],"q127":[[0.1,0.25,0],[0.35,0.075,1],[0.425,0.15,2],[0.575,0.463,3]],"q128":[[0.1,0.25,0],[0.35,0.075,1],[0.425,0.15,2],[0.575,0.463,3]],"q130":[[0.1,0.25,0],[0.35,0.075,1],[0.425,0.15,2],[0.575,0.463,3]],"q129":[[0.1,0.25,0],[0.35,0.075,1],[0.425,0.15,2],[0.575,0.463,3]],"q131":[[0.1,0.25,0],[0.35,0.075,1],[0.425,0.15,2],[0.575,0.463,3]],"q132":[[0.1,0.188,0],[0.3,0.125,1],[0.425,0.138,2],[0.562,0.138,3],[0.7,0.463,4]],"opt-1":[[0.1,0.425,0]],"opt-10":[[0.1,0.487,0]],"opt-3":[[0.1,0.275,0]],"opt-2":[[0.1,0.325,0]],"opt-4":[[0.1,0.438,0]],"opt-5":[[0.1,0.362,0]],"opt-6":[[0.1,0.475,0]],"opt-7":[[0.1,0.45,0]],"opt-8":[[0.1,0.388,0]],"opt-9":[[0.1,0.5,0]],"opt-autobus":[[0.1,0.662,0]],"opt-auto":[[0.1,0.388,0]],"opt-banan":[[0.1,0.6,0]],"opt-bonbon":[[0.1,0.637,0]],"opt-bota":[[0.1,0.375,0]],"opt-brokolice":[[0.1,0.688,0]],"opt-bily":[[0.1,0.5,0]],"opt-bryle":[[0.1,0.487,0]],"opt-bilou":[[0.1,0.475,0]],"opt-chleb":[[0.1,0.463,0]],"opt-devet":[[0.1,0.5,0]],"opt-dole":[[0.1,0.35,0]],"opt-destnik":[[0.1,0.662,0]],"opt-dort":[[0.1,0.362,0]],"opt-citron":[[0.1,0.562,0]],"opt-den":[[0.1,0.325,0]],"opt-duha":[[0.1,0.338,0]],"opt-fialovou":[[0.1,0.725,0]],"opt-fialovy":[[0.1,0.738,0]],"opt-dva":[[0.1,0.263,0]],"opt-dum":[[0.1,0.325,0]],"opt-dest":[[0.1,0.438,0]],"opt-hasicske-auto":[[0.1,0.637,0],[0.775,0.45,1]],"opt-hlava":[[0.1,0.425,0]],"opt-hrnek":[[0.1,0.475,0]],"opt-hrad":[[0.1,0.412,0]],"opt-hroch":[[0.1,0.45,0]],"opt-hnedy":[[0.1,0.537,0]],"opt-hrozny":[[0.1,0.5,0]],"opt-hruska":[[0.1,0.55,0]],"opt-jahoda":[[0.1,0.487,0]],"opt-hvezda":[[0.1,0.562,0]],"opt-jablko":[[0.1,0.55,0]],"opt-hribatko":[[0.1,0.812,0]],"opt-jehnatko":[[0.1,0.762,0]],"opt-kachna":[[0.1,0.463,0]],"opt-kocka":[[0.1,0.463,0]],"opt-kolo":[[0.1,0.338,0]],"opt-klic":[[0.1,0.388,0]],"opt-kotatko":[[0.1,0.688,0]],"opt-kniha":[[0.1,0.412,0]],"opt-kruh":[[0.1,0.4,0]],"opt-kralik":[[0.1,0.637,0]],"opt-krava":[[0.1,0.463,0]],"opt-kvetina":[[0.1,0.6,0]],"opt-kun":[[0.1,0.338,0]],"opt-led":[[0.1,0.338,0]],"opt-kuratko":[[0.1,0.688,0]],"opt-les":[[0.1,0.35,0]],"opt-letadlo":[[0.1,0.55,0]],"opt-liska":[[0.1,0.463,0]],"opt-lod":[[0.1,0.312,0]],"opt-lev":[[0.1,0.375,0]],"opt-maly-kruh":[[0.1,0.35,0],[0.463,0.438,1]],"opt-list":[[0.1,0.438,0]],"opt-maly-pejsek":[[0.1,0.325,0],[0.45,0.575,1]],"opt-maly-slon":[[0.1,0.312,0],[0.425,0.45,1]],"opt-medved":[[0.1,0.575,0]],"opt-mleko":[[0.1,0.525,0]],"opt-maly-ctverec":[[0.1,0.338,0],[0.45,0.575,1]],"opt-modry":[[0.1,0.5,0]],"opt-modrou":[[0.1,0.463,0]],"opt-motyl":[[0.1,0.588,0]],"opt-mrak":[[0.1,0.312,0]],"opt-mys":[[0.1,0.35,0]],"opt-nahore":[[0.1,0.512,0]],"opt-mesic":[[0.1,0.65,0]],"opt-mic":[[0.1,0.338,0]],"opt-mrkev":[[0.1,0.537,0]],"opt-noc":[[0.1,0.312,0]],"opt-nos":[[0.1,0.338,0]],"opt-noha":[[0.1,0.338,0]],"opt-nizky-strom":[[0.1,0.45,0],[0.562,0.475,1]],"opt-obdelnik":[[0.1,0.775,0]],"opt-ohen":[[0.1,0.388,0]],"opt-oko":[[0.1,0.3,0]],"opt-oranzovou":[[0.1,0.662,0]],"opt-oranzovy":[[0.1,0.688,0]],"opt-ovce":[[0.1,0.375,0]],"opt-panda":[[0.1,0.45,0]],"opt-plna-sklenice":[[0.1,0.362,0],[0.475,0.65,1]],"opt-pes":[[0.1,0.312,0]],"opt-oval":[[0.1,0.487,0]],"opt-prase":[[0.1,0.438,0]],"opt-pomeranc":[[0.1,0.613,0]],"opt-pusa":[[0.1,0.425,0]],"opt-prazdna-sklenice":[[0.1,0.613,0],[0.725,0.662,1]],"opt-ptak":[[0.1,0.438,0]],"opt-pet":[[0.1,0.362,0]],"opt-raketa":[[0.1,0.475,0]],"opt-osm":[[0.1,0.388,0]],"opt-ruka":[[0.1,0.338,0]],"opt-ryba":[[0.1,0.325,0]],"opt-rukavice":[[0.1,0.625,0]],"opt-ruzovy":[[0.1,0.6,0]],"opt-sedm":[[0.1,0.45,0]],"opt-slon":[[0.1,0.463,0]],"opt-slepice":[[0.1,0.6,0]],"opt-slunce":[[0.1,0.588,0]],"opt-snehulak":[[0.1,0.812,0]],"opt-sova":[[0.1,0.4,0]],"opt-srdce":[[0.1,0.425,0]],"opt-strom":[[0.1,0.475,0]],"opt-snih":[[0.1,0.537,0]],"opt-syr":[[0.1,0.35,0]],"opt-svicka":[[0.1,0.588,0]],"opt-traktor":[[0.1,0.475,0]],"opt-telatko":[[0.1,0.65,0]],"opt-tri":[[0.1,0.275,0]],"opt-trava":[[0.1,0.463,0]],"opt-trojuhelnik":[[0.1,0.938,0]],"opt-ucho":[[0.1,0.3,0]],"opt-tygr":[[0.1,0.275,0]],"opt-uprostred":[[0.1,0.637,0]],"opt-velky-kruh":[[0.1,0.475,0],[0.588,0.438,1]],"opt-vajicko":[[0.1,0.65,0]],"opt-velky-pes":[[0.1,0.487,0],[0.613,0.362,1]],"opt-velky-ctverec":[[0.1,0.463,0],[0.575,0.6,1]],"opt-veverka":[[0.1,0.575,0]],"opt-velky-slon":[[0.1,0.463,0],[0.575,0.45,1]],"opt-vlak":[[0.1,0.362,0]],"opt-vlasy":[[0.1,0.475,0]],"opt-vlk":[[0.1,0.287,0]],"opt-vlocka":[[0.1,0.537,0]],"opt-vrtulnik":[[0.1,0.787,0]],"opt-vysoky-strom":[[0.1,0.512,0],[0.625,0.475,1]],"opt-zeleny":[[0.1,0.613,0]],"opt-vitr":[[0.1,0.412,0]],"opt-vcela":[[0.1,0.45,0]],"opt-vanocni-stromek":[[0.1,0.65,0],[0.75,0.562,1]],"opt-zmrzlina":[[0.1,0.65,0]],"opt-zelenou":[[0.1,0.562,0]],"opt-zub":[[0.1,0.325,0]],"opt-zvon":[[0.1,0.487,0]],"opt-cepice":[[0.1,0.537,0]],"opt-cerny":[[0.1,0.525,0]],"opt-cerveny":[[0.1,0.637,0]],"opt-cervenou":[[0.1,0.562,0]],"opt-cernou":[[0.1,0.475,0]],"opt-ctverec":[[0.1,0.575,0]],"opt-siska":[[0.1,0.5,0]],"opt-zlutou":[[0.1,0.562,0]],"opt-stenatko":[[0.1,0.738,0]],"opt-zluty":[[0.1,0.575,0]],"opt-zidle":[[0.1,0.45,0]],"opt-zelva":[[0.1,0.487,0]],"opt-zaba":[[0.1,0.463,0]],"praise1":[[0.1,0.425,0],[1.512,0.463,1],[1.975,0.175,2],[2.15,0.138,3],[2.288,0.225,4]],"praise0":[[0.1,0.675,0],[1.738,0.113,1],[1.85,0.125,2],[1.975,0.6,3]],"praise4":[[0.1,0.4,0],[1.462,0.5,1],[1.962,0.35,2]],"praise5":[[0.1,0.688,0],[1.788,0.225,1],[2.038,0.225,2],[2.275,0.388,3]],"praise2":[[0.1,0.55,0],[1.613,0.2,1],[1.812,0.2,2],[2.025,0.65,3]],"praise3":[[0.1,0.588,0],[1.663,0.475,1],[2.15,0.7,2],[2.85,0.125,3],[2.975,0.475,4]],"praise6":[[0.1,0.487,0],[1.587,0.113,1],[1.725,0.237,2],[1.962,0.6,3],[2.638,0.588,4]],"praise7":[[0.1,0.675,0],[0.912,0.738,1],[2.625,0.338,2],[2.962,0.725,3]],"try0":[[0.1,0.45,0],[1.475,0.325,1],[1.8,0.138,2],[1.938,0.325,3],[2.263,0.463,4]],"try1":[[0.1,0.613,0],[0.838,0.35,1],[1.188,0.312,2],[1.525,0.725,3]],"finish0":[[0.1,0.425,0],[1.512,0.613,1],[2.125,0.163,2],[2.288,0.45,3],[2.75,0.7,4],[4.425,0.2,5],[4.625,0.525,6]],"try2":[[0.1,0.65,0],[0.75,0.325,1],[1.075,0.4,2],[1.525,0.05,3],[1.6,0.3,4],[1.9,0.125,5],[2.025,0.438,6]],"finish-title-star":[[0.1,0.2,0],[0.3,0.525,1]],"finish-title-hura":[[0.1,0.425,0]],"btn-topics":[[0.1,0.425,0],[0.55,0.425,1]],"finish-mix":[[0.1,0.65,0],[0.75,0.175,1],[0.975,1.038,2]],"btn-again":[[0.1,0.362,0],[0.487,0.338,1],[0.825,0.463,2]],"finish1":[[0.1,0.588,0],[1.663,0.212,1],[1.887,0.125,2],[2.013,0.537,3],[2.562,0.1,4],[2.675,0.65,5],[3.325,0.2,6],[3.562,0.425,7],[4.975,0.325,8],[5.3,0.35,9],[5.662,0.312,10],[5.975,0.45,11]]};
 function makeReader(readAudio, readBase, readSoundOn, readRoot, readTalking){
   var readToken = 0, readResolve = null, currentReading = null;
   function normWord(s){
@@ -20478,7 +20484,11 @@ function questionReading(introId, introText){
     steps.push({id:introId, spans:reader.spansOf(pr), lit:$("guide"), control:true, gap:420});
   }
   steps.push({id:q.qid, spans:reader.spansOf($("q-text")), gap:420});
-  GH_ROOT.querySelectorAll(".ps-opt").forEach(b=>{
+  var noOptVoice = ["velký kruh","malý čtverec","velký slon","malý pejsek",
+    "nahoře","dole","vysoký strom","tři","sedm"].indexOf(
+    (GH_ROOT.querySelector('.ps-opt[data-good="1"]')||{}).getAttribute ?
+    GH_ROOT.querySelector('.ps-opt[data-good="1"]').getAttribute("aria-label") : "") >= 0;
+  if(!noOptVoice) GH_ROOT.querySelectorAll(".ps-opt").forEach(b=>{
     const lab = b.getAttribute("aria-label") || "";
     steps.push({id:LABEL_CLIPS[lab], spans:reader.spansOf(b.querySelector(".ps-lb")),
       lit:b, container:$("options"), gap:380});
@@ -23185,7 +23195,8 @@ function roundFind(){
       {id:"najdi",root:$("quizPrompt"),text:"Poslouchej a najdi písmeno",gap:300},
       {id:"pismeno-jen-"+target[2],spans:[],lit:$("quizPrompt"),control:true,gap:420}
     ];
-    return steps.concat(optSteps(grid)).concat([tapStep(grid)]);
+    /* možnosti se nečtou nahlas, jinak hlas prozradí správné písmeno */
+    return steps.concat([tapStep(grid)]);
   });
   var body=$("quizBody");body.innerHTML="";
   var grid=document.createElement("div");grid.className="opts c3";
@@ -25071,7 +25082,7 @@ function show(id){
 }
 
 /* ============ audio ============ */
-var soundOn=true, voiceAudio=new Audio(), actx=null, windGain=null;
+var soundOn=true, voiceAudio=new Audio(), actx=null, windGain=null, windSrc=null, windLfo=null, windWanted=false, mzActive=true, snowStart=null;
 function setTalking(on){
  var els=document.querySelectorAll(".screen.active .snowman, #introSnowman .snowman");
  for(var i=0;i<els.length;i++)els[i].classList.toggle("talking",on);
@@ -25079,7 +25090,7 @@ function setTalking(on){
 voiceAudio.addEventListener("ended",function(){setTalking(false);});
 voiceAudio.addEventListener("pause",function(){setTalking(false);});
 function speak(name){
- if(!soundOn)return;
+ if(!soundOn||!mzActive)return;
  stopReading();
  try{voiceAudio.pause();voiceAudio.src="assets/mrzne/audio/"+name+".mp3";voiceAudio.currentTime=0;
   var p=voiceAudio.play(); if(p&&p.catch)p.catch(function(){});
@@ -25196,11 +25207,13 @@ function scheduleReading(fn){
 }
 function readBtnHTML(){return '<div class="centerrow" style="margin:0 0 6px"><button class="btn readbtn" type="button">🔊 Přečíst znovu</button></div>';}
 function audioCtx(){
+ if(!mzActive)return null;
  if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
  if(actx&&actx.state==="suspended")actx.resume();
  return actx;
 }
 function startWind(){
+ windWanted=true;
  var ctx=audioCtx(); if(!ctx||windGain)return;
  var len=ctx.sampleRate*3, buf=ctx.createBuffer(1,len,ctx.sampleRate), d=buf.getChannelData(0), last=0;
  for(var i=0;i<len;i++){var w=Math.random()*2-1; last=(last+0.02*w)/1.02; d[i]=last*3.2;}
@@ -25211,7 +25224,14 @@ function startWind(){
  lfo.frequency.value=0.13; lfoG.gain.value=0.018;
  lfo.connect(lfoG); lfoG.connect(windGain.gain);
  src.connect(filt); filt.connect(windGain); windGain.connect(ctx.destination);
+ windSrc=src; windLfo=lfo;
  src.start(); lfo.start();
+}
+function stopWind(){
+ if(windGain){try{windGain.gain.cancelScheduledValues(actx?actx.currentTime:0);windGain.gain.value=0;}catch(e){}}
+ if(windSrc){try{windSrc.stop();}catch(e){} try{windSrc.disconnect();}catch(e){} windSrc=null;}
+ if(windLfo){try{windLfo.stop();}catch(e){} try{windLfo.disconnect();}catch(e){} windLfo=null;}
+ if(windGain){try{windGain.disconnect();}catch(e){} windGain=null;}
 }
 function tone(freq,dur,type,vol,delay){
  if(!soundOn)return; var ctx=audioCtx(); if(!ctx)return;
@@ -25244,16 +25264,20 @@ function sndStamp(){sndCrack();tone(523,.25,"sine",.15,.1);tone(659,.25,"sine",.
  resize(); addEventListener("resize",resize);
  for(var i=0;i<90;i++)flakes.push({x:Math.random()*2000,y:Math.random()*1200,r:1+Math.random()*3.2,s:.4+Math.random()*1.1,ph:Math.random()*6.28});
  var reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ var snowRaf=0;
  function frame(t){
+  snowRaf=0;
+  if(!mzActive)return;
   x.clearRect(0,0,W,H); x.fillStyle="rgba(255,255,255,.9)";
   for(var i=0;i<flakes.length;i++){var f=flakes[i];
    f.y+=f.s; f.x+=Math.sin(t/900+f.ph)*.45;
    if(f.y>H+6){f.y=-6;f.x=Math.random()*W;}
    if(f.x>W+6)f.x=-6; if(f.x<-6)f.x=W+6;
    x.beginPath();x.arc(f.x,f.y,f.r,0,6.29);x.fill();}
-  if(!reduced)requestAnimationFrame(frame);
+  if(!reduced)snowRaf=requestAnimationFrame(frame);
  }
- requestAnimationFrame(frame);
+ snowStart=function(){ if(!reduced&&!snowRaf&&mzActive)snowRaf=requestAnimationFrame(frame); };
+ snowStart();
 })();
 
 /* ============ map ============ */
@@ -25859,10 +25883,15 @@ refreshHUD();
 show("scr-intro");
 
   return {
-    open: function(){ GH_CONTAINER.scrollTop = 0;
-      try { window.dispatchEvent(new Event("resize")); } catch(e){} },
-    close: function(){ GH_AUDIOS.forEach(function(a){
-      try { a.pause(); } catch(e){} }); }
+    open: function(){ mzActive=true; GH_CONTAINER.scrollTop = 0;
+      try { window.dispatchEvent(new Event("resize")); } catch(e){}
+      if(snowStart)snowStart();
+      if(windWanted&&soundOn)startWind(); },
+    close: function(){ mzActive=false;
+      stopReading(); stopWind(); setTalking(false);
+      GH_AUDIOS.forEach(function(a){
+        try { a.pause(); } catch(e){} });
+      if(actx&&actx.state==="running"){try{actx.suspend();}catch(e){}} }
   };
 }
 
