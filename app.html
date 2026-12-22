@@ -2497,6 +2497,8 @@ if (/(^|\.)github\.io$/.test(location.hostname) && "serviceWorker" in navigator)
   #play-penize{ background:#bfe8ff; }
   #play-zachran{ background:#dceef5; }
   #play-zdravotni-kviz{ background:#e6f5ef; }
+  #play-zaba{ background:#bfe6ef; }
+  #play-bludiste{ background:#2e6b34; }
   .gh-host{ height:100%; }
   #play-predskolaky{ background:#b8ecff; }
   #play-povolani{ background:#fdf3d8; }
@@ -4666,6 +4668,18 @@ if (/(^|\.)github\.io$/.test(location.hostname) && "serviceWorker" in navigator)
   <button class="play-back" type="button" style="display:none" aria-hidden="true" tabindex="-1">← Zpět</button>
 </div>
 
+<div class="play-overlay" id="play-zaba" role="dialog" aria-modal="true" aria-label="Hra Žába – od pulce k dospělé">
+  <div class="gh-host"></div>
+  <!-- skryté: ven vede vlastní tlačítko Ven ve hře -->
+  <button class="play-back" type="button" style="display:none" aria-hidden="true" tabindex="-1">← Zpět</button>
+</div>
+
+<div class="play-overlay" id="play-bludiste" role="dialog" aria-modal="true" aria-label="Hra Bludiště – cesta autem">
+  <div class="gh-host"></div>
+  <!-- skryté: ven vede vlastní tlačítko Ven ve hře -->
+  <button class="play-back" type="button" style="display:none" aria-hidden="true" tabindex="-1">← Zpět</button>
+</div>
+
 <div class="overlay" id="parentOverlay" role="dialog" aria-modal="true" aria-labelledby="parentTitle">
   <div class="dialog parent-dialog">
     <h2 id="parentTitle">Nastavení pro rodiče</h2>
@@ -4807,7 +4821,9 @@ if (/(^|\.)github\.io$/.test(location.hostname) && "serviceWorker" in navigator)
         { title:"Učení hodin", desc:"Se sovou Hodinkou poznávej čas na ručičkách, táhni je prstem a uč se „čtvrt na osm“ i „půl osmé“. Čtyři obtížnosti, šest stanovišť a dabing milé dámy Vlasty.", badge:"Hotová hra", img:"assets/nahled-hodiny.jpg",
           play:"hodiny" },
         { title:"Mrzne až praští", desc:"Zimní cesta se sněhulákem Mrazíkem – pranostiky, pokusy s mrazem, třídění do zimy a mrazivé květy. Vlasta vše čte nahlas a zvýrazňuje čtená slova.", badge:"Hotová hra", img:"assets/nahled-mrzne.jpg",
-          play:"mrzne" }
+          play:"mrzne" },
+        { title:"Bludiště – cesta autem", desc:"Táhni červené auto prstem po široké silnici od červené šipky vlevo nahoře lesem a přes řeku až do cíle vpravo dole. Pět map, slepé uličky, nápověda, hvězdičky a český hlas.", badge:"Hotová hra", img:"assets/nahled-bludiste.jpg",
+          play:"bludiste" }
       ] },
     { id:"mat", name:"Matematika", cls:"c-mat", color:"#6d28c9", sub:"Počítání, peníze, souboje a dveře plné příkladů.",
       games:[
@@ -4842,6 +4858,8 @@ if (/(^|\.)github\.io$/.test(location.hostname) && "serviceWorker" in navigator)
           play:"veterinar" },
         { title:"Výprava do přírody", desc:"Se sovou učitelkou projdi les, louku, rybník, zahradu, lidské tělo a vesmír. Úkoly pro 3.–5. třídu a razítka do zápisníku.", badge:"Hotová hra", img:"assets/nahled-vyprava.jpg",
           play:"vyprava" },
+        { title:"Žába – od pulce k dospělé", desc:"Táhněte pulce prstem po rybníce, požírejte řasy, larvy a broučky a vyrostete až v dospělou žábu. Pozor na štiku – schovejte se do úkrytu! Body, hvězdičky a český hlas.", badge:"Hotová hra", img:"assets/nahled-zaba.jpg",
+          play:"zaba" },
         { title:"Přírodovědný kvíz", desc:"Jednoduchý kvíz na čas se sovou Rozárkou – máš 60 sekund a 345 otázek: les, louka, rybník, zvířata, rostliny a houby, lidské tělo, voda i vesmír. Tři možnosti, 100 bodů za správnou, bonus za sérii a chybné otázky se vracejí k zopakování!", badge:"Hotová hra", img:"assets/nahled-prirodovedny-kviz.jpg",
           play:"prirodovednykviz" },
         { title:"Mrzne až praští", desc:"Zimní cesta se sněhulákem Mrazíkem – pranostiky, pokusy s mrazem, třídění do zimy a mrazivé květy. Vlasta vše čte nahlas a zvýrazňuje čtená slova.", badge:"Hotová hra", img:"assets/nahled-mrzne.jpg",
@@ -5035,7 +5053,11 @@ if (/(^|\.)github\.io$/.test(location.hostname) && "serviceWorker" in navigator)
     zachran: { overlay:"play-zachran", inst:null,
       init:function(root){ return initZachran(root); } },
     zdravotnikviz: { overlay:"play-zdravotni-kviz", inst:null,
-      init:function(root){ return initZdravotniKviz(root); } }
+      init:function(root){ return initZdravotniKviz(root); } },
+    zaba: { overlay:"play-zaba", inst:null,
+      init:function(root){ return initZaba(root); } },
+    bludiste: { overlay:"play-bludiste", inst:null,
+      init:function(root){ return initBludiste(root); } }
   };
   /* Drzounova škola je velká hra napříč předměty, proto má vlastní
      kartu na domovské obrazovce místo kazety jednoho předmětu. */
@@ -5439,6 +5461,24 @@ if (/(^|\.)github\.io$/.test(location.hostname) && "serviceWorker" in navigator)
       }
     }
 
+    var blStars = stObj(stRead("bludiste-cesta-autem:hvezdy:v1"));
+    var blMaps = [["lesni","Lesní cesta"],["reka","Přes řeku"],["vesnicka","Vesnička"],
+      ["velke","Velké bludiště"],["mistrovska","Mistrovská cesta"]];
+    var blDone = 0, blSum = 0, blNext = null;
+    blMaps.forEach(function(m){
+      var n = Math.min(3, Math.max(0, stNum(blStars[m[0]])));
+      blSum += n; if (n > 0) blDone++; else if (!blNext) blNext = m[1];
+    });
+    if (blDone > 0){
+      pre.played = true; pre.stars += blSum;
+      line(pre, "Bludiště – cesta autem", "hotové mapy " + blDone + " z 5 • ★ " + blSum + " z 15");
+      if (blNext){
+        pre.weak.push({ topic:"mapa „" + blNext + "“ v Bludišti" });
+        rec(pre, 43, "bludiste", "V Bludišti tě čeká mapa „" + blNext +
+          "“. Dovez červené auto do cíle!");
+      }
+    }
+
     /* --- Matematika: Dveře + Učení hodin + Hodnota peněz (Duel si výsledky neukládá) --- */
     var mat = subj("mat");
     var dvRaw = stRead("doom_unlocked_v1");
@@ -5632,6 +5672,25 @@ if (/(^|\.)github\.io$/.test(location.hostname) && "serviceWorker" in navigator)
       line(pri, "Přírodovědný kvíz", (stNum(pk.best) > 0 ? "rekord " + stFmt(stNum(pk.best)) + " bodů • " : "") + "správně " +
         pkOk + " • špatně " + pkBad);
       quizRec(pri, "prirodovednykviz", "Přírodovědný", pri.practice, pkWeak);
+    }
+
+    var zbProg = stObj(stRead("zaba-od-pulce-k-dospele-v1"));
+    var zbStages = ["Pulec", "Pulec se zadníma nohama", "Pulec se čtyřma nohama",
+      "Malá žabka", "Dospělá žába"];
+    var zbStage = Math.min(4, Math.max(0, stNum(zbProg.stage) | 0));
+    var zbStars = Math.min(5, Math.max(0, stNum(zbProg.stars)));
+    if (zbStage > 0 || stNum(zbProg.eaten) > 0 ||
+        stNum(zbProg.totalEaten) > 0 || stNum(zbProg.points) > 0){
+      pri.played = true; pri.stars += zbStars;
+      line(pri, "Žába – od pulce k dospělé",
+        (zbProg.completed ? "dospělá žába hotová 🎉" : "právě: " + zbStages[zbStage]) +
+        " • ★ " + zbStars + " z 5 • " + stFmt(stNum(zbProg.points)) + " bodů" +
+        " • snědeno " + stFmt(stNum(zbProg.totalEaten)) + " kousků potravy");
+      if (!zbProg.completed){
+        pri.weak.push({ topic:"další etapa žáby: " + zbStages[Math.min(4, zbStage + 1)] });
+        rec(pri, 47, "zaba", "V Žábě jsi právě " + zbStages[zbStage].toLowerCase() +
+          ". Požírej potravu a vyrosteš dál, pozor na štiku!");
+      }
     }
 
     var mzProg = stObj(stRead("mrzne-az-prasti-v1"));
@@ -6224,7 +6283,8 @@ if (/(^|\.)github\.io$/.test(location.hostname) && "serviceWorker" in navigator)
     "drzounova-skola", "kaleidoskop-mandaly-v1", "predskolaky-progress",
     "povolani-kolem-nas-v1", "abeceda-postup", "uceni-hodin-v1",
     "mrzne-az-prasti-v1", "hodnota-penez-v1", "zachran-svet-v1",
-    "zdravotni-kviz-v1"
+    "zdravotni-kviz-v1", "zaba-od-pulce-k-dospele-v1",
+    "bludiste-cesta-autem:hvezdy:v1"
   ];
   var resetStep = 0;
   function closeReset(){
@@ -27796,6 +27856,2937 @@ updateHome();
   return {
     open: function(){ updateHome(); updateSoundBtn(); },
     close: function(){ stopSpeak(); save(); }
+  };
+}
+</script>
+<script>
+/* ===== hra: Žába – od pulce k dospělé (přímo v dokumentu, vlastní shadow DOM,
+   aby se její styly nebily s ostatními hrami; hvězdy, body a postup
+   v localStorage pod klíčem zaba-od-pulce-k-dospele-v1) ===== */
+function initZaba(GH_ROOT){
+  var GH_HOST = GH_ROOT.querySelector(".gh-host");
+  var GH_SHADOW = GH_HOST.attachShadow({ mode:"open" });
+  GH_SHADOW.innerHTML = "<style>\n  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }\n  .gh-root{ margin:0; padding:0; height:100%; overflow:hidden; overscroll-behavior:none; position:relative; }\n  .gh-root {\n    font-family:\"Fredoka\", ui-rounded, system-ui, -apple-system, \"Segoe UI\", sans-serif;\n    background:#bfe6ef; color:#173d2a;\n    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));\n  }\n  #app { position:absolute; inset:0; }\n  #game { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:pointer; }\n\n  /* ---------- HUD ---------- */\n  #hud {\n    position:absolute; top:0; left:0; right:0; z-index:30;\n    display:flex; align-items:flex-start; gap:8px;\n    padding:calc(8px + env(safe-area-inset-top, 0px)) 10px 0 10px;\n    pointer-events:none;\n  }\n  #hud > * { pointer-events:auto; }\n  .hudBtn {\n    min-height:44px; min-width:44px; padding:8px 14px;\n    border:3px solid rgba(23,61,42,.85); border-radius:999px;\n    background:rgba(255,253,240,.94); color:#173d2a;\n    font:inherit; font-weight:600; font-size:17px; line-height:1;\n    box-shadow:0 3px 0 rgba(23,61,42,.55); cursor:pointer;\n    display:inline-flex; align-items:center; justify-content:center; gap:6px; white-space:nowrap;\n  }\n  .hudBtn:active { transform:translateY(2px); box-shadow:0 1px 0 rgba(23,61,42,.55); }\n  #stageBox {\n    flex:1 1 auto; min-width:0; max-width:520px; margin:0 auto;\n    background:rgba(255,253,240,.92); border:3px solid rgba(23,61,42,.85);\n    border-radius:20px; padding:5px 14px 8px; text-align:center;\n    box-shadow:0 3px 0 rgba(23,61,42,.45);\n  }\n  #stageName { font-weight:700; font-size:clamp(16px, 3.4vw, 23px); line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }\n  #progressRow { display:flex; align-items:center; gap:8px; margin-top:4px; }\n  #progressTrack { flex:1; height:14px; border-radius:999px; background:#d8ecd2; border:2px solid rgba(23,61,42,.55); overflow:hidden; }\n  #progressBar { height:100%; width:0%; border-radius:999px; background:repeating-linear-gradient(45deg,#57b368 0 12px,#6fc47e 12px 24px); transition:width .35s ease; }\n  #progressText { font-size:14px; font-weight:600; white-space:nowrap; }\n  #nextText { font-size:12.5px; font-weight:500; color:#3c6b4f; line-height:1.2; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }\n  #starsBox {\n    min-height:44px; padding:8px 12px; border:3px solid rgba(23,61,42,.85); border-radius:999px;\n    background:rgba(255,253,240,.94); font-weight:700; font-size:17px; color:#e8a100;\n    box-shadow:0 3px 0 rgba(23,61,42,.55); display:inline-flex; align-items:center; gap:2px;\n  }\n  #pointsBox {\n    position:absolute; z-index:29;\n    top:calc(84px + env(safe-area-inset-top, 0px)); left:10px;\n    min-height:40px; padding:7px 14px; border:3px solid rgba(23,61,42,.85); border-radius:999px;\n    background:rgba(255,240,190,.95); color:#6b4700; font-weight:700; font-size:17px;\n    box-shadow:0 3px 0 rgba(23,61,42,.5); display:inline-flex; align-items:center; gap:5px;\n    pointer-events:none;\n  }\n  #warning {\n    position:absolute; left:50%; transform:translateX(-50%);\n    top:calc(134px + env(safe-area-inset-top, 0px)); z-index:28;\n    max-width:min(94vw, 620px); text-align:center;\n    background:linear-gradient(#ff7a59,#e83e2b); color:#fff;\n    border:4px solid #7c1408; border-radius:22px;\n    font-weight:700; font-size:clamp(19px,4.6vw,28px); line-height:1.15;\n    padding:10px 20px; box-shadow:0 6px 0 rgba(124,20,8,.75), 0 12px 28px rgba(60,10,5,.35);\n    pointer-events:none; opacity:0; transition:opacity .2s;\n  }\n  #warning.show { opacity:1; animation:warnPulse .55s ease-in-out infinite alternate; }\n  @keyframes warnPulse { from { transform:translateX(-50%) scale(1); } to { transform:translateX(-50%) scale(1.045); } }\n  #soundBtn { padding:8px 10px; }\n  #soundBtn svg { width:22px; height:22px; display:block; }\n  #soundBtn.off { opacity:.55; }\n\n  /* ---------- hint + jump ---------- */\n  #hint {\n    position:absolute; left:50%; transform:translateX(-50%);\n    bottom:calc(14px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));\n    z-index:20; max-width:min(92vw, 560px); text-align:center;\n    background:rgba(23,61,42,.78); color:#fffdf0; font-weight:600;\n    font-size:clamp(15px, 3.2vw, 19px); padding:9px 18px; border-radius:999px;\n    pointer-events:none; transition:opacity .4s;\n  }\n  #jumpBtn {\n    position:absolute; right:14px; z-index:26;\n    bottom:calc(70px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));\n    min-width:104px; min-height:64px; padding:10px 18px;\n    border:3px solid #7a4a00; border-radius:22px;\n    background:linear-gradient(#ffd94d,#ffb52e); color:#5c3800;\n    font:inherit; font-weight:700; font-size:22px; letter-spacing:.5px;\n    box-shadow:0 5px 0 rgba(122,74,0,.8); cursor:pointer;\n  }\n  #jumpBtn:active { transform:translateY(3px); box-shadow:0 2px 0 rgba(122,74,0,.8); }\n  #jumpBtn[hidden] { display:none; }\n\n  /* ---------- stage banner ---------- */\n  #banner {\n    position:absolute; left:50%; top:34%; transform:translate(-50%,-50%) scale(.8);\n    z-index:25; text-align:center; pointer-events:none; opacity:0;\n    background:rgba(255,253,240,.96); border:4px solid #2e7d4f; border-radius:28px;\n    padding:16px 30px 18px; box-shadow:0 10px 30px rgba(10,50,35,.35);\n    max-width:92vw; transition:opacity .25s ease, transform .25s ease;\n  }\n  #banner.show { opacity:1; transform:translate(-50%,-50%) scale(1); }\n  #banner .bSmall { font-size:16px; font-weight:600; color:#3c6b4f; }\n  #banner .bBig { font-size:clamp(26px,6vw,42px); font-weight:700; line-height:1.12; color:#1d6b3c; }\n  #banner .bSub { font-size:clamp(15px,3.4vw,19px); font-weight:500; margin-top:4px; }\n\n  /* ---------- overlay cards ---------- */\n  #overlay {\n    position:absolute; inset:0; z-index:22;\n    display:flex; align-items:flex-end; justify-content:center;\n    padding:86px 12px calc(16px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));\n    background:linear-gradient(rgba(20,60,45,0) 40%, rgba(20,60,45,.28));\n  }\n  #overlay[hidden] { display:none; }\n  .card {\n    background:rgba(255,253,240,.97); border:4px solid #2e7d4f; border-radius:30px;\n    box-shadow:0 14px 36px rgba(10,50,35,.4);\n    padding:18px 22px 20px; text-align:center;\n    width:min(94vw, 560px); max-height:100%; overflow-y:auto;\n  }\n  .card h1 { margin:0 0 4px; font-size:clamp(28px,6.4vw,42px); font-weight:700; color:#1d6b3c; line-height:1.1; }\n  .card h2 { margin:0 0 8px; font-size:clamp(24px,5.4vw,34px); font-weight:700; color:#1d6b3c; line-height:1.12; }\n  .card p { margin:6px 0; font-size:clamp(16px,3.6vw,19px); font-weight:500; line-height:1.35; }\n  .journey { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:4px 6px; margin:10px 0 4px; font-size:13.5px; font-weight:600; color:#3c6b4f; }\n  .journey .jStep { background:#e3f2dc; border:2px solid #9ccc9c; border-radius:999px; padding:3px 10px; }\n  .journey .jStep.done { background:#57b368; border-color:#2e7d4f; color:#fff; }\n  .journey .jArrow { color:#7fae8d; font-weight:700; }\n  .btnCol { display:flex; flex-direction:column; gap:10px; margin-top:14px; }\n  .bigBtn {\n    min-height:60px; padding:12px 22px; border-radius:20px; cursor:pointer;\n    font:inherit; font-weight:700; font-size:clamp(19px,4.4vw,24px); line-height:1.15;\n    border:3px solid #1d6b3c; background:linear-gradient(#6fc47e,#43a35c); color:#fff;\n    box-shadow:0 5px 0 rgba(29,107,60,.85); text-shadow:0 1px 2px rgba(0,0,0,.25);\n  }\n  .bigBtn:active { transform:translateY(3px); box-shadow:0 2px 0 rgba(29,107,60,.85); }\n  .bigBtn.secondary { background:linear-gradient(#fffdf0,#f3ecd2); color:#173d2a; border-color:rgba(23,61,42,.7); box-shadow:0 5px 0 rgba(23,61,42,.5); text-shadow:none; }\n  .bigBtn.warn { background:linear-gradient(#ffb52e,#f08c1e); border-color:#7a4a00; box-shadow:0 5px 0 rgba(122,74,0,.85); }\n  .steps { text-align:left; margin:8px auto 2px; max-width:440px; }\n  .steps .step { display:flex; gap:12px; align-items:center; margin:10px 0; font-size:clamp(16px,3.8vw,19px); font-weight:500; line-height:1.3; }\n  .steps .step .ico {\n    flex:0 0 52px; width:52px; height:52px; border-radius:16px;\n    background:#e3f2dc; border:2px solid #9ccc9c;\n    display:flex; align-items:center; justify-content:center; font-size:27px; font-weight:700; color:#1d6b3c;\n  }\n  .celebrateStars { font-size:clamp(38px,9vw,56px); letter-spacing:6px; color:#f5b301; text-shadow:0 3px 0 rgba(122,74,0,.45); line-height:1.1; }\n  .celebrateStars .dim { color:#d9d2b8; text-shadow:none; }\n\n\n  @media (max-width:520px) {\n    #hud { gap:6px; padding-left:8px; padding-right:8px; }\n    .hudBtn { padding:8px 10px; font-size:15px; }\n    #starsBox { padding:8px 9px; font-size:15px; }\n    #stageBox { padding:5px 10px 7px; border-radius:16px; }\n    #nextText { font-size:11px; letter-spacing:-0.2px; }\n    .card { padding:14px 16px 16px; border-radius:24px; }\n    .card h1 { font-size:30px; }\n    .card p { font-size:16px; }\n    .journey { font-size:12px; gap:3px 4px; }\n    .journey .jStep { padding:2px 8px; }\n    .bigBtn { min-height:54px; font-size:20px; }\n    .btnCol { gap:8px; margin-top:10px; }\n  }\n  @media (max-height:500px) {\n    #hint { display:none; }\n    #overlay { padding-top:70px; align-items:center; }\n    .card { padding:12px 18px 14px; }\n    .card h1 { font-size:28px; }\n    .bigBtn { min-height:50px; font-size:19px; }\n    #jumpBtn { bottom:calc(16px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); min-height:56px; }\n    #stageName { font-size:16px; }\n    #nextText { display:none; }\n  }\n  @media (max-height:500px) {\n    #pointsBox { top:calc(70px + env(safe-area-inset-top, 0px)); min-height:34px; font-size:15px; padding:5px 11px; }\n    #warning { top:calc(116px + env(safe-area-inset-top, 0px)); font-size:19px; padding:7px 14px; }\n  }\n  @media (prefers-reduced-motion: reduce) {\n    #progressBar, #banner, #hint { transition:none; }\n    #warning.show { animation:none; }\n  }\n  .gh-root button{ font-family:inherit; }\n\n</style>\n<div class=\"gh-root\">\n<div id=\"app\">\n  <canvas id=\"game\" aria-label=\"Hra Žába – od pulce k dospělé\"></canvas>\n\n  <header id=\"hud\">\n    <button id=\"venBtn\" class=\"hudBtn\" type=\"button\" aria-label=\"Ven – nabídka\">‹ Ven</button>\n    <div id=\"stageBox\" aria-live=\"polite\">\n      <div id=\"stageName\">Pulec</div>\n      <div id=\"progressRow\">\n        <div id=\"progressTrack\"><div id=\"progressBar\"></div></div>\n        <div id=\"progressText\"></div>\n      </div>\n      <div id=\"nextText\"></div>\n    </div>\n    <div id=\"starsBox\" aria-label=\"Hvězdy\">★ <span id=\"starsNum\">0</span></div>\n    <button id=\"soundBtn\" class=\"hudBtn\" type=\"button\" aria-label=\"Zvuk zapnout nebo vypnout\"></button>\n  </header>\n\n  <div id=\"pointsBox\" aria-label=\"Body\">Body: <span id=\"pointsNum\">0</span></div>\n  <div id=\"warning\" aria-live=\"assertive\">Pozor, predátor! Schovej se do úkrytu!</div>\n\n  <div id=\"banner\" aria-live=\"polite\">\n    <div class=\"bSmall\">Hurá, rosteš!</div>\n    <div class=\"bBig\" id=\"bannerBig\"></div>\n    <div class=\"bSub\" id=\"bannerSub\"></div>\n  </div>\n\n  <div id=\"hint\"></div>\n  <button id=\"jumpBtn\" type=\"button\" hidden>SKOK ↑</button>\n  <div id=\"overlay\" hidden></div>\n</div>\n\n</div>";
+  var GH_CONTAINER = GH_SHADOW.querySelector(".gh-root");
+  var GH_EXIT = function(){ var b = GH_ROOT.querySelector(".play-back"); if (b) b.click(); };
+  var GH_ACTIVE = false, GH_RAF = 0;
+  var document = {
+    body: GH_CONTAINER,
+    documentElement: GH_CONTAINER,
+    getElementById: function(id){ return GH_SHADOW.getElementById(id); },
+    querySelector: function(s){ return GH_SHADOW.querySelector(s); },
+    querySelectorAll: function(s){ return GH_SHADOW.querySelectorAll(s); },
+    createElement: function(t){ return window.document.createElement(t); },
+    createElementNS: function(ns,t){ return window.document.createElementNS(ns,t); },
+    createTextNode: function(t){ return window.document.createTextNode(t); },
+    addEventListener: function(t,f,o){ window.document.addEventListener(t,f,o); },
+    fonts: window.document.fonts
+  };
+
+"use strict";
+/* ============================================================
+   Žába – od pulce k dospělé
+   Hra z boku: pulec plave za prstem, požírá a roste v žábu.
+   ============================================================ */
+
+var STAGES = [
+  { name:"Pulec", need:14, size:30, tail:54, hind:0, front:0, frog:0,
+    foods:["algae","leaf","algae","leaf"],
+    hint:"Táhněte prstem a požírejte řasy a lístky!",
+    speech:"Jsi pulec. Plav za prstem a požírej řasy a lístky.",
+    foodWord:"kousků řas", shortNext:"zadní nohy" },
+  { name:"Pulec se zadníma nohama", need:14, size:37, tail:52, hind:1, front:0, frog:0.15,
+    foods:["algae","larva","leaf","larva"],
+    hint:"Narostly ti zadní nohy! Požírej řasy i larvy.",
+    speech:"Hurá! Jsi pulec se zadníma nohama. Požírej řasy a drobné larvy.",
+    foodWord:"kousků potravy", shortNext:"čtyři nohy" },
+  { name:"Pulec se čtyřma nohama", need:14, size:43, tail:34, hind:1, front:1, frog:0.45,
+    foods:["larva","beetle","larva","algae"],
+    hint:"Máš čtyři nohy! Chytej larvy a vodní broučky.",
+    speech:"Výborně! Jsi pulec se čtyřma nohama. Ocas se ti zkracuje. Chytej larvy a vodní broučky.",
+    foodWord:"kousků potravy", shortNext:"malá žabka" },
+  { name:"Malá žabka", need:10, size:50, tail:7, hind:1, front:1, frog:0.85,
+    foods:["fly","fly","beetle","fly"],
+    hint:"Vyskoč nad hladinu a chyť mouchu jazykem!",
+    speech:"Jsi malá žabka! Ocas skoro zmizel. Vyskoč nad hladinu a chyť mouchu jazykem.",
+    foodWord:"much a broučků", shortNext:"dospělá žába" },
+  { name:"Dospělá žába", need:Infinity, size:64, tail:0, hind:1, front:1, frog:1,
+    foods:["fly","fly","fly"],
+    hint:"Jsi dospělá žába! Chytej mouchy dál, kvak!",
+    speech:"Gratuluji! Jsi dospělá žába. Kvak, kvak!",
+    foodWord:"much" }
+];
+
+var SAVE_KEY = "zaba-od-pulce-k-dospele-v1";
+
+var canvas = document.getElementById("game");
+var ctx = canvas.getContext("2d");
+var stageNameEl = document.getElementById("stageName");
+var progressBarEl = document.getElementById("progressBar");
+var progressTextEl = document.getElementById("progressText");
+var nextTextEl = document.getElementById("nextText");
+var starsNumEl = document.getElementById("starsNum");
+var hintEl = document.getElementById("hint");
+var jumpBtn = document.getElementById("jumpBtn");
+var overlayEl = document.getElementById("overlay");
+var bannerEl = document.getElementById("banner");
+var bannerBig = document.getElementById("bannerBig");
+var bannerSub = document.getElementById("bannerSub");
+var soundBtn = document.getElementById("soundBtn");
+var pointsNumEl = document.getElementById("pointsNum");
+var warningEl = document.getElementById("warning");
+
+var W = 800, H = 600, surfY = 170, groundY = 540;
+var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+var G = {
+  mode: "menu",            // menu | play | pause | celebrate
+  stage: 0,
+  eaten: 0,                // v aktuální etapě
+  totalEaten: 0,
+  stars: 0,
+  points: 0,
+  predTimer: 18,
+  completed: false,
+  soundOn: true,
+  time: 0,
+  bannerTimer: 0,
+  celebrateTimer: 0,
+  hintTimer: 0
+};
+
+var frog = {
+  x: 400, y: 320, vx: 0, vy: 0,
+  face: 1, faceSmooth: 1, tilt: 0,
+  kick: 0, mouthOpen: 0, jumping: false,
+  tongue: null, tongueCooldown: 0, blink: 0, blinkTimer: 2.5
+};
+
+var pointer = { active:false, x:400, y:320, id:null, lastY:0, lastT:0, vy:0 };
+var keys = {};
+var foods = [];
+var particles = [];
+var bubbles = [];
+var ripples = [];
+var floaters = [];
+var spawnQueue = [];       // {t, type}
+var decor = { plants:[], stones:[], reedsL:[], reedsR:[], pads:[], speckles:[], grass:[] };
+var ambient = { tadpoles:[], fish:[], dragonfly:{x:200,y:80,t:0} };
+
+/* ---------------- ukládání ---------------- */
+function saveGame() {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      stage: G.stage, eaten: G.eaten, totalEaten: G.totalEaten,
+      stars: G.stars, points: G.points, completed: G.completed, soundOn: G.soundOn
+    }));
+  } catch (e) { /* úložiště nemusí být dostupné */ }
+}
+function loadGame() {
+  try {
+    var raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return false;
+    var d = JSON.parse(raw);
+    if (typeof d.stage !== "number") return false;
+    G.stage = Math.max(0, Math.min(4, d.stage|0));
+    G.eaten = Math.max(0, d.eaten|0);
+    G.totalEaten = Math.max(0, d.totalEaten|0);
+    G.stars = Math.max(0, Math.min(5, d.stars|0));
+    G.points = (typeof d.points === "number") ? Math.max(0, d.points|0) : G.totalEaten * 10;
+    G.completed = !!d.completed;
+    G.soundOn = d.soundOn !== false;
+    return (G.stage > 0 || G.eaten > 0 || G.completed);
+  } catch (e) { return false; }
+}
+var hasSave = loadGame();
+
+/* ---------------- zvuk a hlas ---------------- */
+var audioCtx = null;
+function ensureAudio() {
+  if (!audioCtx) {
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audioCtx = null; }
+  }
+  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+}
+function tone(freqFrom, freqTo, dur, type, gain, delay) {
+  if (!G.soundOn || !audioCtx || !GH_ACTIVE) return;
+  var t0 = audioCtx.currentTime + (delay || 0);
+  var osc = audioCtx.createOscillator();
+  var g = audioCtx.createGain();
+  osc.type = type || "sine";
+  osc.frequency.setValueAtTime(freqFrom, t0);
+  osc.frequency.exponentialRampToValueAtTime(Math.max(30, freqTo), t0 + dur);
+  g.gain.setValueAtTime(gain || 0.12, t0);
+  g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+  osc.connect(g); g.connect(audioCtx.destination);
+  osc.start(t0); osc.stop(t0 + dur + 0.02);
+}
+function sndChomp() { tone(520, 180, 0.12, "triangle", 0.16); tone(760, 300, 0.1, "sine", 0.1, 0.05); }
+function sndPlip() { tone(300, 620, 0.14, "sine", 0.1); }
+function sndSplash() { tone(700, 240, 0.22, "triangle", 0.1); tone(480, 180, 0.26, "sine", 0.08, 0.04); }
+function sndBoing() { tone(220, 660, 0.24, "sine", 0.14); }
+function sndCroak() {
+  if (!G.soundOn || !audioCtx) return;
+  var t0 = audioCtx.currentTime;
+  var osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+  osc.type = "sawtooth";
+  osc.frequency.setValueAtTime(150, t0);
+  osc.frequency.exponentialRampToValueAtTime(85, t0 + 0.28);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(0.09, t0 + 0.05);
+  g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.32);
+  var f = audioCtx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 600;
+  osc.connect(f); f.connect(g); g.connect(audioCtx.destination);
+  osc.start(t0); osc.stop(t0 + 0.36);
+}
+function sndAlarm() { tone(880, 880, 0.16, "square", 0.07); tone(880, 880, 0.16, "square", 0.07, 0.22); tone(1175, 1175, 0.22, "square", 0.07, 0.44); }
+function sndSafe() { tone(659, 659, 0.16, "triangle", 0.12); tone(880, 880, 0.2, "triangle", 0.12, 0.13); tone(1175, 1175, 0.3, "triangle", 0.12, 0.27); }
+function sndCaught() { tone(520, 170, 0.4, "sawtooth", 0.09); tone(300, 130, 0.42, "triangle", 0.11, 0.06); }
+function sndFanfare() {
+  var notes = [523, 659, 784, 1047];
+  for (var i = 0; i < notes.length; i++) tone(notes[i], notes[i], 0.32, "triangle", 0.13, i * 0.13);
+}
+function speak(text) {
+  if (!G.soundOn || !GH_ACTIVE) return;
+  try {
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = "cs-CZ"; u.rate = 0.96; u.pitch = 1.05;
+    var voices = window.speechSynthesis.getVoices() || [];
+    for (var i = 0; i < voices.length; i++) {
+      if (voices[i].lang && voices[i].lang.toLowerCase().indexOf("cs") === 0) { u.voice = voices[i]; break; }
+    }
+    window.speechSynthesis.speak(u);
+  } catch (e) { /* hlas nemusí být dostupný */ }
+}
+
+/* ---------------- pomocné funkce ---------------- */
+function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+function lerp(a, b, t) { return a + (b - a) * t; }
+function rand(a, b) { return a + Math.random() * (b - a); }
+function mixColor(c1, c2, t) {
+  return "rgb(" + Math.round(lerp(c1[0], c2[0], t)) + "," +
+                  Math.round(lerp(c1[1], c2[1], t)) + "," +
+                  Math.round(lerp(c1[2], c2[2], t)) + ")";
+}
+function seededRand(seed) {
+  var s = seed % 2147483647; if (s <= 0) s += 2147483646;
+  return function () { s = s * 16807 % 2147483647; return (s - 1) / 2147483646; };
+}
+
+/* Morfologie postavy: plynulý přechod mezi etapami podle postupu. */
+function morph() {
+  var cur = STAGES[G.stage];
+  var next = STAGES[Math.min(4, G.stage + 1)];
+  var t = 0;
+  if (G.stage < 4 && isFinite(cur.need)) t = clamp(G.eaten / cur.need, 0, 1) * 0.55;
+  return {
+    size: lerp(cur.size, next.size, t),
+    tail: lerp(cur.tail, next.tail, t),
+    hind: lerp(cur.hind, next.hind, Math.max(t, G.stage >= 1 ? 1 : t)),
+    front: lerp(cur.front, next.front, Math.max(t, G.stage >= 2 ? 1 : t)),
+    frog: lerp(cur.frog, next.frog, t)
+  };
+}
+function stageScale() {
+  /* postava se vejde i na malý displej na šířku */
+  return clamp(Math.min(W, H * 1.5) / 760, 0.72, 1.15);
+}
+
+/* ---------------- scéna / dekorace ---------------- */
+function buildDecor() {
+  var rnd = seededRand(1234567);
+  decor.plants = []; decor.stones = []; decor.reedsL = []; decor.reedsR = [];
+  decor.pads = []; decor.speckles = []; decor.grass = [];
+  var i, x;
+  var nPlants = Math.max(6, Math.round(W / 110));
+  for (i = 0; i < nPlants; i++) {
+    decor.plants.push({ fx: (i + 0.25 + rnd() * 0.5) / nPlants, h: 0.45 + rnd() * 0.75,
+                        blades: 3 + Math.floor(rnd() * 3), phase: rnd() * 6.28, hue: rnd() });
+  }
+  for (i = 0; i < 14; i++) {
+    decor.stones.push({ fx: rnd(), fy: rnd(), r: 8 + rnd() * 26, shade: rnd() });
+  }
+  for (i = 0; i < 9; i++) {
+    decor.reedsL.push({ fx: rnd() * 0.09, h: 0.75 + rnd() * 0.55, lean: (rnd() - 0.5) * 0.35, cat: rnd() > 0.45, phase: rnd() * 6.28 });
+    decor.reedsR.push({ fx: 0.91 + rnd() * 0.09, h: 0.75 + rnd() * 0.55, lean: (rnd() - 0.5) * 0.35, cat: rnd() > 0.45, phase: rnd() * 6.28 });
+  }
+  var padFx = [0.16, 0.34, 0.62, 0.82];
+  for (i = 0; i < padFx.length; i++) {
+    decor.pads.push({ fx: padFx[i] + (rnd() - 0.5) * 0.05, r: 34 + rnd() * 30, flower: i === 1 || i === 3, phase: rnd() * 6.28 });
+  }
+  for (i = 0; i < 90; i++) decor.speckles.push({ fx: rnd(), fy: rnd(), r: 1 + rnd() * 2.6, a: 0.05 + rnd() * 0.16 });
+  for (i = 0; i < 40; i++) decor.grass.push({ fx: rnd(), h: 10 + rnd() * 22, lean: (rnd() - 0.5) * 14 });
+  ambient.tadpoles = [];
+  for (i = 0; i < 3; i++) ambient.tadpoles.push({ fx: rnd(), fy: 0.35 + rnd() * 0.45, sp: 0.5 + rnd() * 0.7, ph: rnd() * 6.28, dir: i % 2 ? 1 : -1 });
+  ambient.fish = [];
+  for (i = 0; i < 2; i++) ambient.fish.push({ fx: rnd(), fy: 0.3 + rnd() * 0.4, sp: 0.35 + rnd() * 0.4, ph: rnd() * 6.28, dir: i % 2 ? -1 : 1 });
+  x = 0; /* (proměnná pro přehlednost) */
+}
+
+function resize() {
+  var dpr = Math.min(2, window.devicePixelRatio || 1);
+  W = window.innerWidth; H = window.innerHeight;
+  canvas.width = Math.round(W * dpr);
+  canvas.height = Math.round(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  surfY = clamp(H * 0.27, 104, 235);
+  groundY = H - clamp(H * 0.085, 40, 76);
+  frog.x = clamp(frog.x, 36, W - 36);
+  frog.y = clamp(frog.y, surfY + 16, groundY - 18);
+  for (var i = 0; i < foods.length; i++) {
+    foods[i].x = clamp(foods[i].x, 40, W - 40);
+    foods[i].y = foods[i].type === "fly"
+      ? clamp(foods[i].y, 76, Math.max(84, surfY - 26))
+      : clamp(foods[i].y, surfY + 44, groundY - 30);
+  }
+  buildDecor();
+}
+window.addEventListener("resize", resize);
+window.addEventListener("orientationchange", function () { setTimeout(resize, 60); });
+
+/* ---------------- potrava ---------------- */
+function foodTargetCount() {
+  if (G.stage <= 2) return 8;
+  if (G.stage === 3) return 7;
+  return 5;
+}
+function pickFoodType() {
+  var list = STAGES[G.stage].foods;
+  return list[Math.floor(Math.random() * list.length)];
+}
+function spawnFood(type) {
+  type = type || pickFoodType();
+  var f = { type: type, t: rand(0, 6.28), vx: 0, vy: 0, r: 15, born: G.time };
+  var tries = 0, ok = false;
+  while (!ok && tries < 24) {
+    tries++;
+    if (type === "fly") {
+      f.x = rand(56, Math.max(70, W - 56));
+      f.y = rand(82, Math.max(92, surfY - 30));
+      f.baseY = f.y; f.r = 14;
+    } else {
+      f.x = rand(52, Math.max(66, W - 52));
+      f.y = rand(surfY + 52, Math.max(surfY + 66, groundY - 42));
+      f.baseY = f.y;
+      f.r = type === "algae" ? 19 : 15;
+    }
+    var dx = f.x - frog.x, dy = f.y - frog.y;
+    ok = (dx * dx + dy * dy) > 130 * 130;
+  }
+  foods.push(f);
+  return f;
+}
+function refillFoods() {
+  foods = []; spawnQueue = [];
+  var n = foodTargetCount();
+  for (var i = 0; i < n; i++) spawnFood();
+  /* v etapě malé žabky zaručíme aspoň 3 mouchy */
+  if (G.stage === 3) {
+    var flies = foods.filter(function (f) { return f.type === "fly"; }).length;
+    var guard = 0;
+    while (flies < 3 && guard++ < 8) {
+      var idx = foods.findIndex(function (f) { return f.type !== "fly"; });
+      if (idx < 0) break;
+      foods.splice(idx, 1); spawnFood("fly"); flies++;
+    }
+  }
+}
+
+/* ---------------- HUD ---------------- */
+function updateHUD() {
+  var st = STAGES[G.stage];
+  stageNameEl.textContent = st.name;
+  starsNumEl.textContent = G.stars;
+  pointsNumEl.textContent = G.points;
+  if (G.stage >= 4) {
+    progressBarEl.style.width = "100%";
+    progressTextEl.textContent = "★ hotovo";
+    nextTextEl.textContent = "Dospělá žába – kvak, kvak!";
+  } else {
+    var left = Math.max(0, st.need - G.eaten);
+    progressBarEl.style.width = Math.round(100 * G.eaten / st.need) + "%";
+    progressTextEl.textContent = G.eaten + " / " + st.need;
+    nextTextEl.textContent = "Ještě " + left + " " + st.foodWord + " → " + st.shortNext;
+  }
+  jumpBtn.hidden = !(G.mode === "play" && G.stage >= 3);
+  hintEl.textContent = st.hint;
+}
+function showHint(seconds) {
+  hintEl.style.opacity = "1";
+  G.hintTimer = seconds || 6;
+}
+
+/* ---------------- overlay obrazovky ---------------- */
+function journeyHTML() {
+  var html = '<div class="journey">';
+  for (var i = 0; i < STAGES.length; i++) {
+    if (i > 0) html += '<span class="jArrow">→</span>';
+    html += '<span class="jStep' + (i <= G.stage && (G.stage > 0 || G.eaten > 0 || G.completed) ? " done" : "") + '">' + STAGES[i].name + "</span>";
+  }
+  return html + "</div>";
+}
+function showOverlay(html) {
+  hintEl.style.opacity = "0"; G.hintTimer = 0;
+  warningEl.classList.remove("show");
+  overlayEl.innerHTML = '<div class="card">' + html + "</div>";
+  overlayEl.hidden = false;
+}
+function hideOverlay() { overlayEl.hidden = true; overlayEl.innerHTML = ""; }
+
+function showMenu() {
+  G.mode = "menu";
+  var buttons = "";
+  if (hasSave || G.stage > 0 || G.eaten > 0) {
+    buttons += '<button class="bigBtn" id="btnContinue" type="button">▶ Pokračovat: ' + STAGES[G.stage].name + "</button>";
+    buttons += '<button class="bigBtn secondary" id="btnRestart" type="button">Od začátku</button>';
+  } else {
+    buttons += '<button class="bigBtn" id="btnPlay" type="button">▶ Hrát</button>';
+  }
+  buttons += '<button class="bigBtn secondary" id="btnHow" type="button">? Jak hrát</button>';
+  buttons += '<button class="bigBtn secondary" id="btnExit" type="button">‹ Ven do GameHillu</button>';
+  showOverlay(
+    "<h1>Od pulce k žábě</h1>" +
+    "<p>Plavte rybníkem, požírejte potravu a rostěte<br>z pulce až v dospělou žábu.</p>" +
+    journeyHTML() +
+    '<div class="btnCol">' + buttons + "</div>"
+  );
+  bindMenuButtons();
+  updateHUD();
+}
+function showPause() {
+  G.mode = "pause";
+  showOverlay(
+    "<h2>Nabídka</h2>" +
+    "<p>Právě jste: <strong>" + STAGES[G.stage].name + "</strong></p>" +
+    journeyHTML() +
+    '<div class="btnCol">' +
+    '<button class="bigBtn" id="btnContinue" type="button">▶ Pokračovat ve hře</button>' +
+    '<button class="bigBtn secondary" id="btnHow" type="button">? Jak hrát</button>' +
+    '<button class="bigBtn secondary" id="btnRestart" type="button">Od začátku</button>' +
+    '<button class="bigBtn secondary" id="btnExit" type="button">‹ Ven do GameHillu</button>' +
+    "</div>"
+  );
+  bindMenuButtons();
+  updateHUD();
+}
+function showHow(backTo) {
+  showOverlay(
+    "<h2>Jak hrát</h2>" +
+    '<div class="steps">' +
+    '<div class="step"><div class="ico">☝</div><div><strong>Táhněte prstem</strong> po vodě – pulec plave za prstem.</div></div>' +
+    '<div class="step"><div class="ico">🌿</div><div><strong>Požírejte potravu</strong> – řasy, larvy a broučky. Budete růst a měnit se.</div></div>' +
+    '<div class="step"><div class="ico">↑</div><div>Až budete žabka, tlačítkem <strong>SKOK</strong> vyskočíte a chytíte mouchu jazykem.</div></div>' +
+    '<div class="step"><div class="ico" style="background:#ffe0d4;border-color:#f0a58c;color:#c22e18">!</div><div>Když připlave <strong>predátor</strong>, rychle se schovejte do označeného <strong>úkrytu</strong> – pod leknín, do rákosí nebo do dutého kmene. Za potravu je <strong>+10 bodů</strong>, za schování <strong>+50 bodů</strong>.</div></div>' +
+    "</div>" +
+    '<div class="btnCol"><button class="bigBtn" id="btnBack" type="button">Rozumím, hrát</button></div>'
+  );
+  document.getElementById("btnBack").addEventListener("click", function () {
+    ensureAudio();
+    if (backTo === "pause" && (G.stage > 0 || G.eaten > 0 || hasSave)) startPlay(false);
+    else startPlay(!(G.stage > 0 || G.eaten > 0));
+  });
+  speak("Táhněte prstem po vodě. Pulec plave za prstem a požírá potravu. Až budete žabka, vyskočíte a chytíte mouchu jazykem. Když připlave predátor, schovejte se do úkrytu a dostanete padesát bodů.");
+}
+function showCelebration() {
+  G.mode = "celebrate";
+  var stars = "";
+  for (var i = 0; i < 5; i++) stars += i < G.stars ? "★" : '<span class="dim">★</span>';
+  showOverlay(
+    '<div class="celebrateStars">' + stars + "</div>" +
+    "<h2>Dospělá žába!</h2>" +
+    "<p>Kvak, kvak! Z pulce vyrostla krásná dospělá žába.<br>Snědli jste celkem " + G.totalEaten + " kousků potravy a máte <strong>" + G.points + " bodů</strong>.</p>" +
+    journeyHTML() +
+    '<div class="btnCol">' +
+    '<button class="bigBtn" id="btnFree" type="button">Chytat mouchy dál</button>' +
+    '<button class="bigBtn secondary" id="btnAgain" type="button">Hrát znovu od pulce</button>' +
+    "</div>"
+  );
+  document.getElementById("btnFree").addEventListener("click", function () { ensureAudio(); startPlay(false); });
+  document.getElementById("btnAgain").addEventListener("click", function () { ensureAudio(); resetGame(); startPlay(true); });
+  updateHUD();
+}
+function bindMenuButtons() {
+  var play = document.getElementById("btnPlay");
+  if (play) play.addEventListener("click", function () { ensureAudio(); resetGame(); startPlay(true); });
+  var cont = document.getElementById("btnContinue");
+  if (cont) cont.addEventListener("click", function () { ensureAudio(); startPlay(false); });
+  var exit = document.getElementById("btnExit");
+  if (exit) exit.addEventListener("click", function () { saveGame(); GH_EXIT(); });
+  var how = document.getElementById("btnHow");
+  if (how) how.addEventListener("click", function () { ensureAudio(); showHow(G.mode); });
+  var restart = document.getElementById("btnRestart");
+  if (restart) restart.addEventListener("click", function () {
+    ensureAudio();
+    if (restart.dataset.confirm === "1") { resetGame(); startPlay(true); }
+    else {
+      restart.dataset.confirm = "1";
+      restart.textContent = "Opravdu od začátku? Ťukněte znovu";
+      restart.classList.add("warn");
+    }
+  });
+}
+
+/* ---------------- běh hry ---------------- */
+function resetGame() {
+  G.stage = 0; G.eaten = 0; G.totalEaten = 0; G.stars = 0; G.points = 0; G.completed = false;
+  G.predTimer = 18; predator.state = "idle"; warningEl.classList.remove("show");
+  hasSave = false;
+  frog.x = W * 0.5; frog.y = surfY + (groundY - surfY) * 0.45;
+  frog.vx = 0; frog.vy = 0; frog.jumping = false; frog.tongue = null;
+  refillFoods();
+  saveGame();
+  updateHUD();
+}
+function startPlay(announce) {
+  hideOverlay();
+  G.mode = "play";
+  if (!foods.length) refillFoods();
+  updateHUD();
+  showHint(7);
+  if (announce) speak(STAGES[G.stage].speech);
+}
+function stageUp() {
+  G.stage = Math.min(4, G.stage + 1);
+  G.eaten = 0;
+  G.stars = G.stage >= 4 ? 5 : G.stage;
+  if (G.stage >= 4) G.completed = true;
+  hasSave = true;
+  refillFoods();
+  saveGame();
+  updateHUD();
+  showHint(7);
+  bannerBig.textContent = STAGES[G.stage].name + "!";
+  bannerSub.textContent = STAGES[G.stage].hint;
+  bannerEl.classList.add("show");
+  G.bannerTimer = 2.6;
+  sndFanfare();
+  if (G.stage >= 3) setTimeout(sndCroak, 450);
+  speak(STAGES[G.stage].speech);
+  burst(frog.x, frog.y, 26, ["#ffd94d", "#7ed491", "#ffffff", "#ffb3d9"]);
+  for (var i = 0; i < 14; i++) spawnBubble(frog.x + rand(-40, 40), frog.y + rand(-10, 26));
+  if (G.stage >= 4) G.celebrateTimer = 2.8;
+}
+function eatFood(f) {
+  var idx = foods.indexOf(f);
+  if (idx >= 0) foods.splice(idx, 1);
+  frog.mouthOpen = 0.32;
+  sndChomp();
+  burst(f.x, f.y, 10, ["#b8e986", "#ffffff", "#ffd94d"]);
+  G.points += 10;
+  floaters.push({ x: f.x, y: f.y - 14, t: 0, text: "+10" });
+  spawnQueue.push({ t: rand(0.5, 1.1) });
+  if (G.stage < 4) {
+    G.eaten++; G.totalEaten++;
+    saveGame(); updateHUD();
+    if (G.eaten >= STAGES[G.stage].need) stageUp();
+  } else {
+    G.totalEaten++;
+    saveGame(); updateHUD();
+  }
+}
+function tryJump(targetX) {
+  if (G.mode !== "play" || G.stage < 3 || frog.jumping) return;
+  ensureAudio();
+  frog.jumping = true;
+  var tx = (typeof targetX === "number") ? targetX : frog.x + frog.face * 150;
+  frog.vx = clamp((tx - frog.x) * 1.6, -300, 300);
+  if (Math.abs(frog.vx) < 60) frog.vx = frog.face * 90;
+  frog.vy = -clamp(H * 0.95, 520, 720);
+  frog.face = frog.vx >= 0 ? 1 : -1;
+  sndBoing();
+  splash(frog.x, surfY);
+}
+jumpBtn.addEventListener("click", function () { tryJump(pointer.active ? pointer.x : undefined); });
+document.getElementById("venBtn").addEventListener("click", function () {
+  ensureAudio();
+  if (G.mode === "play" || G.mode === "celebrate") showPause();
+  else if (G.mode === "pause") startPlay(false);
+  else GH_EXIT(); /* z uvodni nabidky ven do Prirodovedy v GameHillu */
+});
+function updateSoundBtn() {
+  soundBtn.classList.toggle("off", !G.soundOn);
+  soundBtn.innerHTML = G.soundOn
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="#173d2a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="#173d2a"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="#173d2a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="#173d2a"/><path d="m16 9 6 6M22 9l-6 6"/></svg>';
+}
+soundBtn.addEventListener("click", function () {
+  G.soundOn = !G.soundOn;
+  updateSoundBtn(); saveGame();
+  if (G.soundOn) { ensureAudio(); sndPlip(); speak("Zvuk je zapnutý."); }
+  else if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+});
+
+/* ---------------- ovládání ---------------- */
+function pointerPos(e) {
+  var r = canvas.getBoundingClientRect();
+  return { x: e.clientX - r.left, y: e.clientY - r.top };
+}
+canvas.addEventListener("pointerdown", function (e) {
+  ensureAudio();
+  var p = pointerPos(e);
+  pointer.active = true; pointer.id = e.pointerId;
+  pointer.x = p.x; pointer.y = p.y; pointer.lastY = p.y; pointer.lastT = performance.now(); pointer.vy = 0;
+  try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  if (G.mode === "play") {
+    showHint(3.5);
+    if (G.stage >= 3 && p.y < surfY - 6 && frog.y < surfY + 110) tryJump(p.x);
+  }
+  e.preventDefault();
+});
+canvas.addEventListener("pointermove", function (e) {
+  if (!pointer.active || e.pointerId !== pointer.id) return;
+  var p = pointerPos(e);
+  var now = performance.now();
+  var dt = Math.max(1, now - pointer.lastT) / 1000;
+  pointer.vy = (p.y - pointer.lastY) / dt;
+  pointer.lastY = p.y; pointer.lastT = now;
+  pointer.x = p.x; pointer.y = p.y;
+  /* rychlé tažení vzhůru = skok za mouchou */
+  if (G.mode === "play" && G.stage >= 3 && !frog.jumping &&
+      pointer.vy < -650 && frog.y < surfY + 130 && p.y < surfY + 60) {
+    tryJump(p.x);
+  }
+  e.preventDefault();
+});
+function pointerEnd(e) {
+  if (e.pointerId === pointer.id) { pointer.active = false; pointer.id = null; }
+}
+canvas.addEventListener("pointerup", pointerEnd);
+canvas.addEventListener("pointercancel", pointerEnd);
+canvas.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+
+window.addEventListener("keydown", function (e) {
+  if (!GH_ACTIVE) return;
+  keys[e.key.toLowerCase()] = true;
+  if (e.key === " " || e.key === "ArrowUp") {
+    if (G.mode === "play" && G.stage >= 3) tryJump();
+    e.preventDefault();
+  }
+});
+window.addEventListener("keyup", function (e) { keys[e.key.toLowerCase()] = false; });
+
+/* ---------------- částice ---------------- */
+function burst(x, y, n, colors) {
+  if (reducedMotion) n = Math.ceil(n / 3);
+  for (var i = 0; i < n; i++) {
+    var a = rand(0, Math.PI * 2), sp = rand(30, 150);
+    particles.push({ x:x, y:y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp - 30,
+                     t:0, life:rand(0.45, 0.9), r:rand(2.5, 5.5),
+                     color:colors[Math.floor(Math.random()*colors.length)] });
+  }
+}
+function splash(x, y) {
+  ripples.push({ x:x, y:y, t:0 });
+  for (var i = 0; i < 12; i++) {
+    particles.push({ x:x + rand(-16,16), y:y, vx:rand(-90,90), vy:rand(-190,-60),
+                     t:0, life:rand(0.35,0.65), r:rand(2,4.5), color:"#dff6ff", gravity:520 });
+  }
+  sndSplash();
+}
+function spawnBubble(x, y) {
+  bubbles.push({ x:x, y:y, r:rand(2.5,7), sp:rand(26,60), ph:rand(0,6.28) });
+}
+
+
+/* ============================================================
+   Predátor a úkryty
+   Velká dravá ryba občas připlave. Hra předem varuje a dítě
+   se schová pod leknín, do rákosí nebo do dutého kmene.
+   Schování = +50 bodů, chycení = −30 bodů, nikdy žádný konec.
+   ============================================================ */
+var predator = {
+  state: "idle",           // idle | warn | hunt | leave
+  x: -200, y: 300, vx: 0, vy: 0, face: 1,
+  timer: 0, huntTime: 0, safeTime: 0, resolved: false
+};
+function shelterZones() {
+  var depth = groundY - surfY;
+  return [
+    { id:"leknín", name:"pod leknín", x: W * 0.24, y: surfY + 46,
+      r: clamp(W * 0.115, 60, 96) },
+    { id:"rákosí", name:"do rákosí", x: W * 0.905, y: surfY + depth * 0.52,
+      r: clamp(W * 0.105, 58, 90) },
+    { id:"kmen", name:"do dutého kmene", x: W * 0.52, y: groundY - 30,
+      r: clamp(W * 0.125, 66, 102) }
+  ];
+}
+function frogShelter() {
+  var zones = shelterZones();
+  for (var i = 0; i < zones.length; i++) {
+    var dx = frog.x - zones[i].x, dy = frog.y - zones[i].y;
+    if (dx * dx + dy * dy < zones[i].r * zones[i].r) return zones[i];
+  }
+  return null;
+}
+function predatorActive() {
+  return predator.state === "warn" || predator.state === "hunt";
+}
+function triggerPredator() {
+  if (predator.state !== "idle" || G.mode !== "play") return false;
+  var fromLeft = Math.random() < 0.5;
+  predator.state = "warn";
+  predator.timer = 4.4;                 /* dost času i pro malé dítě */
+  predator.huntTime = 0; predator.safeTime = 0; predator.resolved = false;
+  predator.face = fromLeft ? 1 : -1;
+  predator.x = fromLeft ? -150 : W + 150;
+  predator.y = clamp(frog.y, surfY + 60, groundY - 46);
+  predator.vx = 0; predator.vy = 0;
+  warningEl.textContent = "Pozor, predátor! Schovej se do úkrytu!";
+  warningEl.classList.add("show");
+  showHint(4.4);
+  hintEl.textContent = "Rychle do úkrytu: pod leknín, do rákosí, nebo do dutého kmene!";
+  sndAlarm();
+  speak("Pozor, predátor! Rychle se schovej do úkrytu. Pod leknín, do rákosí, nebo do dutého kmene.");
+  return true;
+}
+function predatorLeave() {
+  predator.state = "leave";
+  warningEl.classList.remove("show");
+}
+function predatorSafe(zone) {
+  if (predator.resolved) return;
+  predator.resolved = true;
+  G.points += 50;
+  saveGame(); updateHUD();
+  sndSafe();
+  burst(frog.x, frog.y, 22, ["#ffd94d", "#7ed491", "#ffffff"]);
+  floaters.push({ x: frog.x, y: frog.y - 46, t: 0, text: "+50 bodů", big: true });
+  warningEl.textContent = "Schoval ses " + zone.name + "! +50 bodů";
+  speak("Výborně! Schoval ses " + zone.name + ". Predátor odplouvá a máš padesát bodů navíc.");
+  setTimeout(function () { warningEl.classList.remove("show"); }, 1900);
+  predatorLeave();
+  warningEl.classList.add("show");   /* hláška o bodech ještě chvíli svítí */
+  setTimeout(function () { warningEl.classList.remove("show"); }, 1900);
+  G.predTimer = rand(24, 34);
+}
+function predatorCaught() {
+  if (predator.resolved) return;
+  predator.resolved = true;
+  var lost = Math.min(30, G.points);
+  G.points -= lost;
+  saveGame(); updateHUD();
+  sndCaught();
+  frog.mouthOpen = 0.6;
+  frog.vx = (frog.x < predator.x ? -1 : 1) * 260;
+  frog.vy = -120;
+  burst(frog.x, frog.y, 16, ["#ffb3a0", "#ffffff", "#ffd94d"]);
+  floaters.push({ x: frog.x, y: frog.y - 46, t: 0,
+                  text: lost > 0 ? ("−" + lost + " bodů") : "Jé!", big: true, red: true });
+  warningEl.textContent = "Jé, predátor tě chytil! Nic se neděje, plav dál.";
+  speak("Jé, predátor tě chytil! Nic se neděje. Ztrácíš " + lost + " bodů a predátor odplouvá. Plav dál.");
+  predatorLeave();
+  warningEl.classList.add("show");
+  setTimeout(function () { warningEl.classList.remove("show"); }, 2200);
+  G.predTimer = rand(24, 34);
+}
+function updatePredator(dt) {
+  var pr = predator;
+  if (pr.state === "idle") {
+    if (G.mode === "play" && G.celebrateTimer <= 0) {
+      G.predTimer -= dt;
+      if (G.predTimer <= 0) triggerPredator();
+    }
+    return;
+  }
+  var sc = stageScale();
+  if (pr.state === "warn") {
+    pr.timer -= dt;
+    /* ryba se pomalu blíží od okraje, ať ji dítě vidí přicházet */
+    var edgeX = pr.face > 0 ? 86 : W - 86;
+    pr.x += (edgeX - pr.x) * Math.min(1, dt * 0.85);
+    pr.y += (clamp(frog.y, surfY + 60, groundY - 46) - pr.y) * Math.min(1, dt * 0.7);
+    if (Math.random() < dt * 6) spawnBubble(pr.x + pr.face * 70 * sc, pr.y - 8);
+    if (pr.timer <= 0) {
+      pr.state = "hunt"; pr.huntTime = 0;
+      warningEl.textContent = "Predátor je tady! Schovej se!";
+    }
+    return;
+  }
+  if (pr.state === "hunt") {
+    pr.huntTime += dt;
+    var zone = frogShelter();
+    if (zone) {
+      pr.safeTime += dt;
+      /* predátor u úkrytu zpomalí a pak odplave */
+      pr.vx *= Math.exp(-dt * 2.4); pr.vy *= Math.exp(-dt * 2.4);
+      pr.x += pr.vx * dt; pr.y += pr.vy * dt;
+      if (pr.safeTime > 0.45) predatorSafe(zone);
+      return;
+    }
+    pr.safeTime = 0;
+    /* pronásledování – pomalejší než pulec, ať se dá utéct do úkrytu */
+    var dx = frog.x - pr.x, dy = frog.y - pr.y;
+    var dist = Math.hypot(dx, dy) || 1;
+    var speed = (225 + G.stage * 12) * clamp(W / 900, 0.82, 1.1);
+    var blend = 1 - Math.exp(-dt * 2.1);
+    pr.vx += (dx / dist * speed - pr.vx) * blend;
+    pr.vy += (dy / dist * speed - pr.vy) * blend;
+    pr.x += pr.vx * dt; pr.y += pr.vy * dt;
+    pr.y = clamp(pr.y, surfY + 42, groundY - 34);
+    if (Math.abs(pr.vx) > 24) pr.face = pr.vx > 0 ? 1 : -1;
+    if (Math.random() < dt * 8) spawnBubble(pr.x + pr.face * 78 * sc, pr.y - 6);
+    var mouthX = pr.x + pr.face * 82 * sc, mouthY = pr.y + 4;
+    var mdx = frog.x - mouthX, mdy = frog.y - mouthY;
+    var frogAboveWater = frog.jumping && frog.y < surfY - 6;
+    if (!frogAboveWater && mdx * mdx + mdy * mdy < Math.pow(58 * sc + 14, 2)) {
+      predatorCaught();
+      return;
+    }
+    if (pr.huntTime > 8) {
+      /* predátor to vzdá a odplave bez trestu */
+      predator.resolved = true;
+      warningEl.textContent = "Predátor odplaval. Dobře jsi mu uplaval!";
+      speak("Predátor odplaval. Dobře jsi mu uplaval.");
+      predatorLeave();
+      warningEl.classList.add("show");
+      setTimeout(function () { warningEl.classList.remove("show"); }, 2000);
+      G.predTimer = rand(24, 34);
+    }
+    return;
+  }
+  if (pr.state === "leave") {
+    pr.vx += (pr.face * 360 - pr.vx) * Math.min(1, dt * 2.2);
+    pr.vy *= Math.exp(-dt * 2);
+    pr.x += pr.vx * dt; pr.y += pr.vy * dt;
+    if (pr.x < -220 || pr.x > W + 220) {
+      pr.state = "idle";
+      if (G.predTimer <= 0) G.predTimer = rand(24, 34);
+    }
+  }
+}
+
+/* ---------------- aktualizace ---------------- */
+function update(dt) {
+  G.time += dt;
+  var m = morph();
+  var sc = stageScale();
+  var size = m.size * sc;
+
+  if (G.bannerTimer > 0) {
+    G.bannerTimer -= dt;
+    if (G.bannerTimer <= 0) bannerEl.classList.remove("show");
+  }
+  if (G.celebrateTimer > 0 && G.mode === "play") {
+    G.celebrateTimer -= dt;
+    if (G.celebrateTimer <= 0) showCelebration();
+  }
+  if (G.hintTimer > 0) {
+    G.hintTimer -= dt;
+    if (G.hintTimer <= 0) hintEl.style.opacity = "0";
+  }
+
+  /* --- pohyb postavy --- */
+  var speedNow = Math.hypot(frog.vx, frog.vy);
+  if (frog.jumping) {
+    frog.vy += 1150 * dt;
+    frog.x += frog.vx * dt;
+    frog.y += frog.vy * dt;
+    frog.kick += dt * 16;
+    if (frog.y >= surfY + 16 && frog.vy > 0) {
+      frog.y = surfY + 16; frog.jumping = false; frog.vy = 0; frog.vx *= 0.35;
+      splash(frog.x, surfY);
+      if (G.stage >= 4 && Math.random() < 0.6) sndCroak();
+    }
+  } else if (G.mode === "play") {
+    var tx = null, ty = null;
+    if (pointer.active) { tx = pointer.x; ty = pointer.y; }
+    var kx = (keys["arrowright"] || keys["d"] ? 1 : 0) - (keys["arrowleft"] || keys["a"] ? 1 : 0);
+    var ky = (keys["arrowdown"] || keys["s"] ? 1 : 0) - (keys["arrowup"] || keys["w"] ? 1 : 0);
+    if (kx || ky) { tx = frog.x + kx * 220; ty = frog.y + ky * 220; }
+    if (tx !== null) {
+      var minY = G.stage >= 3 ? surfY + 8 : surfY + size * 0.55;
+      ty = clamp(ty, minY, groundY - size * 0.4);
+      tx = clamp(tx, 34, W - 34);
+      var dx = tx - frog.x, dy = ty - frog.y;
+      var dist = Math.hypot(dx, dy);
+      var maxSpeed = 380;
+      var want = dist > 4 ? Math.min(maxSpeed, dist * 4.2) : 0;
+      var wvx = dist > 4 ? dx / dist * want : 0;
+      var wvy = dist > 4 ? dy / dist * want : 0;
+      var blend = 1 - Math.exp(-dt * 7);
+      frog.vx += (wvx - frog.vx) * blend;
+      frog.vy += (wvy - frog.vy) * blend;
+    } else {
+      frog.vx *= Math.exp(-dt * 2.2);
+      frog.vy *= Math.exp(-dt * 2.2);
+      frog.vy += Math.sin(G.time * 1.7) * 9 * dt;   /* jemné vznášení */
+    }
+    frog.x += frog.vx * dt;
+    frog.y += frog.vy * dt;
+    var minY2 = G.stage >= 3 ? surfY + 8 : surfY + size * 0.5;
+    frog.x = clamp(frog.x, 30, W - 30);
+    frog.y = clamp(frog.y, minY2, groundY - size * 0.35);
+    frog.kick += dt * (4 + speedNow * 0.045);
+  } else {
+    /* v nabídce pulec klidně plave sem a tam, ať je scéna živá */
+    var idleX = W * 0.5 + Math.sin(G.time * 0.35) * W * 0.24;
+    var idleY = surfY + (groundY - surfY) * (0.42 + Math.sin(G.time * 0.6) * 0.12);
+    frog.vx = (idleX - frog.x) * 1.6;
+    frog.vy = (idleY - frog.y) * 1.6;
+    frog.x += frog.vx * dt;
+    frog.y += frog.vy * dt;
+    frog.kick += dt * 7;
+  }
+  if (frog.vx > 26) frog.face = 1;
+  else if (frog.vx < -26) frog.face = -1;
+  frog.faceSmooth += (frog.face - frog.faceSmooth) * Math.min(1, dt * 10);
+  var targetTilt = clamp(frog.vy * 0.0009, -0.42, 0.42);
+  frog.tilt += (targetTilt - frog.tilt) * Math.min(1, dt * 6);
+  if (frog.mouthOpen > 0) frog.mouthOpen -= dt;
+  if (frog.tongueCooldown > 0) frog.tongueCooldown -= dt;
+  frog.blinkTimer -= dt;
+  if (frog.blinkTimer <= 0) { frog.blink = 0.14; frog.blinkTimer = rand(2, 4.5); }
+  if (frog.blink > 0) frog.blink -= dt;
+
+  /* vlnky, když je žába u hladiny */
+  if (G.stage >= 3 && !frog.jumping && frog.y < surfY + 30 && Math.random() < dt * 2.2) {
+    ripples.push({ x: frog.x, y: surfY, t: 0 });
+  }
+  if (Math.random() < dt * 1.4) spawnBubble(rand(20, W - 20), groundY - rand(0, 30));
+
+  /* --- potrava --- */
+  for (var i = spawnQueue.length - 1; i >= 0; i--) {
+    spawnQueue[i].t -= dt;
+    if (spawnQueue[i].t <= 0) { spawnQueue.splice(i, 1); if (foods.length < foodTargetCount()) spawnFood(); }
+  }
+  var mouthX = frog.x + frog.face * size * 0.72;
+  var mouthY = frog.y - size * 0.08;
+  for (var j = foods.length - 1; j >= 0; j--) {
+    var f = foods[j];
+    f.t += dt;
+    if (f.type === "fly") {
+      f.x += Math.sin(f.t * 1.9) * 26 * dt + Math.cos(f.t * 0.7) * 14 * dt;
+      f.y = f.baseY + Math.sin(f.t * 3.1) * 13;
+      f.x = clamp(f.x, 40, W - 40);
+    } else if (f.type === "beetle" || f.type === "larva") {
+      f.x += Math.sin(f.t * 1.3) * 17 * dt;
+      f.y = f.baseY + Math.sin(f.t * 2.2) * 9;
+      f.x = clamp(f.x, 40, W - 40);
+    } else {
+      f.y = f.baseY + Math.sin(f.t * 1.6) * 6;
+    }
+    if (G.mode !== "play") continue;
+    var ddx = f.x - mouthX, ddy = f.y - mouthY;
+    var dd = Math.hypot(ddx, ddy);
+    if (dd < size * 0.82 + f.r * 0.7) { eatFood(f); continue; }
+    /* jazyk žáby na mouchu */
+    if (f.type === "fly" && G.stage >= 3 && !frog.tongue && frog.tongueCooldown <= 0 &&
+        dd < 205 * sc + 40 && (frog.jumping || frog.y < surfY + 95)) {
+      frog.tongue = { t: 0, dur: 0.3, food: f, eaten: false };
+      frog.face = f.x >= frog.x ? 1 : -1;
+      tone(900, 1400, 0.1, "sine", 0.07);
+    }
+  }
+  /* jazyk – průběh */
+  if (frog.tongue) {
+    var tg = frog.tongue;
+    tg.t += dt;
+    if (!tg.eaten && tg.t >= tg.dur * 0.5) {
+      tg.eaten = true;
+      if (foods.indexOf(tg.food) >= 0) eatFood(tg.food);
+    }
+    if (tg.t >= tg.dur) { frog.tongue = null; frog.tongueCooldown = 0.45; }
+  }
+
+  /* --- částice a okolí --- */
+  for (var p = particles.length - 1; p >= 0; p--) {
+    var pt = particles[p];
+    pt.t += dt;
+    if (pt.t >= pt.life) { particles.splice(p, 1); continue; }
+    pt.vy += (pt.gravity || -26) * dt;
+    pt.x += pt.vx * dt; pt.y += pt.vy * dt;
+  }
+  for (var b = bubbles.length - 1; b >= 0; b--) {
+    var bb = bubbles[b];
+    bb.y -= bb.sp * dt;
+    bb.x += Math.sin(G.time * 3 + bb.ph) * 12 * dt;
+    if (bb.y < surfY + 8) bubbles.splice(b, 1);
+  }
+  for (var r = ripples.length - 1; r >= 0; r--) {
+    ripples[r].t += dt;
+    if (ripples[r].t > 1.1) ripples.splice(r, 1);
+  }
+  for (var fl = floaters.length - 1; fl >= 0; fl--) {
+    floaters[fl].t += dt;
+    floaters[fl].y -= 42 * dt;
+    if (floaters[fl].t > (floaters[fl].big ? 1.5 : 0.85)) floaters.splice(fl, 1);
+  }
+  ambient.dragonfly.t += dt;
+  updatePredator(dt);
+}
+
+/* ============================================================
+   Kreslení
+   ============================================================ */
+function drawScene() {
+  var t = G.time;
+  /* obloha */
+  var sky = ctx.createLinearGradient(0, 0, 0, surfY);
+  sky.addColorStop(0, "#aee3f5"); sky.addColorStop(0.7, "#d8f3e3"); sky.addColorStop(1, "#eaf7d8");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, W, surfY + 2);
+  /* slunce */
+  var sunX = W * 0.86, sunY = Math.max(52, surfY * 0.34);
+  var sunG = ctx.createRadialGradient(sunX, sunY, 4, sunX, sunY, 86);
+  sunG.addColorStop(0, "rgba(255,236,160,0.95)");
+  sunG.addColorStop(0.35, "rgba(255,226,120,0.55)");
+  sunG.addColorStop(1, "rgba(255,226,120,0)");
+  ctx.fillStyle = sunG;
+  ctx.beginPath(); ctx.arc(sunX, sunY, 86, 0, 6.29); ctx.fill();
+  ctx.fillStyle = "#ffdf6b";
+  ctx.beginPath(); ctx.arc(sunX, sunY, 27, 0, 6.29); ctx.fill();
+  /* mráčky */
+  ctx.fillStyle = "rgba(255,255,255,0.88)";
+  drawCloud(W * 0.18 + Math.sin(t * 0.05) * 14, surfY * 0.3, 1);
+  drawCloud(W * 0.55 + Math.cos(t * 0.04) * 18, surfY * 0.2, 0.7);
+  /* vzdálený břeh */
+  ctx.fillStyle = "#8fce7e";
+  ctx.beginPath();
+  ctx.moveTo(0, surfY);
+  for (var x = 0; x <= W; x += 24) {
+    ctx.lineTo(x, surfY - 12 - Math.sin(x * 0.012 + 1.4) * 9 - Math.sin(x * 0.03) * 4);
+  }
+  ctx.lineTo(W, surfY); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#6fb95f";
+  ctx.beginPath();
+  ctx.moveTo(0, surfY);
+  for (x = 0; x <= W; x += 24) {
+    ctx.lineTo(x, surfY - 4 - Math.sin(x * 0.016 + 4) * 6);
+  }
+  ctx.lineTo(W, surfY); ctx.closePath(); ctx.fill();
+  /* travičky na břehu */
+  ctx.strokeStyle = "rgba(64,140,70,0.8)"; ctx.lineWidth = 2; ctx.lineCap = "round";
+  for (var gi = 0; gi < decor.grass.length; gi++) {
+    var g = decor.grass[gi];
+    var gx = g.fx * W;
+    ctx.beginPath();
+    ctx.moveTo(gx, surfY - 2);
+    ctx.quadraticCurveTo(gx + g.lean * 0.4, surfY - g.h * 0.6, gx + g.lean, surfY - g.h);
+    ctx.stroke();
+  }
+
+  /* voda */
+  var water = ctx.createLinearGradient(0, surfY, 0, H);
+  water.addColorStop(0, "#57b8c9");
+  water.addColorStop(0.35, "#3798b4");
+  water.addColorStop(0.75, "#22748f");
+  water.addColorStop(1, "#175d78");
+  ctx.fillStyle = water;
+  ctx.fillRect(0, surfY, W, H - surfY);
+  /* světelné paprsky */
+  ctx.save();
+  ctx.globalAlpha = 0.1;
+  ctx.fillStyle = "#ffffff";
+  for (var ri = 0; ri < 4; ri++) {
+    var rx = W * (0.16 + ri * 0.24) + Math.sin(t * 0.24 + ri * 1.7) * 22;
+    ctx.beginPath();
+    ctx.moveTo(rx, surfY);
+    ctx.lineTo(rx + 54, surfY);
+    ctx.lineTo(rx + 128, groundY);
+    ctx.lineTo(rx + 30, groundY);
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+  /* skvrnky planktonu */
+  for (var si = 0; si < decor.speckles.length; si++) {
+    var sp = decor.speckles[si];
+    ctx.fillStyle = "rgba(255,255,255," + sp.a + ")";
+    ctx.beginPath();
+    ctx.arc(sp.fx * W, surfY + 14 + sp.fy * (groundY - surfY - 20), sp.r, 0, 6.29);
+    ctx.fill();
+  }
+
+  drawAmbientCreatures();
+  drawBottom();
+  drawPlants();
+
+  /* hladina */
+  ctx.strokeStyle = "rgba(255,255,255,0.75)";
+  ctx.lineWidth = 3; ctx.lineCap = "round";
+  ctx.beginPath();
+  for (x = 0; x <= W; x += 14) {
+    var wy = surfY + Math.sin(x * 0.045 + t * 2.1) * 2.6;
+    if (x === 0) ctx.moveTo(x, wy); else ctx.lineTo(x, wy);
+  }
+  ctx.stroke();
+  ctx.strokeStyle = "rgba(190,240,250,0.4)";
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  for (x = 0; x <= W; x += 14) {
+    wy = surfY + 7 + Math.sin(x * 0.04 + t * 1.7 + 2) * 2.4;
+    if (x === 0) ctx.moveTo(x, wy); else ctx.lineTo(x, wy);
+  }
+  ctx.stroke();
+  /* vlnky */
+  for (var rpi = 0; rpi < ripples.length; rpi++) {
+    var rp = ripples[rpi];
+    var rr = 12 + rp.t * 74;
+    ctx.strokeStyle = "rgba(255,255,255," + (0.65 * (1 - rp.t / 1.1)) + ")";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.ellipse(rp.x, rp.y, rr, rr * 0.24, 0, 0, 6.29); ctx.stroke();
+  }
+  drawPadsAndReeds();
+  drawDragonfly();
+}
+function drawCloud(x, y, s) {
+  ctx.beginPath();
+  ctx.ellipse(x, y, 44 * s, 17 * s, 0, 0, 6.29);
+  ctx.ellipse(x - 30 * s, y + 5 * s, 30 * s, 13 * s, 0, 0, 6.29);
+  ctx.ellipse(x + 32 * s, y + 5 * s, 32 * s, 14 * s, 0, 0, 6.29);
+  ctx.ellipse(x + 2 * s, y - 11 * s, 28 * s, 15 * s, 0, 0, 6.29);
+  ctx.fill();
+}
+function drawBottom() {
+  var grad = ctx.createLinearGradient(0, groundY, 0, H);
+  grad.addColorStop(0, "#c9b183"); grad.addColorStop(1, "#9a7c55");
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.moveTo(0, H);
+  ctx.lineTo(0, groundY + 8);
+  for (var x = 0; x <= W; x += 26) {
+    ctx.lineTo(x, groundY + Math.sin(x * 0.014 + 0.7) * 7);
+  }
+  ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+  /* kamínky */
+  for (var i = 0; i < decor.stones.length; i++) {
+    var st = decor.stones[i];
+    var sx = st.fx * W, sy = groundY + 8 + st.fy * (H - groundY - 14);
+    ctx.fillStyle = mixColor([150, 140, 125], [105, 98, 88], st.shade);
+    ctx.beginPath(); ctx.ellipse(sx, sy, st.r, st.r * 0.55, 0, 0, 6.29); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,0.18)";
+    ctx.beginPath(); ctx.ellipse(sx - st.r * 0.3, sy - st.r * 0.22, st.r * 0.45, st.r * 0.2, -0.4, 0, 6.29); ctx.fill();
+  }
+  /* mušle */
+  ctx.fillStyle = "#f2d7c9";
+  var shellX = W * 0.78, shellY = groundY + 16;
+  ctx.beginPath(); ctx.ellipse(shellX, shellY, 13, 9, 0, Math.PI, 0); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = "rgba(180,120,100,0.7)"; ctx.lineWidth = 1.6;
+  for (var k = -2; k <= 2; k++) {
+    ctx.beginPath(); ctx.moveTo(shellX, shellY); ctx.lineTo(shellX + k * 5.5, shellY - 8.5 + Math.abs(k)); ctx.stroke();
+  }
+  /* šnek na dně */
+  var snX = W * 0.13 + Math.sin(G.time * 0.07) * 16, snY = groundY + 12;
+  ctx.fillStyle = "#d9c08a";
+  ctx.beginPath(); ctx.ellipse(snX + 12, snY, 17, 6, 0, 0, 6.29); ctx.fill();
+  ctx.fillStyle = "#b07a45";
+  ctx.beginPath(); ctx.arc(snX, snY - 8, 13, 0, 6.29); ctx.fill();
+  ctx.strokeStyle = "#7d5127"; ctx.lineWidth = 2.4;
+  ctx.beginPath(); ctx.arc(snX, snY - 8, 8, 0.4, 5.4); ctx.stroke();
+  ctx.beginPath(); ctx.arc(snX, snY - 8, 3.6, 0.4, 5.6); ctx.stroke();
+  ctx.strokeStyle = "#d9c08a"; ctx.lineWidth = 2.6; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(snX + 24, snY - 3); ctx.lineTo(snX + 30, snY - 13); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(snX + 19, snY - 3); ctx.lineTo(snX + 22, snY - 14); ctx.stroke();
+}
+function drawPlants() {
+  var t = G.time;
+  for (var i = 0; i < decor.plants.length; i++) {
+    var pl = decor.plants[i];
+    var px = pl.fx * W;
+    var maxH = (groundY - surfY) * 0.52 * pl.h;
+    for (var b = 0; b < pl.blades; b++) {
+      var off = (b - (pl.blades - 1) / 2) * 9;
+      var sway = Math.sin(t * 1.15 + pl.phase + b * 0.7) * 13;
+      var bh = maxH * (0.72 + ((b * 37) % 10) / 26);
+      ctx.strokeStyle = mixColor([38, 130, 84], [86, 176, 96], pl.hue);
+      ctx.lineWidth = 5.5 - b * 0.4; ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(px + off, groundY + 6);
+      ctx.bezierCurveTo(px + off + sway * 0.3, groundY - bh * 0.4,
+                        px + off - sway * 0.5, groundY - bh * 0.75,
+                        px + off + sway, groundY - bh);
+      ctx.stroke();
+      /* lístky na stonku */
+      ctx.fillStyle = mixColor([52, 150, 92], [110, 196, 110], pl.hue);
+      for (var lf = 1; lf <= 2; lf++) {
+        var ly = groundY - bh * (lf * 0.32);
+        var lx = px + off + sway * (lf * 0.3);
+        ctx.beginPath();
+        ctx.ellipse(lx + (lf % 2 ? 8 : -8), ly, 9, 4.2, lf % 2 ? -0.6 : 0.6 + Math.PI, 0, 6.29);
+        ctx.fill();
+      }
+    }
+  }
+}
+function drawPadsAndReeds() {
+  var t = G.time;
+  /* lekníny */
+  for (var i = 0; i < decor.pads.length; i++) {
+    var pad = decor.pads[i];
+    var px = pad.fx * W, py = surfY + Math.sin(t * 1.6 + pad.phase) * 2.4;
+    var r = pad.r * clamp(W / 900, 0.62, 1.05);
+    ctx.fillStyle = "rgba(20,90,80,0.25)";
+    ctx.beginPath(); ctx.ellipse(px, py + 5, r, r * 0.3, 0, 0, 6.29); ctx.fill();
+    ctx.fillStyle = "#3f9e57";
+    ctx.beginPath();
+    ctx.moveTo(px, py);
+    ctx.ellipse(px, py, r, r * 0.34, 0, 0.5, 5.85);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#57b368";
+    ctx.beginPath();
+    ctx.moveTo(px, py - 2);
+    ctx.ellipse(px, py - 2, r * 0.84, r * 0.27, 0, 0.55, 5.8);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "rgba(29,107,60,0.55)"; ctx.lineWidth = 1.8;
+    for (var v = 0; v < 5; v++) {
+      var a = 0.9 + v * 1.05;
+      ctx.beginPath(); ctx.moveTo(px, py - 2);
+      ctx.lineTo(px + Math.cos(a) * r * 0.8, py - 2 + Math.sin(a) * r * 0.25);
+      ctx.stroke();
+    }
+    if (pad.flower) {
+      var fx = px + r * 0.32, fy = py - 8;
+      ctx.fillStyle = "#f7a8c4";
+      for (var p = 0; p < 5; p++) {
+        var pa = -Math.PI / 2 + (p - 2) * 0.55;
+        ctx.beginPath();
+        ctx.ellipse(fx + Math.cos(pa) * 8, fy + Math.sin(pa) * 6, 6.5, 10, pa + Math.PI / 2, 0, 6.29);
+        ctx.fill();
+      }
+      ctx.fillStyle = "#ffd94d";
+      ctx.beginPath(); ctx.arc(fx, fy, 4.6, 0, 6.29); ctx.fill();
+    }
+  }
+  /* rákosí po stranách */
+  drawReeds(decor.reedsL); drawReeds(decor.reedsR);
+}
+function drawReeds(list) {
+  var t = G.time;
+  for (var i = 0; i < list.length; i++) {
+    var rd = list[i];
+    var rx = rd.fx * W;
+    var rh = surfY * 0.92 * rd.h;
+    var sway = Math.sin(t * 0.9 + rd.phase) * 7 + rd.lean * 40;
+    ctx.strokeStyle = "#4c9a58"; ctx.lineWidth = 4.6; ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(rx, surfY + 26);
+    ctx.quadraticCurveTo(rx + sway * 0.3, surfY - rh * 0.55, rx + sway, surfY - rh);
+    ctx.stroke();
+    /* list */
+    ctx.strokeStyle = "#63b96f"; ctx.lineWidth = 3.6;
+    ctx.beginPath();
+    ctx.moveTo(rx, surfY + 10);
+    ctx.quadraticCurveTo(rx + 26 + sway * 0.4, surfY - rh * 0.4, rx + 40 + sway, surfY - rh * 0.62);
+    ctx.stroke();
+    if (rd.cat) {
+      var cx = rx + sway * 0.92, cy = surfY - rh + 16;
+      ctx.fillStyle = "#8a5a33";
+      ctx.beginPath(); ctx.ellipse(cx, cy, 6, 19, rd.lean, 0, 6.29); ctx.fill();
+      ctx.fillStyle = "#a9713f";
+      ctx.beginPath(); ctx.ellipse(cx - 2, cy - 4, 2.6, 13, rd.lean, 0, 6.29); ctx.fill();
+    }
+  }
+}
+function drawAmbientCreatures() {
+  var t = G.time;
+  var i, a;
+  /* malí pulci v pozadí */
+  for (i = 0; i < ambient.tadpoles.length; i++) {
+    a = ambient.tadpoles[i];
+    var span = W + 160;
+    var px = ((a.fx * span + t * 26 * a.sp * a.dir) % span + span) % span - 80;
+    var py = surfY + 30 + a.fy * (groundY - surfY - 70) + Math.sin(t * 1.8 + a.ph) * 12;
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.scale(a.dir, 1);
+    ctx.globalAlpha = 0.55;
+    ctx.fillStyle = "#3d4a2e";
+    ctx.beginPath(); ctx.ellipse(0, 0, 11, 8.5, 0, 0, 6.29); ctx.fill();
+    ctx.strokeStyle = "#3d4a2e"; ctx.lineWidth = 4.5; ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(-9, 0);
+    ctx.quadraticCurveTo(-20, Math.sin(t * 9 + a.ph) * 6, -31, Math.sin(t * 9 + a.ph + 1) * 9);
+    ctx.stroke();
+    ctx.fillStyle = "#10160c";
+    ctx.beginPath(); ctx.arc(5, -2.5, 1.9, 0, 6.29); ctx.fill();
+    ctx.restore();
+  }
+  /* rybky */
+  for (i = 0; i < ambient.fish.length; i++) {
+    a = ambient.fish[i];
+    var span2 = W + 200;
+    var fx = ((a.fx * span2 + t * 34 * a.sp * a.dir) % span2 + span2) % span2 - 100;
+    var fy = surfY + 44 + a.fy * (groundY - surfY - 100) + Math.sin(t * 1.4 + a.ph) * 14;
+    ctx.save();
+    ctx.translate(fx, fy);
+    ctx.scale(a.dir, 1);
+    ctx.globalAlpha = 0.5;
+    ctx.fillStyle = "#2b7f9e";
+    ctx.beginPath(); ctx.ellipse(0, 0, 19, 8, 0, 0, 6.29); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-16, 0);
+    ctx.lineTo(-27, -8 + Math.sin(t * 8 + a.ph) * 2.5);
+    ctx.lineTo(-27, 8 + Math.sin(t * 8 + a.ph) * 2.5);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#dff6ff";
+    ctx.beginPath(); ctx.arc(11, -2, 2.2, 0, 6.29); ctx.fill();
+    ctx.restore();
+  }
+}
+function drawDragonfly() {
+  var d = ambient.dragonfly;
+  var x = W * 0.5 + Math.sin(d.t * 0.32) * W * 0.36;
+  var y = Math.max(66, surfY * 0.52) + Math.sin(d.t * 2.3) * 12;
+  var dir = Math.cos(d.t * 0.32) >= 0 ? 1 : -1;
+  ctx.save();
+  ctx.translate(x, y); ctx.scale(dir, 1);
+  ctx.fillStyle = "rgba(165,220,245,0.85)";
+  var flap = Math.sin(d.t * 42) * 0.5;
+  ctx.beginPath(); ctx.ellipse(-2, -7, 17, 4.6, -0.5 - flap, 0, 6.29); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(-4, -6, 14, 4, 0.45 + flap, 0, 6.29); ctx.fill();
+  ctx.strokeStyle = "#2e8fa8"; ctx.lineWidth = 4.6; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(-20, 2); ctx.stroke();
+  ctx.fillStyle = "#1d6b7d";
+  ctx.beginPath(); ctx.arc(11, -1, 4.6, 0, 6.29); ctx.fill();
+  ctx.restore();
+}
+
+/* ---------------- potrava – kreslení ---------------- */
+function drawFood(f) {
+  var t = G.time;
+  var pop = clamp((t - f.born) * 3.2, 0, 1);
+  var s = (0.4 + 0.6 * pop) * clamp(W / 900, 0.8, 1.1);
+  ctx.save();
+  ctx.translate(f.x, f.y);
+  ctx.scale(s, s);
+  /* jemné zvýraznění, ať dítě potravu najde */
+  var pulse = 0.10 + Math.sin(t * 3 + f.t * 2) * 0.045;
+  ctx.fillStyle = "rgba(255,244,170," + pulse + ")";
+  ctx.beginPath(); ctx.arc(0, 0, f.r + 9, 0, 6.29); ctx.fill();
+
+  if (f.type === "algae") {
+    for (var i = -1; i <= 1; i++) {
+      ctx.strokeStyle = i === 0 ? "#58c96b" : "#3da653";
+      ctx.lineWidth = 5; ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(i * 9, 13);
+      ctx.bezierCurveTo(i * 9 - 8, 2, i * 9 + 8, -6, i * 9 + Math.sin(t * 2.4 + f.t + i) * 6, -16);
+      ctx.stroke();
+      ctx.fillStyle = "#8fe388";
+      ctx.beginPath(); ctx.arc(i * 9 + Math.sin(t * 2.4 + f.t + i) * 6, -16, 4.4, 0, 6.29); ctx.fill();
+    }
+    ctx.fillStyle = "#2e7d4f";
+    ctx.beginPath(); ctx.ellipse(0, 14, 15, 5.5, 0, 0, 6.29); ctx.fill();
+  } else if (f.type === "leaf") {
+    ctx.rotate(Math.sin(t * 1.8 + f.t) * 0.35);
+    ctx.fillStyle = "#6fc47e";
+    ctx.beginPath();
+    ctx.moveTo(-17, 8);
+    ctx.quadraticCurveTo(-8, -15, 15, -13);
+    ctx.quadraticCurveTo(19, 6, 2, 13);
+    ctx.quadraticCurveTo(-10, 16, -17, 8);
+    ctx.fill();
+    ctx.strokeStyle = "#2e7d4f"; ctx.lineWidth = 2.4; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(-15, 8); ctx.quadraticCurveTo(0, 0, 14, -11); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-15, 8); ctx.lineTo(-21, 14); ctx.stroke();
+  } else if (f.type === "larva") {
+    ctx.lineCap = "round";
+    for (var seg = 4; seg >= 0; seg--) {
+      var lx = -seg * 6.5 + 12;
+      var ly = Math.sin(t * 7 + f.t * 3 - seg * 0.9) * 4.5;
+      ctx.fillStyle = seg === 0 ? "#f2c48d" : "#f7ddae";
+      ctx.beginPath(); ctx.arc(lx, ly, 6.4 - seg * 0.55, 0, 6.29); ctx.fill();
+    }
+    ctx.fillStyle = "#4a3520";
+    ctx.beginPath(); ctx.arc(14.5, Math.sin(t * 7 + f.t * 3) * 4.5 - 1.6, 1.7, 0, 6.29); ctx.fill();
+  } else if (f.type === "beetle") {
+    var wig = Math.sin(t * 10 + f.t * 4) * 0.5;
+    ctx.strokeStyle = "#33302a"; ctx.lineWidth = 2.8; ctx.lineCap = "round";
+    for (var leg = 0; leg < 3; leg++) {
+      var lx2 = -7 + leg * 7;
+      ctx.beginPath(); ctx.moveTo(lx2, 5); ctx.lineTo(lx2 - 5, 12 + Math.sin(t * 10 + leg * 2) * 3); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(lx2, -5); ctx.lineTo(lx2 - 5, -12 - Math.cos(t * 10 + leg * 2) * 3); ctx.stroke();
+    }
+    ctx.rotate(wig * 0.14);
+    ctx.fillStyle = "#4a4238";
+    ctx.beginPath(); ctx.ellipse(0, 0, 15, 10.5, 0, 0, 6.29); ctx.fill();
+    ctx.fillStyle = "#6b5d4a";
+    ctx.beginPath(); ctx.ellipse(-2, -3, 10, 6, -0.3, 0, 6.29); ctx.fill();
+    ctx.strokeStyle = "#2c2721"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(11, 0); ctx.stroke();
+    ctx.fillStyle = "#33302a";
+    ctx.beginPath(); ctx.arc(14, 0, 5.4, 0, 6.29); ctx.fill();
+    ctx.strokeStyle = "#33302a"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(17, -3); ctx.quadraticCurveTo(23, -9, 27, -8); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(17, 3); ctx.quadraticCurveTo(23, 9, 27, 8); ctx.stroke();
+  } else if (f.type === "fly") {
+    var flapF = Math.sin(t * 46 + f.t * 6) * 0.55;
+    ctx.fillStyle = "rgba(255,255,255,0.75)";
+    ctx.beginPath(); ctx.ellipse(-3, -10, 13, 5, -0.65 - flapF, 0, 6.29); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(3, -10, 12, 4.6, 0.4 + flapF, 0, 6.29); ctx.fill();
+    ctx.strokeStyle = "#3a3a3a"; ctx.lineWidth = 2; ctx.lineCap = "round";
+    for (var fl2 = 0; fl2 < 3; fl2++) {
+      ctx.beginPath(); ctx.moveTo(-4 + fl2 * 5, 6); ctx.lineTo(-7 + fl2 * 6, 13); ctx.stroke();
+    }
+    ctx.fillStyle = "#5a5a66";
+    ctx.beginPath(); ctx.ellipse(0, 0, 13, 8.6, -0.25, 0, 6.29); ctx.fill();
+    ctx.fillStyle = "#7a7a88";
+    ctx.beginPath(); ctx.ellipse(-3, -3, 8, 4.6, -0.3, 0, 6.29); ctx.fill();
+    ctx.fillStyle = "#45454f";
+    ctx.beginPath(); ctx.arc(11, -3, 6, 0, 6.29); ctx.fill();
+    ctx.fillStyle = "#d64545";
+    ctx.beginPath(); ctx.arc(13.5, -5, 3.1, 0, 6.29); ctx.fill();
+    ctx.beginPath(); ctx.arc(10.5, -1, 2.6, 0, 6.29); ctx.fill();
+  }
+  ctx.restore();
+}
+
+/* ---------------- postava – kreslení ---------------- */
+function drawLeg(hipX, hipY, len, kickPhase, color, footColor, hind) {
+  /* noha ze dvou částí; kopání podle fáze */
+  var ext = 0.55 + 0.45 * Math.sin(kickPhase);       /* natažení */
+  var kneeX, kneeY, footX, footY;
+  if (hind) {
+    kneeX = hipX - len * 0.28;
+    kneeY = hipY + len * 0.52;
+    footX = hipX - len * (0.35 + ext * 0.75);
+    footY = hipY + len * (0.62 - ext * 0.3);
+  } else {
+    kneeX = hipX + len * 0.34;
+    kneeY = hipY + len * 0.5;
+    footX = hipX + len * (0.15 + ext * 0.4);
+    footY = hipY + len * 0.95;
+  }
+  ctx.strokeStyle = color;
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ctx.lineWidth = hind ? len * 0.34 : len * 0.26;
+  ctx.beginPath(); ctx.moveTo(hipX, hipY); ctx.lineTo(kneeX, kneeY); ctx.stroke();
+  ctx.lineWidth = hind ? len * 0.22 : len * 0.18;
+  ctx.beginPath(); ctx.moveTo(kneeX, kneeY); ctx.lineTo(footX, footY); ctx.stroke();
+  /* prsty */
+  ctx.strokeStyle = footColor;
+  ctx.lineWidth = Math.max(2.2, len * 0.09);
+  for (var toe = -1; toe <= 1; toe++) {
+    ctx.beginPath();
+    ctx.moveTo(footX, footY);
+    ctx.lineTo(footX - len * 0.3, footY + toe * len * 0.17);
+    ctx.stroke();
+  }
+}
+function drawFrog() {
+  var m = morph();
+  var sc = stageScale();
+  var s = m.size * sc;
+  var t = G.time;
+  var bodyCol = mixColor([92, 99, 58], [74, 178, 92], m.frog);
+  var darkCol = mixColor([66, 72, 42], [46, 138, 70], m.frog);
+  var bellyCol = mixColor([150, 152, 108], [246, 240, 198], m.frog);
+
+  /* stín / odraz pod hladinou při skoku */
+  if (frog.jumping) {
+    ctx.fillStyle = "rgba(10,60,70,0.22)";
+    ctx.beginPath();
+    ctx.ellipse(frog.x, surfY + 12, s * 0.85, s * 0.2, 0, 0, 6.29);
+    ctx.fill();
+  }
+
+  /* jazyk (světové souřadnice) */
+  if (frog.tongue) {
+    var tg = frog.tongue;
+    var reach = Math.sin(Math.min(1, tg.t / tg.dur) * Math.PI);
+    var mx = frog.x + frog.face * s * 0.78;
+    var my = frog.y - s * 0.14;
+    var ex = lerp(mx, tg.food.x, reach);
+    var ey = lerp(my, tg.food.y, reach);
+    ctx.strokeStyle = "#f2789f"; ctx.lineWidth = Math.max(4, s * 0.13); ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(ex, ey); ctx.stroke();
+    ctx.fillStyle = "#f49ac1";
+    ctx.beginPath(); ctx.arc(ex, ey, Math.max(5, s * 0.16), 0, 6.29); ctx.fill();
+  }
+
+  ctx.save();
+  ctx.translate(frog.x, frog.y);
+  ctx.rotate(frog.tilt * frog.face);
+  ctx.scale(frog.faceSmooth, 1);
+  var kickSin = Math.sin(frog.kick);
+  var bodyW = s * lerp(1.02, 1.18, m.frog);
+  var bodyH = s * lerp(0.86, 0.8, m.frog);
+
+  /* ocas */
+  if (m.tail > 3) {
+    var tailLen = m.tail * sc;
+    var wig = Math.sin(frog.kick * 1.15) * s * 0.34;
+    var wig2 = Math.sin(frog.kick * 1.15 + 1.1) * s * 0.5;
+    ctx.fillStyle = mixColor([84, 94, 58], [96, 160, 92], m.frog);
+    ctx.globalAlpha = 0.92;
+    ctx.beginPath();
+    ctx.moveTo(-bodyW * 0.55, -bodyH * 0.42);
+    ctx.quadraticCurveTo(-bodyW * 0.55 - tailLen * 0.55, -bodyH * 0.5 + wig,
+                         -bodyW * 0.55 - tailLen, wig2);
+    ctx.quadraticCurveTo(-bodyW * 0.55 - tailLen * 0.55, bodyH * 0.55 + wig,
+                         -bodyW * 0.55, bodyH * 0.46);
+    ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = 0.35;
+    ctx.fillStyle = "#cfe8b8";
+    ctx.beginPath();
+    ctx.moveTo(-bodyW * 0.55, -bodyH * 0.2);
+    ctx.quadraticCurveTo(-bodyW * 0.55 - tailLen * 0.6, -bodyH * 0.34 + wig,
+                         -bodyW * 0.55 - tailLen * 0.94, wig2);
+    ctx.quadraticCurveTo(-bodyW * 0.55 - tailLen * 0.6, bodyH * 0.1 + wig,
+                         -bodyW * 0.55, bodyH * 0.14);
+    ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  /* vzdálené nohy (tmavší) */
+  if (m.hind > 0.05) {
+    ctx.globalAlpha = 0.75;
+    drawLeg(-bodyW * 0.34, bodyH * 0.3, s * 0.95 * m.hind, frog.kick + Math.PI, darkCol, darkCol, true);
+    ctx.globalAlpha = 1;
+  }
+  if (m.front > 0.05) {
+    ctx.globalAlpha = 0.75;
+    drawLeg(bodyW * 0.42, bodyH * 0.34, s * 0.52 * m.front, frog.kick + Math.PI * 0.8, darkCol, darkCol, false);
+    ctx.globalAlpha = 1;
+  }
+
+  /* tělo */
+  var bodyGrad = ctx.createLinearGradient(0, -bodyH, 0, bodyH);
+  bodyGrad.addColorStop(0, mixColor([112, 120, 74], [110, 205, 118], m.frog));
+  bodyGrad.addColorStop(0.55, bodyCol);
+  bodyGrad.addColorStop(1, darkCol);
+  ctx.fillStyle = bodyGrad;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, bodyW, bodyH, -0.06, 0, 6.29);
+  ctx.fill();
+  /* bříško */
+  ctx.fillStyle = bellyCol;
+  ctx.globalAlpha = lerp(0.35, 0.95, m.frog);
+  ctx.beginPath();
+  ctx.ellipse(bodyW * 0.14, bodyH * 0.42, bodyW * 0.68, bodyH * 0.52, -0.05, 0, 6.29);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+  /* skvrny na zádech žáby */
+  if (m.frog > 0.3) {
+    ctx.fillStyle = "rgba(34,110,58," + (0.5 * m.frog) + ")";
+    var spots = [[-0.42,-0.5,0.17],[-0.05,-0.68,0.13],[0.3,-0.55,0.11],[-0.62,-0.18,0.12],[0.08,-0.34,0.1]];
+    for (var si2 = 0; si2 < spots.length; si2++) {
+      ctx.beginPath();
+      ctx.ellipse(spots[si2][0] * bodyW, spots[si2][1] * bodyH,
+                  spots[si2][2] * s, spots[si2][2] * s * 0.7, 0.4, 0, 6.29);
+      ctx.fill();
+    }
+  }
+  /* žaberní oblouček pulce */
+  if (m.frog < 0.6) {
+    ctx.strokeStyle = "rgba(50,56,34," + (0.55 * (1 - m.frog)) + ")";
+    ctx.lineWidth = Math.max(2, s * 0.06); ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.arc(bodyW * 0.28, 0, bodyH * 0.72, -1.05, 1.05);
+    ctx.stroke();
+  }
+
+  /* blízké nohy */
+  if (m.hind > 0.05) {
+    /* stehno jako plná kapka */
+    ctx.fillStyle = bodyCol;
+    ctx.save();
+    ctx.translate(-bodyW * 0.4, bodyH * 0.28);
+    ctx.rotate(0.5 + kickSin * 0.22);
+    ctx.beginPath(); ctx.ellipse(-s * 0.2 * m.hind, s * 0.12 * m.hind, s * 0.42 * m.hind, s * 0.24 * m.hind, 0.5, 0, 6.29); ctx.fill();
+    ctx.restore();
+    drawLeg(-bodyW * 0.36, bodyH * 0.36, s * 1.02 * m.hind, frog.kick, bodyCol, darkCol, true);
+  }
+  if (m.front > 0.05) {
+    drawLeg(bodyW * 0.5, bodyH * 0.4, s * 0.56 * m.front, frog.kick + 0.6, bodyCol, darkCol, false);
+  }
+
+  /* oko */
+  var eyeX = bodyW * lerp(0.52, 0.44, m.frog);
+  var eyeY = -bodyH * lerp(0.34, 0.88, m.frog);
+  var eyeR = s * lerp(0.13, 0.21, m.frog);
+  if (m.frog > 0.25) {
+    ctx.fillStyle = bodyCol;
+    ctx.beginPath(); ctx.arc(eyeX, eyeY + eyeR * 0.35, eyeR * 1.28, 0, 6.29); ctx.fill();
+  }
+  if (frog.blink > 0) {
+    ctx.strokeStyle = "#22331c"; ctx.lineWidth = Math.max(2.4, s * 0.06); ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(eyeX - eyeR, eyeY); ctx.quadraticCurveTo(eyeX, eyeY + eyeR * 0.5, eyeX + eyeR, eyeY); ctx.stroke();
+  } else {
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(eyeX, eyeY, eyeR, 0, 6.29); ctx.fill();
+    ctx.fillStyle = mixColor([60, 48, 30], [240, 180, 40], m.frog);
+    ctx.beginPath(); ctx.arc(eyeX + eyeR * 0.22, eyeY, eyeR * 0.72, 0, 6.29); ctx.fill();
+    ctx.fillStyle = "#16210f";
+    ctx.beginPath(); ctx.ellipse(eyeX + eyeR * 0.3, eyeY, eyeR * 0.4, eyeR * 0.52, 0, 0, 6.29); ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(eyeX + eyeR * 0.42, eyeY - eyeR * 0.3, eyeR * 0.2, 0, 6.29); ctx.fill();
+  }
+  /* druhé oko žáby (náznak vzadu) */
+  if (m.frog > 0.55) {
+    ctx.fillStyle = darkCol;
+    ctx.beginPath(); ctx.arc(eyeX - s * 0.34, eyeY + s * 0.05, eyeR * 0.95, 0, 6.29); ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(eyeX - s * 0.34, eyeY + s * 0.02, eyeR * 0.72, 0, 6.29); ctx.fill();
+    ctx.fillStyle = "#16210f";
+    ctx.beginPath(); ctx.arc(eyeX - s * 0.3, eyeY + s * 0.02, eyeR * 0.36, 0, 6.29); ctx.fill();
+  }
+  /* tvářička */
+  if (m.frog > 0.4) {
+    ctx.fillStyle = "rgba(247,168,196," + (0.65 * m.frog) + ")";
+    ctx.beginPath(); ctx.ellipse(bodyW * 0.62, bodyH * 0.08, s * 0.15, s * 0.1, 0, 0, 6.29); ctx.fill();
+  }
+  /* pusa */
+  var mouthX = bodyW * 0.86, mouthY = bodyH * 0.14;
+  if (frog.mouthOpen > 0) {
+    ctx.fillStyle = "#7c2d3e";
+    ctx.beginPath(); ctx.ellipse(mouthX, mouthY, s * 0.17, s * 0.15, 0, 0, 6.29); ctx.fill();
+    ctx.fillStyle = "#f49ac1";
+    ctx.beginPath(); ctx.ellipse(mouthX, mouthY + s * 0.07, s * 0.11, s * 0.07, 0, 0, 6.29); ctx.fill();
+  } else {
+    ctx.strokeStyle = mixColor([50, 56, 34], [29, 80, 44], m.frog);
+    ctx.lineWidth = Math.max(2.4, s * 0.055); ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.arc(bodyW * 0.55, -bodyH * 0.08, bodyW * 0.42, 0.25, 1.25);
+    ctx.stroke();
+  }
+  /* nosní dírka */
+  ctx.fillStyle = "rgba(30,50,30,0.6)";
+  ctx.beginPath(); ctx.arc(bodyW * 0.8, -bodyH * 0.28, Math.max(1.6, s * 0.035), 0, 6.29); ctx.fill();
+
+  ctx.restore();
+}
+
+
+/* ---------------- úkryty a predátor – kreslení ---------------- */
+function drawShelterBack() {
+  var zones = shelterZones();
+  var active = predatorActive();
+  var t = G.time;
+  var i, z;
+  /* zvýrazňující kruhy kolem úkrytů */
+  for (i = 0; i < zones.length; i++) {
+    z = zones[i];
+    var pulse = active ? (1 + Math.sin(t * 6 + i * 1.4) * 0.07) : 1;
+    ctx.save();
+    ctx.setLineDash([12, 9]);
+    ctx.lineDashOffset = active ? -t * 46 : 0;
+    ctx.strokeStyle = active ? "rgba(255,217,77,0.98)" : "rgba(255,255,255,0.42)";
+    ctx.lineWidth = active ? 6 : 3.5;
+    ctx.beginPath();
+    ctx.ellipse(z.x, z.y, z.r * pulse, z.r * 0.82 * pulse, 0, 0, 6.29);
+    ctx.stroke();
+    if (active) {
+      ctx.strokeStyle = "rgba(232,62,43,0.85)";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.ellipse(z.x, z.y, z.r * pulse + 6, z.r * 0.82 * pulse + 6, 0, 0, 6.29);
+      ctx.stroke();
+      ctx.fillStyle = "rgba(255,217,77,0.13)";
+      ctx.beginPath();
+      ctx.ellipse(z.x, z.y, z.r * pulse, z.r * 0.82 * pulse, 0, 0, 6.29);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  /* dutý kmen u dna */
+  z = zones[2];
+  var logW = z.r * 1.9, logH = 58;
+  var logY = groundY - logH + 14;
+  ctx.fillStyle = "rgba(20,60,50,0.28)";
+  ctx.beginPath(); ctx.ellipse(z.x, groundY + 12, logW * 0.54, 12, 0, 0, 6.29); ctx.fill();
+  var logGrad = ctx.createLinearGradient(0, logY, 0, logY + logH);
+  logGrad.addColorStop(0, "#a9743f"); logGrad.addColorStop(0.55, "#8a5a33"); logGrad.addColorStop(1, "#6e4525");
+  ctx.fillStyle = logGrad;
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(z.x - logW / 2, logY, logW, logH, 26);
+  else ctx.rect(z.x - logW / 2, logY, logW, logH);
+  ctx.fill();
+  /* kůra – čáry */
+  ctx.strokeStyle = "rgba(90,55,28,0.65)"; ctx.lineWidth = 3; ctx.lineCap = "round";
+  for (i = 0; i < 4; i++) {
+    var ly = logY + 12 + i * 13;
+    ctx.beginPath();
+    ctx.moveTo(z.x - logW / 2 + 16, ly);
+    ctx.quadraticCurveTo(z.x, ly + Math.sin(i * 2.2) * 4, z.x + logW / 2 - 16, ly);
+    ctx.stroke();
+  }
+  /* dutina – tmavý otvor uprostřed */
+  ctx.fillStyle = "#3a2413";
+  ctx.beginPath(); ctx.ellipse(z.x, z.y + 2, z.r * 0.62, 25, 0, 0, 6.29); ctx.fill();
+  ctx.fillStyle = "#241407";
+  ctx.beginPath(); ctx.ellipse(z.x, z.y + 3, z.r * 0.5, 19, 0, 0, 6.29); ctx.fill();
+  ctx.strokeStyle = "#c99a63"; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.ellipse(z.x, z.y + 2, z.r * 0.62, 25, 0, 0, 6.29); ctx.stroke();
+  /* mech na kmeni */
+  ctx.fillStyle = "#57b368";
+  for (i = 0; i < 6; i++) {
+    var mx = z.x - logW / 2 + 18 + i * (logW - 36) / 5;
+    ctx.beginPath(); ctx.ellipse(mx, logY + 3 + Math.sin(i * 1.7) * 2, 15, 7, 0, 0, 6.29); ctx.fill();
+  }
+  /* letokruhy na konci kmene */
+  ctx.strokeStyle = "rgba(201,154,99,0.8)"; ctx.lineWidth = 2.4;
+  ctx.beginPath(); ctx.ellipse(z.x - logW / 2 + 10, logY + logH / 2, 7, 17, 0, 0, 6.29); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(z.x + logW / 2 - 10, logY + logH / 2, 7, 17, 0, 0, 6.29); ctx.stroke();
+
+  /* husté rákosí vpravo – stonky pod vodou */
+  z = zones[1];
+  for (i = -4; i <= 4; i++) {
+    var rx = z.x + i * 13 + Math.sin(i * 2.6) * 4;
+    var sway = Math.sin(t * 1.05 + i * 0.8) * 9;
+    ctx.strokeStyle = i % 2 ? "#3f9250" : "#54ad63";
+    ctx.lineWidth = 6; ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(rx, groundY + 8);
+    ctx.quadraticCurveTo(rx + sway * 0.4, (surfY + groundY) / 2, rx + sway, surfY - 6);
+    ctx.stroke();
+    ctx.fillStyle = "#6fc47e";
+    ctx.beginPath();
+    ctx.ellipse(rx + (i % 2 ? 11 : -11), z.y + Math.sin(i * 3.1) * 34, 13, 5, i % 2 ? -0.55 : 0.55, 0, 6.29);
+    ctx.fill();
+  }
+}
+function drawShelterFront() {
+  var zones = shelterZones();
+  var active = predatorActive();
+  var t = G.time;
+  /* velký leknín – stříška úkrytu nad pulcem */
+  var z = zones[0];
+  var py = surfY + Math.sin(t * 1.6) * 2.4;
+  var r = z.r * 1.02;
+  ctx.fillStyle = "rgba(20,90,80,0.3)";
+  ctx.beginPath(); ctx.ellipse(z.x, py + 7, r, r * 0.3, 0, 0, 6.29); ctx.fill();
+  ctx.fillStyle = "#35854a";
+  ctx.beginPath();
+  ctx.moveTo(z.x, py);
+  ctx.ellipse(z.x, py, r, r * 0.34, 0, 0.45, 5.9);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#4cab62";
+  ctx.beginPath();
+  ctx.moveTo(z.x, py - 3);
+  ctx.ellipse(z.x, py - 3, r * 0.86, r * 0.28, 0, 0.5, 5.85);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = "rgba(29,107,60,0.6)"; ctx.lineWidth = 2;
+  for (var v = 0; v < 6; v++) {
+    var a = 0.8 + v * 0.95;
+    ctx.beginPath(); ctx.moveTo(z.x, py - 3);
+    ctx.lineTo(z.x + Math.cos(a) * r * 0.82, py - 3 + Math.sin(a) * r * 0.26);
+    ctx.stroke();
+  }
+  /* květ na leknínu */
+  var fx = z.x + r * 0.4, fy = py - 10;
+  ctx.fillStyle = "#f7a8c4";
+  for (var p = 0; p < 5; p++) {
+    var pa = -Math.PI / 2 + (p - 2) * 0.55;
+    ctx.beginPath();
+    ctx.ellipse(fx + Math.cos(pa) * 8, fy + Math.sin(pa) * 6, 6.5, 10, pa + Math.PI / 2, 0, 6.29);
+    ctx.fill();
+  }
+  ctx.fillStyle = "#ffd94d";
+  ctx.beginPath(); ctx.arc(fx, fy, 4.6, 0, 6.29); ctx.fill();
+
+  /* nápisy ÚKRYT + šipky při varování */
+  var labels = [
+    { x: zones[0].x, y: surfY - 24 },
+    { x: clamp(zones[1].x, 52, W - 52), y: zones[1].y - zones[1].r - 18 },
+    { x: zones[2].x, y: groundY - 82 }
+  ];
+  ctx.textAlign = "center";
+  for (var i = 0; i < labels.length; i++) {
+    var lb = labels[i];
+    var bob = active ? Math.abs(Math.sin(t * 5 + i)) * 7 : 0;
+    if (active) {
+      ctx.fillStyle = "#e83e2b";
+      ctx.beginPath();
+      ctx.moveTo(lb.x - 13, lb.y - 34 - bob);
+      ctx.lineTo(lb.x + 13, lb.y - 34 - bob);
+      ctx.lineTo(lb.x, lb.y - 16 - bob);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#fffdf0"; ctx.lineWidth = 2.4; ctx.stroke();
+    }
+    var labelW = active ? 92 : 76;
+    ctx.fillStyle = active ? "#ffd94d" : "rgba(255,253,240,0.92)";
+    ctx.strokeStyle = active ? "#c22e18" : "rgba(23,61,42,0.8)";
+    ctx.lineWidth = active ? 3.4 : 2.6;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(lb.x - labelW / 2, lb.y - 15, labelW, 30, 15);
+    else ctx.rect(lb.x - labelW / 2, lb.y - 15, labelW, 30);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#173d2a";
+    ctx.font = "700 " + (active ? 19 : 16) + "px Fredoka, system-ui, sans-serif";
+    ctx.fillText("ÚKRYT", lb.x, lb.y + (active ? 7 : 6));
+  }
+}
+function drawPredator() {
+  var pr = predator;
+  if (pr.state === "idle") return;
+  var t = G.time;
+  var sc = stageScale() * clamp(W / 900, 0.85, 1.12);
+  var warn = pr.state === "warn";
+  ctx.save();
+  ctx.translate(pr.x, pr.y);
+  ctx.scale(pr.face * sc, sc);
+  if (warn) ctx.globalAlpha = 0.82;
+  var wag = Math.sin(t * (pr.state === "hunt" ? 11 : 7)) * 0.16;
+  var jaw = pr.state === "hunt" ? (0.16 + Math.sin(t * 6.5) * 0.13) : 0.05;
+
+  /* ocasní ploutev */
+  ctx.save();
+  ctx.translate(-88, 0); ctx.rotate(wag);
+  ctx.fillStyle = "#4d6b57";
+  ctx.beginPath();
+  ctx.moveTo(6, 0);
+  ctx.lineTo(-38, -34); ctx.quadraticCurveTo(-28, 0, -38, 34);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "rgba(140,175,140,0.55)";
+  ctx.beginPath();
+  ctx.moveTo(2, 0); ctx.lineTo(-30, -24); ctx.quadraticCurveTo(-22, 0, -30, 24);
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+
+  /* tělo štiky */
+  var bodyGrad = ctx.createLinearGradient(0, -34, 0, 34);
+  bodyGrad.addColorStop(0, "#5d7d5a");
+  bodyGrad.addColorStop(0.5, "#7d9b72");
+  bodyGrad.addColorStop(0.82, "#cfe0bd");
+  bodyGrad.addColorStop(1, "#eef3da");
+  ctx.fillStyle = bodyGrad;
+  ctx.beginPath();
+  ctx.moveTo(-96, 0);
+  ctx.quadraticCurveTo(-70, -30, -18, -33);
+  ctx.quadraticCurveTo(38, -35, 74, -17);
+  ctx.quadraticCurveTo(102, -7, 112, -2);
+  ctx.quadraticCurveTo(102, 7, 74, 17);
+  ctx.quadraticCurveTo(34, 34, -20, 32);
+  ctx.quadraticCurveTo(-72, 29, -96, 0);
+  ctx.fill();
+  /* skvrny */
+  ctx.fillStyle = "rgba(240,246,205,0.75)";
+  var spots = [[-62,-13,9],[-38,4,11],[-12,-16,8],[14,6,10],[36,-12,7],[-52,14,8],[2,17,7]];
+  for (var i = 0; i < spots.length; i++) {
+    ctx.beginPath();
+    ctx.ellipse(spots[i][0], spots[i][1], spots[i][2], spots[i][2] * 0.55, 0.3, 0, 6.29);
+    ctx.fill();
+  }
+  /* hřbetní a řitní ploutev vzadu */
+  ctx.fillStyle = "#546f52";
+  ctx.beginPath();
+  ctx.moveTo(-58, -24); ctx.quadraticCurveTo(-42, -46, -24, -30);
+  ctx.quadraticCurveTo(-40, -24, -58, -24); ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(-58, 24); ctx.quadraticCurveTo(-42, 46, -24, 30);
+  ctx.quadraticCurveTo(-40, 24, -58, 24); ctx.fill();
+  /* prsní ploutev */
+  ctx.save();
+  ctx.translate(34, 16); ctx.rotate(0.55 + Math.sin(t * 9) * 0.22);
+  ctx.fillStyle = "rgba(217,164,90,0.9)";
+  ctx.beginPath(); ctx.ellipse(-13, 8, 19, 8, 0.5, 0, 6.29); ctx.fill();
+  ctx.restore();
+  /* žaberní oblouk */
+  ctx.strokeStyle = "rgba(52,78,52,0.65)"; ctx.lineWidth = 4; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.arc(48, 0, 27, -1.05, 1.05); ctx.stroke();
+
+  /* tlama se zuby */
+  ctx.fillStyle = "#7c2d3e";
+  ctx.beginPath();
+  ctx.moveTo(66, -4);
+  ctx.lineTo(114, -3 - jaw * 34);
+  ctx.lineTo(114, 5 + jaw * 40);
+  ctx.lineTo(66, 8);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  var tooth;
+  for (tooth = 0; tooth < 5; tooth++) {
+    var tx = 76 + tooth * 8.6;
+    var topY = -3.6 - jaw * 30 + tooth * jaw * 2;
+    ctx.beginPath();
+    ctx.moveTo(tx, topY); ctx.lineTo(tx + 5, topY); ctx.lineTo(tx + 2.5, topY + 9);
+    ctx.closePath(); ctx.fill();
+    var botY = 5.6 + jaw * 36 - tooth * jaw * 2;
+    ctx.beginPath();
+    ctx.moveTo(tx + 2, botY); ctx.lineTo(tx + 7, botY); ctx.lineTo(tx + 4.5, botY - 8);
+    ctx.closePath(); ctx.fill();
+  }
+  /* čelisti přes zuby */
+  ctx.fillStyle = "#6d8a64";
+  ctx.beginPath();
+  ctx.moveTo(60, -14);
+  ctx.quadraticCurveTo(92, -16 - jaw * 30, 116, -5 - jaw * 36);
+  ctx.quadraticCurveTo(90, -6 - jaw * 18, 62, -4);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#a9bf92";
+  ctx.beginPath();
+  ctx.moveTo(60, 15);
+  ctx.quadraticCurveTo(92, 17 + jaw * 34, 116, 6 + jaw * 42);
+  ctx.quadraticCurveTo(90, 9 + jaw * 20, 62, 8);
+  ctx.closePath(); ctx.fill();
+
+  /* oko a zamračené obočí */
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath(); ctx.arc(56, -13, 9.5, 0, 6.29); ctx.fill();
+  ctx.fillStyle = "#e8a100";
+  ctx.beginPath(); ctx.arc(58, -13, 6.4, 0, 6.29); ctx.fill();
+  ctx.fillStyle = "#141c10";
+  ctx.beginPath(); ctx.arc(60, -13, 3.4, 0, 6.29); ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath(); ctx.arc(61.5, -15.5, 1.5, 0, 6.29); ctx.fill();
+  ctx.strokeStyle = "#33482f"; ctx.lineWidth = 5.5; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(44, -26); ctx.lineTo(68, -19); ctx.stroke();
+  ctx.restore();
+}
+
+function drawParticles() {
+  var i;
+  for (i = 0; i < bubbles.length; i++) {
+    var b = bubbles[i];
+    ctx.strokeStyle = "rgba(255,255,255,0.65)"; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 6.29); ctx.stroke();
+    ctx.fillStyle = "rgba(255,255,255,0.5)";
+    ctx.beginPath(); ctx.arc(b.x - b.r * 0.35, b.y - b.r * 0.35, b.r * 0.28, 0, 6.29); ctx.fill();
+  }
+  for (i = 0; i < particles.length; i++) {
+    var p = particles[i];
+    ctx.globalAlpha = clamp(1 - p.t / p.life, 0, 1);
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.29); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  ctx.textAlign = "center";
+  for (i = 0; i < floaters.length; i++) {
+    var f = floaters[i];
+    ctx.font = "700 " + (f.big ? 34 : 24) + "px Fredoka, system-ui, sans-serif";
+    ctx.globalAlpha = clamp(1 - f.t / (f.big ? 1.5 : 0.85), 0, 1);
+    ctx.lineWidth = f.big ? 6 : 4; ctx.strokeStyle = "rgba(23,61,42,0.9)";
+    ctx.strokeText(f.text, f.x, f.y);
+    ctx.fillStyle = f.red ? "#ff8a70" : "#ffd94d";
+    ctx.fillText(f.text, f.x, f.y);
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* ---------------- hlavní smyčka ---------------- */
+var lastTs = 0;
+function frame(ts) {
+  if (!GH_ACTIVE) { GH_RAF = 0; return; }
+  GH_RAF = requestAnimationFrame(frame);
+  if (!lastTs) lastTs = ts;
+  var dt = Math.min(0.05, (ts - lastTs) / 1000);
+  lastTs = ts;
+  if (G.mode !== "pause") update(dt);
+  else G.time += dt * 0.25;
+  drawScene();
+  drawShelterBack();
+  for (var i = 0; i < foods.length; i++) drawFood(foods[i]);
+  drawPredator();
+  drawFrog();
+  drawShelterFront();
+  drawParticles();
+}
+
+/* ---------------- start ---------------- */
+resize();
+frog.x = W * 0.5;
+frog.y = surfY + (groundY - surfY) * 0.45;
+pointer.x = frog.x; pointer.y = frog.y;
+refillFoods();
+updateSoundBtn();
+updateHUD();
+showMenu();
+/* smycku spousti open() pri otevreni v GameHillu */
+
+/* přístup pro ověření hry (audit) */
+window.__zabaGame = {
+  state: G, frog: frog, foods: function () { return foods; },
+  stages: STAGES, startPlay: startPlay, resetGame: resetGame, tryJump: tryJump,
+  predator: predator, triggerPredator: triggerPredator,
+  shelterZones: shelterZones, frogShelter: frogShelter
+};
+
+  return {
+    open: function(){ GH_ACTIVE = true; resize(); updateHUD();
+      if (!GH_RAF) { lastTs = 0; GH_RAF = requestAnimationFrame(frame); } },
+    close: function(){ GH_ACTIVE = false; pointer.active = false; keys = {};
+      saveGame();
+      if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch(e){} } }
+  };
+}
+</script>
+
+<script>
+/* ===== hra: Bludiště – cesta autem (přímo v dokumentu, vlastní shadow DOM,
+   aby se její styly nebily s ostatními hrami; hvězdy a postup
+   v localStorage pod klíčem bludiste-cesta-autem:hvezdy:v1) ===== */
+function initBludiste(GH_ROOT){
+  var GH_HOST = GH_ROOT.querySelector(".gh-host");
+  var GH_SHADOW = GH_HOST.attachShadow({ mode:"open" });
+  GH_SHADOW.innerHTML = "<style>\n  .gh-root{\n    --bg:#2e6b34; --bg2:#1f4d27; --panel:#fffaf0; --ink:#23401f; --muted:#5d7355;\n    --accent:#e4572e; --accent2:#f2a03d; --btn:#ffffff; --btn-ink:#23401f;\n    --shadow:0 10px 28px rgba(10,40,15,.35);\n  }\n  @media (prefers-color-scheme: dark){\n    .gh-root{ --bg:#173d1e; --bg2:#0f2c15; --panel:#fdf6e3; }\n  }\n  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}\n  .gh-root{\n    height:100%; margin:0; font-family:\"Baloo 2\", ui-rounded, system-ui, -apple-system, \"Segoe UI\", sans-serif;\n    background:radial-gradient(120% 120% at 50% 0%, var(--bg) 0%, var(--bg2) 100%);\n    color:var(--ink); overscroll-behavior:none;\n    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));\n  }\n  button{font-family:inherit; cursor:pointer; border:none; min-height:44px;}\n  button:focus-visible{outline:4px solid #ffd166; outline-offset:2px;}\n  .app{height:100%; display:flex; flex-direction:column; max-width:1200px; margin:0 auto;}\n\n  /* ---------- menu ---------- */\n  #menuView{flex:1; overflow-y:auto; padding:18px 16px 26px; display:flex; flex-direction:column; align-items:center;}\n  .menu-head{width:100%; max-width:900px; display:flex; align-items:flex-start; gap:12px;}\n  .menu-head .titles{flex:1; text-align:center; padding-left:56px;}\n  .menu-head h1{margin:2px 0 0; font-size:clamp(30px,6vw,46px); line-height:1.05; color:#fff; text-shadow:0 3px 0 rgba(0,0,0,.18); font-weight:800;}\n  .menu-head p{margin:4px 0 0; color:#dff3d2; font-size:clamp(16px,3.4vw,21px); font-weight:700;}\n  .icon-btn{\n    width:52px; height:52px; flex:0 0 auto; border-radius:16px; background:var(--btn); color:var(--btn-ink);\n    display:inline-flex; align-items:center; justify-content:center; box-shadow:0 4px 0 rgba(0,0,0,.22);\n  }\n  .icon-btn:active{transform:translateY(2px); box-shadow:0 2px 0 rgba(0,0,0,.22);}\n  .icon-btn svg{width:28px; height:28px;}\n  .cards{\n    width:100%; max-width:900px; margin-top:18px; display:grid; gap:14px;\n    grid-template-columns:repeat(2,1fr);\n  }\n  @media (min-width:760px){ .cards{grid-template-columns:repeat(3,1fr);} }\n  @media (min-width:1020px){ .cards{grid-template-columns:repeat(5,1fr);} }\n  .card{\n    background:var(--panel); border-radius:22px; padding:10px 10px 12px; text-align:center;\n    box-shadow:var(--shadow); color:var(--ink); display:flex; flex-direction:column; align-items:center; gap:2px;\n    transition:transform .15s ease;\n  }\n  .card:hover{transform:translateY(-3px);}\n  .card:active{transform:scale(.98);}\n  .card canvas{width:100%; aspect-ratio:1/1; border-radius:14px; display:block;}\n  .card .name{font-size:19px; font-weight:800; line-height:1.15; margin-top:6px;}\n  .card .level{font-size:15px; font-weight:700; color:var(--muted);}\n  .stars{display:inline-flex; gap:3px; margin-top:2px;}\n  .stars svg{width:24px; height:24px;}\n  .stars .on{fill:#ffb703; stroke:#d98a00; stroke-width:1.4;}\n  .stars .off{fill:#e6ddc8; stroke:#c9bc97; stroke-width:1.4;}\n  .menu-note{color:#cfe8bf; font-weight:700; margin-top:16px; font-size:16px; text-align:center;}\n\n  /* ---------- game ---------- */\n  #gameView{flex:1; display:none; flex-direction:column; min-height:0; position:relative;}\n  #gameView.open{display:flex;}\n  .topbar{\n    display:flex; align-items:center; gap:8px; padding:8px 10px 6px; max-width:1200px; width:100%; margin:0 auto;\n  }\n  .ven-btn{\n    background:var(--btn); color:var(--btn-ink); font-size:19px; font-weight:800; border-radius:16px;\n    padding:8px 16px 8px 10px; box-shadow:0 4px 0 rgba(0,0,0,.22); display:inline-flex; align-items:center; gap:2px;\n  }\n  .ven-btn:active{transform:translateY(2px); box-shadow:0 2px 0 rgba(0,0,0,.22);}\n  .map-title{flex:1; text-align:center; color:#fff; font-weight:800; font-size:clamp(18px,4vw,25px); line-height:1.1; text-shadow:0 2px 0 rgba(0,0,0,.2); min-width:0;}\n  .map-title .sub{display:block; font-size:14px; color:#dff3d2; font-weight:700;}\n  .topbar .icon-btn{width:48px; height:48px; border-radius:15px;}\n  .stage{flex:1; min-height:0; display:flex; align-items:center; justify-content:center; position:relative; padding:2px 6px;}\n  #gameCanvas{\n    display:block; border-radius:18px; box-shadow:var(--shadow); touch-action:none; background:#5da944;\n  }\n  .bottombar{display:flex; justify-content:center; padding:6px 12px 12px;}\n  .instruction{\n    background:var(--panel); color:var(--ink); border-radius:999px; padding:10px 20px 10px 14px;\n    font-size:clamp(17px,4vw,22px); font-weight:800; display:inline-flex; align-items:center; gap:10px;\n    box-shadow:0 5px 0 rgba(0,0,0,.22); max-width:100%; text-align:left; line-height:1.15;\n  }\n  .instruction svg{width:28px; height:28px; flex:0 0 auto;}\n  .instruction:active{transform:translateY(2px);}\n  @keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}\n  .instruction.wiggle{animation:wiggle .4s ease 2;}\n  @media (orientation:landscape) and (max-height:540px){\n    .bottombar{position:absolute; left:10px; bottom:8px; padding:0; z-index:5; max-width:52%; justify-content:flex-start;}\n    .instruction{font-size:17px; padding:8px 16px 8px 12px;}\n    .topbar{padding-top:5px;}\n  }\n\n  /* ---------- win overlay ---------- */\n  .win{\n    position:absolute; inset:0; display:none; align-items:center; justify-content:center; z-index:10;\n    background:rgba(18,48,20,.35); padding:16px;\n  }\n  .win.open{display:flex;}\n  .win-card{\n    background:var(--panel); border-radius:28px; padding:24px 26px 22px; text-align:center; max-width:420px; width:100%;\n    box-shadow:var(--shadow); animation:pop .45s cubic-bezier(.2,1.6,.4,1);\n  }\n  @keyframes pop{from{transform:scale(.6); opacity:0}to{transform:scale(1); opacity:1}}\n  .win-card .stars svg{width:56px; height:56px;}\n  .win-card h2{margin:8px 0 2px; font-size:34px; font-weight:800;}\n  .win-card p{margin:0 0 16px; font-size:19px; font-weight:700; color:var(--muted);}\n  .win-btns{display:flex; flex-direction:column; gap:10px;}\n  .big-btn{\n    font-size:21px; font-weight:800; border-radius:18px; padding:13px 18px; color:#fff;\n    background:linear-gradient(180deg,var(--accent2),var(--accent)); box-shadow:0 5px 0 #b23c17;\n  }\n  .big-btn:active{transform:translateY(3px); box-shadow:0 2px 0 #b23c17;}\n  .big-btn.secondary{background:#fff; color:var(--ink); box-shadow:0 5px 0 #d8cdb2;}\n  .big-btn.secondary:active{box-shadow:0 2px 0 #d8cdb2;}\n  @media (prefers-reduced-motion: reduce){\n    .win-card,.instruction.wiggle{animation:none;}\n    .card{transition:none;}\n  }\n  .menu-head .titles{padding-left:0;}\n  .menu-ven{flex:0 0 auto;}\n\n</style>\n<div class=\"gh-root\">\n<div class=\"app\">\n\n  <!-- MENU -->\n  <section id=\"menuView\" aria-label=\"Výběr mapy\">\n    <div class=\"menu-head\">\n      <button class=\"ven-btn menu-ven\" id=\"menuVenBtn\" aria-label=\"Ven do Předškoláka v GameHillu\">‹ Ven</button>\n      <div class=\"titles\">\n        <h1>Bludiště</h1>\n        <p>Vyber si mapu a dovez auto do cíle.</p>\n      </div>\n      <button class=\"icon-btn\" id=\"menuSoundBtn\" aria-label=\"Zapnout nebo vypnout hlas\"></button>\n    </div>\n    <div class=\"cards\" id=\"cards\"></div>\n    <p class=\"menu-note\">Táhni auto prstem po silnici až k červené šipce.</p>\n  </section>\n\n  <!-- GAME -->\n  <section id=\"gameView\" aria-label=\"Hra\">\n    <div class=\"topbar\">\n      <button class=\"ven-btn\" id=\"venBtn\" aria-label=\"Ven na výběr mapy\">\n        <svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" aria-hidden=\"true\"><path d=\"M15 5l-7 7 7 7\" stroke=\"currentColor\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>\n        Ven\n      </button>\n      <div class=\"map-title\"><span id=\"mapName\"></span><span class=\"sub\" id=\"mapLevel\"></span></div>\n      <button class=\"icon-btn\" id=\"hintBtn\" aria-label=\"Nápověda – ukázat cestu\">\n        <svg viewBox=\"0 0 24 24\" fill=\"none\" aria-hidden=\"true\"><path d=\"M9 18h6M10 21h4\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><path d=\"M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.3 2.2h4.6c.2-.9.6-1.6 1.3-2.2A6 6 0 0 0 12 3Z\" fill=\"#ffd166\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/></svg>\n      </button>\n      <button class=\"icon-btn\" id=\"restartBtn\" aria-label=\"Začít mapu znovu\">\n        <svg viewBox=\"0 0 24 24\" fill=\"none\" aria-hidden=\"true\"><path d=\"M20 12a8 8 0 1 1-2.3-5.6M20 3v5h-5\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>\n      </button>\n      <button class=\"icon-btn\" id=\"gameSoundBtn\" aria-label=\"Zapnout nebo vypnout hlas\"></button>\n    </div>\n\n    <div class=\"stage\" id=\"stage\">\n      <canvas id=\"gameCanvas\" tabindex=\"0\" role=\"img\"\n        aria-label=\"Mapa bludiště. Táhněte auto prstem po silnici od startu vlevo nahoře k cíli vpravo dole.\"></canvas>\n      <div class=\"win\" id=\"winOverlay\">\n        <div class=\"win-card\">\n          <div class=\"stars\" id=\"winStars\"></div>\n          <h2 id=\"winTitle\">Výborně!</h2>\n          <p id=\"winText\">Auto dojelo do cíle.</p>\n          <div class=\"win-btns\">\n            <button class=\"big-btn\" id=\"nextBtn\">Další mapa</button>\n            <button class=\"big-btn secondary\" id=\"againBtn\">Hrát znovu</button>\n            <button class=\"big-btn secondary\" id=\"mapsBtn\">Všechny mapy</button>\n          </div>\n        </div>\n      </div>\n    </div>\n\n    <div class=\"bottombar\">\n      <button class=\"instruction\" id=\"instructionBtn\" aria-live=\"polite\">\n        <svg viewBox=\"0 0 24 24\" fill=\"none\" aria-hidden=\"true\"><path d=\"M4 9v6h4l5 4V5L8 9H4Z\" fill=\"currentColor\"/><path d=\"M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>\n        <span id=\"instructionText\">Táhni auto prstem po silnici až k červené šipce.</span>\n      </button>\n    </div>\n  </section>\n</div>\n\n</div>";
+  var GH_CONTAINER = GH_SHADOW.querySelector(".gh-root");
+  var GH_EXIT = function(){ var b = GH_ROOT.querySelector(".play-back"); if (b) b.click(); };
+  var GH_ACTIVE = false, GH_RAF = 0;
+  var document = {
+    body: GH_CONTAINER,
+    documentElement: GH_CONTAINER,
+    getElementById: function(id){ return GH_SHADOW.getElementById(id); },
+    querySelector: function(s){ return GH_SHADOW.querySelector(s); },
+    querySelectorAll: function(s){ return GH_SHADOW.querySelectorAll(s); },
+    createElement: function(t){ return window.document.createElement(t); },
+    createElementNS: function(ns,t){ return window.document.createElementNS(ns,t); },
+    createTextNode: function(t){ return window.document.createTextNode(t); },
+    addEventListener: function(t,f,o){ window.document.addEventListener(t,f,o); },
+    fonts: window.document.fonts
+  };
+
+"use strict";
+/* ============================================================
+   Bludiště – cesta autem
+   Vlastní mapy: přehledné široké silnice jako na pracovním listu,
+   krajina s objemem (stíny, střechy, koruny stromů, řeka s mosty)
+   jako pohled šikmo shora. Auto jede jen po silnici.
+   ============================================================ */
+
+/* ---------- mapy: uzly, hrany, řeka (souřadnice 0–1000) ---------- */
+var MAPS = [
+{
+  id:"lesni", name:"Lesní cesta", level:"Lehká", seed:11, houses:5, trees:30,
+  river:[[800,-30],[670,220],[510,410],[420,660],[340,1030]],
+  nodes:{S:[80,130],A:[340,130],B:[340,380],C:[640,380],D:[640,170],E:[870,170],F:[870,470],
+         G:[600,700],H:[320,700],I:[320,880],Z:[900,890],X:[120,380],Y:[640,560],W:[760,830]},
+  edges:[["S","A"],["A","B"],["B","C"],["C","D"],["D","E"],["E","F"],["F","G"],["G","H"],["H","I"],["I","Z"],
+         ["B","X"],["C","Y"],["G","W"]],
+  start:"S", goal:"Z"
+},
+{
+  id:"reka", name:"Přes řeku", level:"Střední", seed:23, houses:6, trees:34,
+  river:[[120,-30],[260,200],[420,420],[560,700],[700,1030]],
+  nodes:{S:[80,110],A:[280,110],B:[280,320],C:[540,320],D:[540,120],E:[790,120],F:[790,360],
+         G:[600,580],H:[310,580],I:[310,800],J:[540,800],Z:[920,900],X:[110,320],Y:[520,450],W:[540,950]},
+  edges:[["S","A"],["A","B"],["B","C"],["C","D"],["D","E"],["E","F"],["F","G"],["G","H"],["H","I"],["I","J"],["J","Z"],
+         ["B","X"],["C","Y"],["J","W"],["D","F"]],
+  start:"S", goal:"Z"
+},
+{
+  id:"vesnicka", name:"Vesnička", level:"Střední", seed:37, houses:9, trees:30,
+  river:[[-30,700],[240,620],[500,720],[760,620],[1030,720]],
+  nodes:{S:[80,100],A:[280,100],B:[280,280],C:[480,280],D:[480,100],E:[700,100],F:[700,300],
+         G:[900,300],H:[900,540],I:[660,540],J:[660,760],K:[420,760],L:[420,540],M:[200,540],
+         N:[200,780],P:[480,900],Z:[920,900],X:[100,280],Y:[480,450],W:[880,100],Q:[80,900]},
+  edges:[["S","A"],["A","B"],["B","C"],["C","D"],["D","E"],["E","F"],["F","G"],["G","H"],["H","I"],["I","J"],
+         ["J","K"],["K","L"],["L","M"],["M","N"],["N","P"],["P","Z"],
+         ["L","I"],["B","X"],["C","Y"],["E","W"],["N","Q"]],
+  start:"S", goal:"Z"
+},
+{
+  id:"velke", name:"Velké bludiště", level:"Těžká", seed:41, houses:7, trees:36,
+  river:[[360,-30],[500,230],[640,470],[780,730],[870,1030]],
+  nodes:{S:[80,110],A:[300,110],B:[300,330],C:[500,330],D:[500,110],E:[800,110],F:[800,330],
+         G:[620,540],H:[380,540],I:[140,540],J:[140,770],K:[360,750],L:[640,750],M:[880,640],
+         Z:[940,880],X:[110,330],Y:[520,460],W:[920,330],V:[350,660],U:[140,930],T:[640,920]},
+  edges:[["S","A"],["A","B"],["B","C"],["C","D"],["D","E"],["E","F"],["F","G"],["G","H"],["H","I"],["I","J"],
+         ["J","K"],["K","L"],["L","M"],["M","Z"],
+         ["B","X"],["C","Y"],["F","W"],["H","V"],["J","U"],["L","T"],["D","F"]],
+  start:"S", goal:"Z"
+},
+{
+  id:"mistrovska", name:"Mistrovská cesta", level:"Mistrovská", seed:53, houses:8, trees:38,
+  river:[[-30,820],[220,730],[460,830],[700,730],[1020,830]],
+  nodes:{S:[70,110],A:[300,110],B:[300,300],C:[520,300],D:[520,110],E:[760,110],F:[760,300],
+         G:[540,490],H:[320,490],I:[110,490],J:[110,690],K:[340,690],L:[560,690],M:[790,690],
+         Mb:[790,860],Z:[930,900],X:[110,300],W:[920,300],Y:[520,600],U:[110,880],V:[340,880],
+         N:[790,500],O:[920,500]},
+  edges:[["S","A"],["A","B"],["B","C"],["C","D"],["D","E"],["E","F"],["F","G"],["G","H"],["H","I"],["I","J"],
+         ["J","K"],["K","L"],["L","M"],["M","Mb"],["Mb","Z"],
+         ["C","G"],["H","K"],["B","X"],["F","W"],["G","Y"],["J","U"],["K","V"],["M","N"],["N","O"]],
+  start:"S", goal:"Z"
+}
+];
+
+/* ---------- pomocné funkce ---------- */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function dist(x1,y1,x2,y2){var dx=x2-x1,dy=y2-y1;return Math.sqrt(dx*dx+dy*dy);}
+function distToSeg(px,py,x1,y1,x2,y2){
+  var dx=x2-x1,dy=y2-y1,L=dx*dx+dy*dy;
+  var t=L?Math.max(0,Math.min(1,((px-x1)*dx+(py-y1)*dy)/L)):0;
+  return dist(px,py,x1+t*dx,y1+t*dy);
+}
+function angleLerp(a,b,t){
+  var d=(b-a)%(Math.PI*2);
+  if(d>Math.PI)d-=Math.PI*2; if(d<-Math.PI)d+=Math.PI*2;
+  return a+d*t;
+}
+var STAR_PATH="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4L12 17.4l-5.8 3-1.1-6.4L.4 9.4l6.5-.9Z";
+function starsHTML(n){
+  var s="";
+  for(var i=0;i<3;i++) s+='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="'+(i<n?"on":"off")+'" d="'+STAR_PATH+'"/></svg>';
+  return s;
+}
+var SPEAKER_ON='<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+var SPEAKER_OFF='<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+
+/* ---------- hlas ---------- */
+var soundOn=true, czechVoice=null;
+function pickVoice(){
+  if(!("speechSynthesis" in window)) return;
+  var vs=window.speechSynthesis.getVoices();
+  for(var i=0;i<vs.length;i++){ if(vs[i].lang && vs[i].lang.toLowerCase().indexOf("cs")===0){czechVoice=vs[i];return;} }
+}
+if("speechSynthesis" in window){ pickVoice(); window.speechSynthesis.onvoiceschanged=pickVoice; }
+function speak(text){
+  if(!soundOn || !GH_ACTIVE || !("speechSynthesis" in window)) return;
+  try{
+    window.speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(text);
+    u.lang="cs-CZ"; if(czechVoice)u.voice=czechVoice;
+    u.rate=0.95; u.pitch=1.05;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+/* ---------- sestavení mapy: vzorky silnic, graf, krajina ---------- */
+function smoothRiverPoints(pts){
+  /* kvadratické vyhlazení přes středy úseků -> husté body */
+  var out=[pts[0]];
+  for(var i=1;i<pts.length-1;i++){
+    var mx=(pts[i][0]+pts[i+1][0])/2, my=(pts[i][1]+pts[i+1][1])/2;
+    var x0=out[out.length-1][0], y0=out[out.length-1][1];
+    for(var t=0.125;t<=1.001;t+=0.125){
+      var mt=1-t;
+      out.push([mt*mt*x0+2*mt*t*pts[i][0]+t*t*mx, mt*mt*y0+2*mt*t*pts[i][1]+t*t*my]);
+    }
+  }
+  out.push(pts[pts.length-1]);
+  return out;
+}
+
+function buildMap(def){
+  var rng=mulberry32(def.seed*7919+13);
+  var samples=[], adj=[], nodeSample={}, edgeSamples=[];
+  function addSample(x,y,node){
+    samples.push({x:x,y:y,node:node||null,dir:0});
+    adj.push([]);
+    return samples.length-1;
+  }
+  function connect(a,b){
+    var L=dist(samples[a].x,samples[a].y,samples[b].x,samples[b].y);
+    for(var i=0;i<adj[a].length;i++) if(adj[a][i].to===b) return;
+    adj[a].push({to:b,len:L}); adj[b].push({to:a,len:L});
+  }
+  def.edges.forEach(function(e,ei){
+    var p0=def.nodes[e[0]], p1=def.nodes[e[1]];
+    var mx=(p0[0]+p1[0])/2, my=(p0[1]+p1[1])/2;
+    var dx=p1[0]-p0[0], dy=p1[1]-p0[1], len=Math.sqrt(dx*dx+dy*dy);
+    var hash=0; var key=e[0]+e[1]+def.seed;
+    for(var i=0;i<key.length;i++) hash=(hash*31+key.charCodeAt(i))|0;
+    var off=Math.min(30,len*0.13)*((hash&1)?1:-1);
+    var cx=mx+(-dy/len)*off, cy=my+(dx/len)*off;
+    var n=Math.max(2,Math.round(len/14));
+    var idxs=[];
+    for(var k=0;k<=n;k++){
+      var t=k/n, mt=1-t;
+      var x=mt*mt*p0[0]+2*mt*t*cx+t*t*p1[0];
+      var y=mt*mt*p0[1]+2*mt*t*cy+t*t*p1[1];
+      var idx;
+      if(k===0){ if(nodeSample[e[0]]===undefined) nodeSample[e[0]]=addSample(p0[0],p0[1],e[0]); idx=nodeSample[e[0]]; }
+      else if(k===n){ if(nodeSample[e[1]]===undefined) nodeSample[e[1]]=addSample(p1[0],p1[1],e[1]); idx=nodeSample[e[1]]; }
+      else idx=addSample(x,y,null);
+      /* tečna */
+      var tx=2*mt*(cx-p0[0])+2*t*(p1[0]-cx), ty=2*mt*(cy-p0[1])+2*t*(p1[1]-cy);
+      samples[idx].dir=Math.atan2(ty,tx);
+      if(idxs.length) connect(idxs[idxs.length-1],idx);
+      idxs.push(idx);
+    }
+    edgeSamples.push(idxs);
+  });
+
+  var degree={};
+  def.edges.forEach(function(e){degree[e[0]]=(degree[e[0]]||0)+1;degree[e[1]]=(degree[e[1]]||0)+1;});
+  var deadEnds={};
+  Object.keys(degree).forEach(function(id){
+    if(degree[id]===1 && id!==def.start && id!==def.goal) deadEnds[nodeSample[id]]=true;
+  });
+
+  var riverPts=smoothRiverPoints(def.river);
+  function distToRiver(x,y){
+    var m=1e9;
+    for(var i=0;i<riverPts.length-1;i++){
+      var d=distToSeg(x,y,riverPts[i][0],riverPts[i][1],riverPts[i+1][0],riverPts[i+1][1]);
+      if(d<m)m=d;
+    }
+    return m;
+  }
+  function distToRoad(x,y){
+    var m=1e9;
+    for(var i=0;i<samples.length;i+=2){
+      var d=dist(x,y,samples[i].x,samples[i].y);
+      if(d<m)m=d;
+    }
+    return m;
+  }
+
+  /* mosty tam, kde silnice kříží řeku */
+  var bridges=[];
+  samples.forEach(function(s){
+    if(distToRiver(s.x,s.y)<24){
+      for(var i=0;i<bridges.length;i++) if(dist(s.x,s.y,bridges[i].x,bridges[i].y)<110) return;
+      bridges.push({x:s.x,y:s.y,dir:s.dir});
+    }
+  });
+
+  /* krajina: domečky, stromy, keře, kameny, květiny, travní skvrny */
+  var startP=def.nodes[def.start], goalP=def.nodes[def.goal];
+  var objects=[];
+  function place(count,roadMin,riverMin,objMin,make,box){
+    box=box||[55,945,55,945];
+    var placed=0,tries=0;
+    while(placed<count && tries<count*60){
+      tries++;
+      var x=box[0]+rng()*(box[1]-box[0]), y=box[2]+rng()*(box[3]-box[2]);
+      if(distToRoad(x,y)<roadMin) continue;
+      if(distToRiver(x,y)<riverMin) continue;
+      if(dist(x,y,startP[0],startP[1])<150||dist(x,y,goalP[0],goalP[1])<150) continue;
+      var ok=true;
+      for(var i=0;i<objects.length;i++){
+        if(dist(x,y,objects[i].x,objects[i].y)<Math.max(objMin,objects[i].r+34)){ok=false;break;}
+      }
+      if(!ok) continue;
+      objects.push(make(x,y)); placed++;
+    }
+  }
+  var roofColors=["#c94f38","#e07b39","#8a5a3b","#4f7fa8","#b23a48","#d9a441"];
+  var wallColors=["#fdf3d8","#fbe3c2","#f6d7d7","#e3eef7","#fff8ea"];
+  place(def.houses,108,100,150,function(x,y){
+    return {type:"house",x:x,y:y,r:52,s:0.85+rng()*0.4,
+      roof:roofColors[(rng()*roofColors.length)|0],
+      wall:wallColors[(rng()*wallColors.length)|0], flip:rng()<0.5};
+  },[95,905,155,940]);
+  place(def.trees,64,60,58,function(x,y){
+    return {type:(rng()<0.42?"pine":"tree"),x:x,y:y,r:34,s:0.8+rng()*0.55, tone:rng()};
+  },[60,940,105,950]);
+  place(16,52,50,44,function(x,y){return {type:"bush",x:x,y:y,r:20,s:0.8+rng()*0.6,tone:rng()};});
+  place(7,50,64,50,function(x,y){return {type:"rock",x:x,y:y,r:18,s:0.8+rng()*0.7,tone:rng()};});
+  objects.sort(function(a,b){return a.y-b.y;});
+
+  var flowers=[];
+  for(var f=0;f<130;f++){
+    var fx=30+rng()*940, fy=30+rng()*940;
+    if(distToRoad(fx,fy)<44||distToRiver(fx,fy)<42) continue;
+    flowers.push({x:fx,y:fy,c:["#ffffff","#ffd166","#ff9fb2","#c39bd3"][(rng()*4)|0]});
+  }
+  var patches=[];
+  for(var p=0;p<26;p++) patches.push({x:rng()*1000,y:rng()*1000,rx:90+rng()*190,ry:50+rng()*110,light:rng()<0.5});
+
+  return {def:def,samples:samples,adj:adj,nodeSample:nodeSample,edgeSamples:edgeSamples,
+          deadEnds:deadEnds,riverPts:riverPts,bridges:bridges,objects:objects,
+          flowers:flowers,patches:patches,distToRiver:distToRiver};
+}
+var builtMaps=MAPS.map(buildMap);
+
+/* ---------- hledání cesty po silnicích (A*) ---------- */
+function findPath(map,from,to){
+  var n=map.samples.length;
+  var g=new Float64Array(n).fill(Infinity);
+  var came=new Int32Array(n).fill(-1);
+  var closed=new Uint8Array(n);
+  var goal=map.samples[to];
+  /* binární halda [f, idx] */
+  var heapF=[],heapI=[];
+  function push(f,i){heapF.push(f);heapI.push(i);var c=heapF.length-1;
+    while(c>0){var par=(c-1)>>1;if(heapF[par]<=heapF[c])break;
+      var tf=heapF[par];heapF[par]=heapF[c];heapF[c]=tf;
+      var ti=heapI[par];heapI[par]=heapI[c];heapI[c]=ti;c=par;}}
+  function pop(){var top=heapI[0];var lf=heapF.pop(),li=heapI.pop();
+    if(heapF.length){heapF[0]=lf;heapI[0]=li;var c=0;
+      for(;;){var l=2*c+1,r=l+1,m=c;
+        if(l<heapF.length&&heapF[l]<heapF[m])m=l;
+        if(r<heapF.length&&heapF[r]<heapF[m])m=r;
+        if(m===c)break;
+        var tf=heapF[m];heapF[m]=heapF[c];heapF[c]=tf;
+        var ti=heapI[m];heapI[m]=heapI[c];heapI[c]=ti;c=m;}}
+    return top;}
+  g[from]=0;
+  push(dist(map.samples[from].x,map.samples[from].y,goal.x,goal.y),from);
+  while(heapF.length){
+    var cur=pop();
+    if(cur===to) break;
+    if(closed[cur]) continue;
+    closed[cur]=1;
+    var nb=map.adj[cur];
+    for(var i=0;i<nb.length;i++){
+      var ng=g[cur]+nb[i].len;
+      if(ng<g[nb[i].to]){
+        g[nb[i].to]=ng; came[nb[i].to]=cur;
+        push(ng+dist(map.samples[nb[i].to].x,map.samples[nb[i].to].y,goal.x,goal.y),nb[i].to);
+      }
+    }
+  }
+  if(g[to]===Infinity) return null;
+  var path=[],c=to;
+  while(c!==-1){path.push(c);c=came[c];}
+  path.reverse();
+  return {idxs:path,length:g[to]};
+}
+function nearestSample(map,x,y){
+  var best=-1,bd=1e18;
+  for(var i=0;i<map.samples.length;i++){
+    var dx=map.samples[i].x-x,dy=map.samples[i].y-y,d=dx*dx+dy*dy;
+    if(d<bd){bd=d;best=i;}
+  }
+  return {idx:best,dist:Math.sqrt(bd)};
+}
+
+/* ---------- kreslení krajiny ---------- */
+function rr(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+}
+function drawTree(ctx,o){
+  var s=o.s;
+  ctx.fillStyle="rgba(20,60,20,.28)";
+  ctx.beginPath();ctx.ellipse(o.x+10*s,o.y+8*s,30*s,11*s,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#7a4a2b";
+  ctx.fillRect(o.x-5*s,o.y-16*s,10*s,22*s);
+  var greens=o.tone<0.5?["#2e7d32","#43a047","#66bb6a"]:["#357a38","#4c9a4c","#7cc47f"];
+  var blobs=[[0,-52,30],[-24,-34,22],[24,-34,22],[-12,-62,20],[14,-64,19],[0,-38,24]];
+  for(var i=0;i<blobs.length;i++){
+    ctx.fillStyle=greens[i%3];
+    ctx.beginPath();ctx.arc(o.x+blobs[i][0]*s,o.y+blobs[i][1]*s,blobs[i][2]*s,0,Math.PI*2);ctx.fill();
+  }
+  ctx.fillStyle="rgba(255,255,255,.16)";
+  ctx.beginPath();ctx.arc(o.x-10*s,o.y-62*s,13*s,0,Math.PI*2);ctx.fill();
+}
+function drawPine(ctx,o){
+  var s=o.s;
+  ctx.fillStyle="rgba(20,60,20,.28)";
+  ctx.beginPath();ctx.ellipse(o.x+9*s,o.y+7*s,26*s,10*s,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#6d4126";
+  ctx.fillRect(o.x-5*s,o.y-12*s,10*s,18*s);
+  var tiers=[[34,-8],[27,-34],[19,-58]];
+  for(var i=0;i<tiers.length;i++){
+    var w=tiers[i][0]*s, y=o.y+tiers[i][1]*s;
+    ctx.fillStyle=i%2?"#2f7a3d":"#276b34";
+    ctx.beginPath();
+    ctx.moveTo(o.x-w,y);ctx.lineTo(o.x+w,y);ctx.lineTo(o.x,y-38*s);ctx.closePath();ctx.fill();
+    ctx.fillStyle="rgba(255,255,255,.12)";
+    ctx.beginPath();
+    ctx.moveTo(o.x,y-38*s);ctx.lineTo(o.x+w,y);ctx.lineTo(o.x,y);ctx.closePath();ctx.fill();
+  }
+}
+function drawHouse(ctx,o){
+  var s=o.s, f=o.flip?-1:1;
+  var w=76*s,h=52*s,dx=26*s*f,dy=-18*s;
+  ctx.fillStyle="rgba(20,60,20,.30)";
+  ctx.beginPath();ctx.ellipse(o.x+12*s,o.y+10*s,58*s,16*s,0,0,Math.PI*2);ctx.fill();
+  /* boční stěna */
+  ctx.fillStyle=shade(o.wall,-28);
+  ctx.beginPath();
+  ctx.moveTo(o.x+w/2*f,o.y);ctx.lineTo(o.x+w/2*f+dx,o.y+dy);
+  ctx.lineTo(o.x+w/2*f+dx,o.y-h+dy);ctx.lineTo(o.x+w/2*f,o.y-h);ctx.closePath();ctx.fill();
+  /* přední stěna */
+  ctx.fillStyle=o.wall;
+  ctx.fillRect(o.x-w/2,o.y-h,w,h);
+  ctx.strokeStyle="rgba(90,60,30,.35)";ctx.lineWidth=2*s;
+  ctx.strokeRect(o.x-w/2,o.y-h,w,h);
+  /* střecha – přední plocha */
+  var rh=34*s, over=9*s;
+  ctx.fillStyle=o.roof;
+  ctx.beginPath();
+  ctx.moveTo(o.x-w/2-over,o.y-h);ctx.lineTo(o.x+w/2+over,o.y-h);
+  ctx.lineTo(o.x+w/2+over+dx,o.y-h+dy-rh*0.0);ctx.lineTo(o.x-w/2-over+dx,o.y-h+dy);
+  ctx.closePath();ctx.fill();
+  /* hřeben střechy */
+  ctx.fillStyle=shade(o.roof,26);
+  ctx.beginPath();
+  ctx.moveTo(o.x-w/2-over+dx,o.y-h+dy);ctx.lineTo(o.x+w/2+over+dx,o.y-h+dy);
+  ctx.lineTo(o.x+dx,o.y-h+dy-rh);ctx.closePath();ctx.fill();
+  ctx.fillStyle=shade(o.roof,-16);
+  ctx.beginPath();
+  ctx.moveTo(o.x-w/2-over,o.y-h);ctx.lineTo(o.x-w/2-over+dx,o.y-h+dy);
+  ctx.lineTo(o.x+dx,o.y-h+dy-rh);ctx.closePath();ctx.fill();
+  /* komín */
+  ctx.fillStyle="#9a6a52";
+  ctx.fillRect(o.x+dx*0.4+14*s*f,o.y-h+dy-rh+6*s,13*s,22*s);
+  /* dveře a okna */
+  ctx.fillStyle="#7a4a2b";
+  rr(ctx,o.x-10*s,o.y-34*s,20*s,34*s,7*s);ctx.fill();
+  ctx.fillStyle="#ffe9a8";
+  ctx.beginPath();ctx.arc(o.x+5*s,o.y-17*s,2.6*s,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#bfe3f2";
+  ctx.strokeStyle="#7a4a2b";ctx.lineWidth=2.4*s;
+  [[-30,-42],[16,-42]].forEach(function(p){
+    ctx.fillRect(o.x+p[0]*s,o.y+p[1]*s,16*s,16*s);
+    ctx.strokeRect(o.x+p[0]*s,o.y+p[1]*s,16*s,16*s);
+    ctx.beginPath();
+    ctx.moveTo(o.x+(p[0]+8)*s,o.y+p[1]*s);ctx.lineTo(o.x+(p[0]+8)*s,o.y+(p[1]+16)*s);
+    ctx.stroke();
+  });
+}
+function shade(hex,amt){
+  var n=parseInt(hex.slice(1),16);
+  var r=Math.max(0,Math.min(255,(n>>16)+amt));
+  var g=Math.max(0,Math.min(255,((n>>8)&255)+amt));
+  var b=Math.max(0,Math.min(255,(n&255)+amt));
+  return "rgb("+r+","+g+","+b+")";
+}
+function drawBush(ctx,o){
+  var s=o.s;
+  ctx.fillStyle="rgba(20,60,20,.25)";
+  ctx.beginPath();ctx.ellipse(o.x+6*s,o.y+5*s,22*s,8*s,0,0,Math.PI*2);ctx.fill();
+  var cols=["#3d9142","#55ab5a","#74c476"];
+  [[-14,0,15],[14,0,15],[0,-12,18]].forEach(function(b,i){
+    ctx.fillStyle=cols[i];
+    ctx.beginPath();ctx.arc(o.x+b[0]*s,o.y+b[1]*s,b[2]*s,0,Math.PI*2);ctx.fill();
+  });
+}
+function drawRock(ctx,o){
+  var s=o.s;
+  ctx.fillStyle="rgba(20,60,20,.25)";
+  ctx.beginPath();ctx.ellipse(o.x+6*s,o.y+6*s,24*s,9*s,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#a8a29a";
+  ctx.beginPath();
+  ctx.moveTo(o.x-24*s,o.y+4*s);ctx.lineTo(o.x-14*s,o.y-16*s);ctx.lineTo(o.x+6*s,o.y-22*s);
+  ctx.lineTo(o.x+24*s,o.y-6*s);ctx.lineTo(o.x+20*s,o.y+6*s);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#c4beb4";
+  ctx.beginPath();
+  ctx.moveTo(o.x-14*s,o.y-16*s);ctx.lineTo(o.x+6*s,o.y-22*s);ctx.lineTo(o.x+10*s,o.y-2*s);
+  ctx.lineTo(o.x-6*s,o.y+2*s);ctx.closePath();ctx.fill();
+}
+function drawBoat(ctx,x,y,ang,t){
+  ctx.save();ctx.translate(x,y);ctx.rotate(ang);
+  ctx.fillStyle="rgba(255,255,255,.35)";
+  ctx.beginPath();ctx.ellipse(-34,0,30,9,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#8a5a3b";
+  ctx.beginPath();
+  ctx.moveTo(-26,-11);ctx.lineTo(22,-11);ctx.lineTo(32,0);ctx.lineTo(22,11);ctx.lineTo(-26,11);
+  ctx.lineTo(-32,0);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#a9714b";
+  ctx.beginPath();ctx.ellipse(0,0,24,8,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle="#6d4126";ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-34);ctx.stroke();
+  var sway=Math.sin(t*1.6)*2;
+  ctx.fillStyle="#ffffff";
+  ctx.beginPath();ctx.moveTo(2,-33);ctx.lineTo(2,-6);ctx.lineTo(20+sway,-8);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#e4572e";
+  ctx.beginPath();ctx.moveTo(-2,-33);ctx.lineTo(-2,-8);ctx.lineTo(-15+sway,-10);ctx.closePath();ctx.fill();
+  ctx.restore();
+}
+function drawArrow(ctx,x,y,ang,scale,bounce){
+  ctx.save();
+  ctx.translate(x+Math.cos(ang)*bounce,y+Math.sin(ang)*bounce);
+  ctx.rotate(ang);ctx.scale(scale,scale);
+  ctx.beginPath();
+  ctx.moveTo(-26,-13);ctx.lineTo(6,-13);ctx.lineTo(6,-26);ctx.lineTo(34,0);
+  ctx.lineTo(6,26);ctx.lineTo(6,13);ctx.lineTo(-26,13);ctx.closePath();
+  ctx.fillStyle="#e23b2e";ctx.fill();
+  ctx.lineWidth=5;ctx.strokeStyle="#ffffff";ctx.lineJoin="round";ctx.stroke();
+  ctx.restore();
+}
+function drawFlag(ctx,x,y,t){
+  ctx.strokeStyle="#6d4126";ctx.lineWidth=5;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y-78);ctx.stroke();
+  var w=Math.sin(t*5)*4;
+  for(var r=0;r<3;r++)for(var c=0;c<4;c++){
+    ctx.fillStyle=(r+c)%2?"#263238":"#ffffff";
+    var fx=x+2+c*13, fy=y-78+r*12+Math.sin(t*5+c*0.9)*2.2;
+    ctx.fillRect(fx,fy,13,12);
+  }
+  ctx.fillStyle="#ffb703";
+  ctx.beginPath();ctx.arc(x,y-82,6,0,Math.PI*2);ctx.fill();
+}
+function drawCar(ctx,x,y,ang,t,moving){
+  ctx.save();ctx.translate(x,y);
+  ctx.fillStyle="rgba(15,45,15,.35)";
+  ctx.beginPath();ctx.ellipse(5,9,36,20,ang,0,Math.PI*2);ctx.fill();
+  ctx.rotate(ang);
+  var bob=moving?Math.sin(t*22)*1.1:0;
+  ctx.translate(0,bob*0.4);
+  /* kola */
+  ctx.fillStyle="#263238";
+  [[-19,-19],[17,-19],[-19,13],[17,13]].forEach(function(p){
+    rr(ctx,p[0],p[1],17,9,4);ctx.fill();
+  });
+  /* karoserie */
+  var grad=ctx.createLinearGradient(0,-20,0,20);
+  grad.addColorStop(0,"#ff7a59");grad.addColorStop(0.5,"#e8452c");grad.addColorStop(1,"#c9331f");
+  ctx.fillStyle=grad;
+  rr(ctx,-33,-19,66,38,15);ctx.fill();
+  ctx.lineWidth=3;ctx.strokeStyle="rgba(120,20,10,.55)";ctx.stroke();
+  /* kabina */
+  ctx.fillStyle="#bfe9f7";
+  rr(ctx,-16,-15,30,30,10);ctx.fill();
+  ctx.strokeStyle="rgba(40,90,110,.5)";ctx.lineWidth=2.4;ctx.stroke();
+  ctx.fillStyle="#e8452c";
+  rr(ctx,-9,-15,13,30,6);ctx.fill();
+  /* světla */
+  ctx.fillStyle="#ffe9a8";
+  ctx.beginPath();ctx.arc(31,-11,4.6,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(31,11,4.6,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#ffd166";
+  ctx.beginPath();ctx.arc(-32,-11,3.4,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(-32,11,3.4,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+}
+
+/* ---------- celá scéna (souřadnice mapy 0–1000) ---------- */
+function drawScene(ctx,map,opts){
+  var t=opts.t||0;
+  /* tráva */
+  var g=ctx.createLinearGradient(0,0,1000,1000);
+  g.addColorStop(0,"#74bd52");g.addColorStop(0.55,"#5da944");g.addColorStop(1,"#4c973a");
+  ctx.fillStyle=g;ctx.fillRect(0,0,1000,1000);
+  map.patches.forEach(function(p){
+    ctx.fillStyle=p.light?"rgba(150,215,105,.20)":"rgba(46,110,40,.18)";
+    ctx.beginPath();ctx.ellipse(p.x,p.y,p.rx,p.ry,0.4,0,Math.PI*2);ctx.fill();
+  });
+  map.flowers.forEach(function(fl){
+    ctx.fillStyle=fl.c;
+    ctx.beginPath();ctx.arc(fl.x,fl.y,3.4,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#ffb703";
+    ctx.beginPath();ctx.arc(fl.x,fl.y,1.4,0,Math.PI*2);ctx.fill();
+  });
+
+  /* řeka */
+  function riverPath(){
+    ctx.beginPath();
+    ctx.moveTo(map.riverPts[0][0],map.riverPts[0][1]);
+    for(var i=1;i<map.riverPts.length;i++) ctx.lineTo(map.riverPts[i][0],map.riverPts[i][1]);
+  }
+  ctx.lineCap="round";ctx.lineJoin="round";
+  riverPath();ctx.strokeStyle="#e6d29a";ctx.lineWidth=72;ctx.stroke();
+  riverPath();ctx.strokeStyle="#2f96c9";ctx.lineWidth=58;ctx.stroke();
+  riverPath();ctx.strokeStyle="#4db2dd";ctx.lineWidth=44;ctx.stroke();
+  ctx.save();
+  ctx.setLineDash([26,44]);ctx.lineDashOffset=-t*36;
+  riverPath();ctx.strokeStyle="rgba(255,255,255,.4)";ctx.lineWidth=5;ctx.stroke();
+  ctx.restore();
+
+  /* loďka pluje po řece tam a zpět */
+  if(!opts.preview){
+    var total=0,segs=[];
+    for(var i=0;i<map.riverPts.length-1;i++){
+      var L=dist(map.riverPts[i][0],map.riverPts[i][1],map.riverPts[i+1][0],map.riverPts[i+1][1]);
+      segs.push(L);total+=L;
+    }
+    var phase=(t*26)%(total*2);
+    var d=phase<total?phase:total*2-phase;
+    var acc=0,bx=map.riverPts[0][0],by=map.riverPts[0][1],bang=0;
+    for(var j=0;j<segs.length;j++){
+      if(acc+segs[j]>=d){
+        var tt=segs[j]?(d-acc)/segs[j]:0;
+        bx=map.riverPts[j][0]+(map.riverPts[j+1][0]-map.riverPts[j][0])*tt;
+        by=map.riverPts[j][1]+(map.riverPts[j+1][1]-map.riverPts[j][1])*tt;
+        bang=Math.atan2(map.riverPts[j+1][1]-map.riverPts[j][1],map.riverPts[j+1][0]-map.riverPts[j][0]);
+        if(phase>=total)bang+=Math.PI;
+        break;
+      }
+      acc+=segs[j];
+    }
+    if(bx>40&&bx<960&&by>40&&by<960) drawBoat(ctx,bx,by,bang,t);
+  }
+
+  /* mosty – dřevěná paluba pod silnicí */
+  map.bridges.forEach(function(b){
+    ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.dir);
+    ctx.fillStyle="rgba(20,50,20,.3)";
+    rr(ctx,-58,-40+7,116,80,10);ctx.fill();
+    ctx.fillStyle="#9a6a45";
+    rr(ctx,-58,-42,116,84,10);ctx.fill();
+    ctx.strokeStyle="rgba(90,55,25,.55)";ctx.lineWidth=3;
+    for(var px=-44;px<=44;px+=16){
+      ctx.beginPath();ctx.moveTo(px,-42);ctx.lineTo(px,42);ctx.stroke();
+    }
+    ctx.restore();
+  });
+
+  /* silnice: stín, okraj, povrch, středová čára */
+  function roadPath(idxs,ox,oy){
+    ctx.beginPath();
+    ctx.moveTo(map.samples[idxs[0]].x+ox,map.samples[idxs[0]].y+oy);
+    for(var i=1;i<idxs.length;i++) ctx.lineTo(map.samples[idxs[i]].x+ox,map.samples[idxs[i]].y+oy);
+  }
+  map.edgeSamples.forEach(function(idxs){
+    roadPath(idxs,6,9);ctx.strokeStyle="rgba(24,66,24,.35)";ctx.lineWidth=66;ctx.stroke();
+  });
+  map.edgeSamples.forEach(function(idxs){
+    roadPath(idxs,0,0);ctx.strokeStyle="#7d8471";ctx.lineWidth=66;ctx.stroke();
+  });
+  Object.keys(map.nodeSample).forEach(function(id){
+    var s=map.samples[map.nodeSample[id]];
+    ctx.fillStyle="#7d8471";
+    ctx.beginPath();ctx.arc(s.x,s.y,33,0,Math.PI*2);ctx.fill();
+  });
+  map.edgeSamples.forEach(function(idxs){
+    roadPath(idxs,0,0);ctx.strokeStyle="#f8f3e2";ctx.lineWidth=56;ctx.stroke();
+  });
+  Object.keys(map.nodeSample).forEach(function(id){
+    var s=map.samples[map.nodeSample[id]];
+    ctx.fillStyle="#f8f3e2";
+    ctx.beginPath();ctx.arc(s.x,s.y,28,0,Math.PI*2);ctx.fill();
+  });
+  ctx.save();
+  ctx.setLineDash([17,21]);
+  map.edgeSamples.forEach(function(idxs){
+    roadPath(idxs,0,0);ctx.strokeStyle="#ddd2ae";ctx.lineWidth=4.5;ctx.stroke();
+  });
+  ctx.restore();
+
+  /* ujetá cesta se barví */
+  if(opts.trail&&opts.trail.length>1){
+    ctx.lineCap="round";ctx.lineJoin="round";
+    ctx.beginPath();
+    ctx.moveTo(opts.trail[0][0],opts.trail[0][1]);
+    for(var i=1;i<opts.trail.length;i++) ctx.lineTo(opts.trail[i][0],opts.trail[i][1]);
+    ctx.strokeStyle="#ff9435";ctx.lineWidth=30;ctx.stroke();
+    ctx.strokeStyle="#ffc46b";ctx.lineWidth=13;ctx.stroke();
+  }
+
+  /* nápověda */
+  if(opts.hint&&opts.hint.length>1){
+    ctx.save();
+    ctx.lineCap="round";ctx.lineJoin="round";
+    ctx.beginPath();
+    ctx.moveTo(opts.hint[0][0],opts.hint[0][1]);
+    for(var h=1;h<opts.hint.length;h++) ctx.lineTo(opts.hint[h][0],opts.hint[h][1]);
+    ctx.strokeStyle="rgba(29,127,209,.5)";ctx.lineWidth=22;ctx.stroke();
+    ctx.setLineDash([2,26]);ctx.lineDashOffset=-t*90;
+    ctx.strokeStyle="#ffffff";ctx.lineWidth=10;ctx.stroke();
+    ctx.restore();
+  }
+
+  /* zábradlí mostů */
+  map.bridges.forEach(function(b){
+    ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.dir);
+    [-40,40].forEach(function(yy){
+      ctx.strokeStyle="#7a4a2b";ctx.lineWidth=6;ctx.lineCap="round";
+      ctx.beginPath();ctx.moveTo(-56,yy);ctx.lineTo(56,yy);ctx.stroke();
+      ctx.fillStyle="#8a5a3b";
+      [-48,-16,16,48].forEach(function(xx){
+        ctx.beginPath();ctx.arc(xx,yy,5.5,0,Math.PI*2);ctx.fill();
+      });
+    });
+    ctx.restore();
+  });
+
+  /* domečky a stromy (seřazené podle hloubky) */
+  map.objects.forEach(function(o){
+    if(o.type==="house")drawHouse(ctx,o);
+    else if(o.type==="tree")drawTree(ctx,o);
+    else if(o.type==="pine")drawPine(ctx,o);
+    else if(o.type==="bush")drawBush(ctx,o);
+    else drawRock(ctx,o);
+  });
+
+  /* start a cíl */
+  var def=map.def;
+  var sP=def.nodes[def.start], gP=def.nodes[def.goal];
+  var bounce=opts.preview?0:Math.sin(t*3.2)*6;
+  /* startovní šipka šikmo nad autem, aby ho nepřekrývala */
+  drawArrow(ctx,sP[0]-34,sP[1]-56,Math.PI*0.32,0.92,bounce);
+  if(!opts.preview){
+    var pulse=34+Math.sin(t*3.2)*6;
+    ctx.strokeStyle="rgba(255,183,3,.9)";ctx.lineWidth=6;
+    ctx.beginPath();ctx.arc(gP[0],gP[1],pulse,0,Math.PI*2);ctx.stroke();
+  }
+  drawFlag(ctx,gP[0]-38,gP[1]+6,t);
+  drawArrow(ctx,gP[0]-58,gP[1]-58,Math.PI/4,0.95,bounce);
+
+  if(opts.car) drawCar(ctx,opts.car.x,opts.car.y,opts.car.ang,t,opts.car.moving);
+}
+
+/* ---------- stav hry ---------- */
+/* hvězdy/postup se ukládají na zařízení a přežijí zavření hry */
+var STARS_KEY="bludiste-cesta-autem:hvezdy:v1";
+function loadStars(){
+  try{
+    var raw=window.localStorage.getItem(STARS_KEY);
+    if(!raw)return {};
+    var data=JSON.parse(raw);
+    if(!data||typeof data!=="object"||Array.isArray(data))return {};
+    var out={};
+    MAPS.forEach(function(def){
+      var v=data[def.id];
+      if(typeof v==="number"&&isFinite(v)){
+        v=Math.max(0,Math.min(3,Math.round(v)));
+        if(v>0)out[def.id]=v;
+      }
+    });
+    return out;
+  }catch(e){return {};}
+}
+function saveStars(){
+  try{window.localStorage.setItem(STARS_KEY,JSON.stringify(earnedStars));}
+  catch(e){/* úložiště nedostupné – hra běží dál bez ukládání */}
+}
+var earnedStars=loadStars();
+var current=-1;               /* index mapy */
+var car={x:0,y:0,ang:0,moving:false};
+var queue=[];                 /* body, kam auto jede */
+var trail=[];
+var deadCount=0, deadFlag=-1, won=false;
+var hintPts=null, hintUntil=0;
+var confetti=[];
+var dragging=false, pendingTarget=null;
+var lastInstruction="";
+
+var menuView=document.getElementById("menuView");
+var gameView=document.getElementById("gameView");
+var stage=document.getElementById("stage");
+var canvas=document.getElementById("gameCanvas");
+var ctx=canvas.getContext("2d");
+var instructionText=document.getElementById("instructionText");
+var instructionBtn=document.getElementById("instructionBtn");
+var winOverlay=document.getElementById("winOverlay");
+
+function setInstruction(text,sayIt,wiggle){
+  instructionText.textContent=text;
+  lastInstruction=text;
+  if(wiggle){
+    instructionBtn.classList.remove("wiggle");
+    void instructionBtn.offsetWidth;
+    instructionBtn.classList.add("wiggle");
+  }
+  if(sayIt) speak(text);
+}
+
+/* ---------- menu ---------- */
+function refreshSoundButtons(){
+  var html=soundOn?SPEAKER_ON:SPEAKER_OFF;
+  document.getElementById("menuSoundBtn").innerHTML=html;
+  document.getElementById("gameSoundBtn").innerHTML=html;
+}
+function toggleSound(){
+  soundOn=!soundOn;
+  refreshSoundButtons();
+  if(soundOn){
+    if(current>=0) speak(lastInstruction||"Táhni auto prstem po silnici až k červené šipce.");
+    else speak("Vyber si mapu a dovez auto do cíle.");
+  } else if("speechSynthesis" in window) window.speechSynthesis.cancel();
+}
+document.getElementById("menuSoundBtn").addEventListener("click",toggleSound);
+document.getElementById("gameSoundBtn").addEventListener("click",toggleSound);
+refreshSoundButtons();
+
+function buildMenu(){
+  var wrap=document.getElementById("cards");
+  wrap.innerHTML="";
+  MAPS.forEach(function(def,i){
+    var btn=document.createElement("button");
+    btn.className="card";
+    btn.setAttribute("aria-label","Hrát mapu "+def.name+", obtížnost "+def.level);
+    var cv=document.createElement("canvas");
+    cv.width=360;cv.height=360;
+    var c=cv.getContext("2d");
+    c.scale(360/1000,360/1000);
+    drawScene(c,builtMaps[i],{t:1.2,preview:true});
+    btn.appendChild(cv);
+    var name=document.createElement("span");name.className="name";name.textContent=def.name;
+    var level=document.createElement("span");level.className="level";level.textContent=def.level;
+    var stars=document.createElement("span");stars.className="stars";
+    stars.innerHTML=starsHTML(earnedStars[def.id]||0);
+    btn.appendChild(name);btn.appendChild(level);btn.appendChild(stars);
+    btn.addEventListener("click",function(){startMap(i,true);});
+    wrap.appendChild(btn);
+  });
+}
+buildMenu();
+
+/* ---------- spuštění mapy ---------- */
+function startMap(i,sayIt){
+  current=i;
+  var map=builtMaps[i], def=map.def;
+  var sP=def.nodes[def.start];
+  car.x=sP[0];car.y=sP[1];
+  car.ang=map.samples[map.nodeSample[def.start]].dir;
+  car.moving=false;
+  queue=[];trail=[[car.x,car.y]];
+  deadCount=0;deadFlag=-1;won=false;
+  hintPts=null;confetti=[];
+  winOverlay.classList.remove("open");
+  document.getElementById("mapName").textContent=def.name;
+  document.getElementById("mapLevel").textContent=def.level;
+  menuView.style.display="none";
+  gameView.classList.add("open");
+  resizeCanvas();
+  setInstruction("Táhni auto prstem po silnici až k červené šipce.",sayIt,false);
+  canvas.focus({preventScroll:true});
+}
+function goMenu(){
+  current=-1;
+  gameView.classList.remove("open");
+  menuView.style.display="";
+  buildMenu();
+  if("speechSynthesis" in window) window.speechSynthesis.cancel();
+}
+document.getElementById("venBtn").addEventListener("click",goMenu);
+document.getElementById("menuVenBtn").addEventListener("click",function(){ GH_EXIT(); });
+document.getElementById("mapsBtn").addEventListener("click",goMenu);
+document.getElementById("restartBtn").addEventListener("click",function(){if(current>=0)startMap(current,true);});
+document.getElementById("againBtn").addEventListener("click",function(){if(current>=0)startMap(current,true);});
+document.getElementById("nextBtn").addEventListener("click",function(){
+  if(current+1<MAPS.length) startMap(current+1,true); else goMenu();
+});
+instructionBtn.addEventListener("click",function(){speak(lastInstruction);});
+document.getElementById("hintBtn").addEventListener("click",function(){
+  if(current<0||won)return;
+  var map=builtMaps[current];
+  var from=nearestSample(map,car.x,car.y).idx;
+  var res=findPath(map,from,map.nodeSample[map.def.goal]);
+  if(!res)return;
+  hintPts=[];var acc=0;
+  for(var i=0;i<res.idxs.length;i++){
+    var s=map.samples[res.idxs[i]];
+    hintPts.push([s.x,s.y]);
+    if(i>0)acc+=dist(s.x,s.y,map.samples[res.idxs[i-1]].x,map.samples[res.idxs[i-1]].y);
+    if(acc>300)break;
+  }
+  hintUntil=performance.now()+3200;
+  setInstruction("Podívej, tudy vede cesta k cíli.",true,false);
+});
+
+/* ---------- ovládání prstem / myší ---------- */
+function canvasPoint(ev){
+  var r=canvas.getBoundingClientRect();
+  return {x:(ev.clientX-r.left)/r.width*1000, y:(ev.clientY-r.top)/r.height*1000};
+}
+function aimAt(p){
+  if(current<0||won)return;
+  var map=builtMaps[current];
+  var near=nearestSample(map,p.x,p.y);
+  if(near.dist>135)return;                       /* prst je daleko od silnice */
+  var from=nearestSample(map,car.x,car.y).idx;
+  if(near.idx===from)return;
+  var res=findPath(map,from,near.idx);
+  if(!res)return;
+  if(res.length>430)return;                      /* moc daleko – auto se neřídí samo přes celou mapu */
+  queue=res.idxs.slice(1).map(function(i){return [map.samples[i].x,map.samples[i].y];});
+}
+canvas.addEventListener("pointerdown",function(ev){
+  ev.preventDefault();
+  canvas.setPointerCapture(ev.pointerId);
+  dragging=true;
+  aimAt(canvasPoint(ev));
+});
+canvas.addEventListener("pointermove",function(ev){
+  if(!dragging)return;
+  ev.preventDefault();
+  pendingTarget=canvasPoint(ev);
+});
+function endDrag(ev){dragging=false;pendingTarget=null;}
+canvas.addEventListener("pointerup",endDrag);
+canvas.addEventListener("pointercancel",endDrag);
+canvas.addEventListener("keydown",function(ev){
+  var dirs={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+  var d=dirs[ev.key];
+  if(!d)return;
+  ev.preventDefault();
+  aimAt({x:car.x+d[0]*190,y:car.y+d[1]*190});
+});
+
+/* ---------- výhra ---------- */
+function winGame(){
+  won=true;queue=[];car.moving=false;
+  var stars=deadCount<=1?3:(deadCount<=3?2:1);
+  var def=MAPS[current];
+  if(!earnedStars[def.id]||stars>earnedStars[def.id])earnedStars[def.id]=stars;
+  saveStars();
+  var gP=def.nodes[def.goal];
+  var colors=["#ffb703","#e4572e","#4db2dd","#74c476","#ff9fb2","#ffffff"];
+  for(var i=0;i<130;i++){
+    var a=Math.random()*Math.PI*2, sp=120+Math.random()*330;
+    confetti.push({x:gP[0],y:gP[1]-20,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-260,
+      w:7+Math.random()*8,h:10+Math.random()*10,rot:Math.random()*Math.PI,
+      vr:(Math.random()-0.5)*9,c:colors[i%colors.length],life:2.6});
+  }
+  document.getElementById("winStars").innerHTML=starsHTML(stars);
+  document.getElementById("winTitle").textContent=
+    current===MAPS.length-1?"Jsi mistr bludiště!":"Výborně!";
+  document.getElementById("winText").textContent=
+    deadCount===0?"Auto dojelo do cíle bez jediné slepé uličky!":"Auto dojelo do cíle.";
+  document.getElementById("nextBtn").textContent=
+    current+1<MAPS.length?"Další mapa":"Všechny mapy";
+  setInstruction("Výborně! Auto dojelo do cíle.",true,false);
+  setTimeout(function(){winOverlay.classList.add("open");},750);
+}
+
+/* ---------- hlavní smyčka ---------- */
+function resizeCanvas(){
+  if(current<0)return;
+  var w=stage.clientWidth-12, h=stage.clientHeight-4;
+  var size=Math.max(220,Math.min(w,h));
+  var dpr=Math.min(2,window.devicePixelRatio||1);
+  canvas.style.width=size+"px";
+  canvas.style.height=size+"px";
+  canvas.width=Math.round(size*dpr);
+  canvas.height=Math.round(size*dpr);
+}
+window.addEventListener("resize",resizeCanvas);
+window.addEventListener("orientationchange",function(){setTimeout(resizeCanvas,60);});
+
+var lastTs=0;
+function frame(ts){
+  if(!GH_ACTIVE){ GH_RAF=0; return; }
+  GH_RAF=requestAnimationFrame(frame);
+  var dt=Math.min(0.05,(ts-lastTs)/1000||0.016);
+  lastTs=ts;
+  if(current<0)return;
+  var map=builtMaps[current];
+
+  if(pendingTarget){aimAt(pendingTarget);pendingTarget=null;}
+
+  /* pohyb auta po silnici */
+  car.moving=false;
+  if(queue.length&&!won){
+    var speed=350, remain=speed*dt;
+    while(remain>0&&queue.length){
+      var target=queue[0];
+      var d=dist(car.x,car.y,target[0],target[1]);
+      if(d<2){queue.shift();continue;}
+      var step=Math.min(remain,d);
+      var want=Math.atan2(target[1]-car.y,target[0]-car.x);
+      car.ang=angleLerp(car.ang,want,Math.min(1,dt*10));
+      car.x+=(target[0]-car.x)/d*step;
+      car.y+=(target[1]-car.y)/d*step;
+      remain-=step;car.moving=true;
+      if(step>=d-0.01)queue.shift();
+    }
+    var last=trail[trail.length-1];
+    if(dist(car.x,car.y,last[0],last[1])>13)trail.push([car.x,car.y]);
+  }
+
+  /* slepá ulička */
+  if(!won){
+    var near=nearestSample(map,car.x,car.y);
+    if(map.deadEnds[near.idx]&&near.dist<26&&deadFlag!==near.idx){
+      deadFlag=near.idx;deadCount++;
+      setInstruction("Slepá ulička. Otoč se a jeď zpátky.",true,true);
+    }else if(deadFlag>=0){
+      var ds=map.samples[deadFlag];
+      if(dist(car.x,car.y,ds.x,ds.y)>110){
+        deadFlag=-1;
+        setInstruction("Táhni auto prstem po silnici až k červené šipce.",false,false);
+      }
+    }
+    /* cíl */
+    var gP=map.def.nodes[map.def.goal];
+    if(dist(car.x,car.y,gP[0],gP[1])<48)winGame();
+  }
+
+  /* konfety */
+  confetti=confetti.filter(function(p){return p.life>0;});
+  confetti.forEach(function(p){
+    p.life-=dt;p.vy+=520*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;
+  });
+
+  var hint=(hintPts&&ts<hintUntil)?hintPts:null;
+  var scale=canvas.width/1000;
+  ctx.setTransform(scale,0,0,scale,0,0);
+  drawScene(ctx,map,{t:ts/1000,trail:trail,hint:hint,
+    car:{x:car.x,y:car.y,ang:car.ang,moving:car.moving}});
+  confetti.forEach(function(p){
+    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);
+    ctx.globalAlpha=Math.max(0,Math.min(1,p.life));
+    ctx.fillStyle=p.c;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+    ctx.restore();
+  });
+}
+/* smycku spousti open() pri otevreni v GameHillu */
+
+  return {
+    open: function(){ GH_ACTIVE = true; buildMenu(); resizeCanvas();
+      if (!GH_RAF) { lastTs = 0; GH_RAF = requestAnimationFrame(frame); } },
+    close: function(){ GH_ACTIVE = false; dragging = false; pendingTarget = null;
+      if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch(e){} } }
   };
 }
 </script>
